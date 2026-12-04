@@ -176,7 +176,7 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
 <!-- UPI pay -->
 <dialog id="payDlg"><form class="dlg" id="payForm" autocomplete="off">
   <h3>Pay with UPI</h3>
-  <p class="hint">The money goes from your bank through your UPI app (GPay, PhonePe, Paytm…). The wallet goes down once you confirm it was paid.</p>
+  <p class="hint">Your UPI app (GPay, PhonePe, Paytm…) opens to pay — choose your wallets bank account there. The wallet goes down once you confirm it was paid.</p>
   <button type="button" class="btn scan" id="scanBtn">📷 Scan shop's QR code</button>
   <input type="file" id="scanFile" accept="image/*" capture="environment" hidden>
   <div class="chips" id="payeeChips"></div>
@@ -200,7 +200,7 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
 <dialog id="paidDlg"><div class="dlg">
   <h3>Did the payment go through?</h3>
   <div class="payinfo" id="paidInfo"></div>
-  <p class="hint" style="margin-top:10px">Check your UPI app. Only tap “Yes, paid” if it showed success — then the amount comes out of the wallet.</p>
+  <p class="hint" style="margin-top:10px" id="paidHint"></p>
   <a class="btn" id="paidRetry" href="#">Open UPI app again</a>
   <div class="btns">
     <button class="btn danger" id="paidNo">No, it failed</button>
@@ -226,7 +226,14 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
 
 <!-- Menu -->
 <dialog id="menuDlg"><div class="dlg menu">
-  <h3>Backup</h3>
+  <h3>Wallets bank account</h3>
+  <p class="hint">The bank account where your wallet money really sits (best: a separate savings account). “Add money” sends real money here from your main account through UPI.</p>
+  <label for="bUpi">UPI ID of that account</label>
+  <input id="bUpi" type="text" autocapitalize="off" spellcheck="false" placeholder="e.g. yourname@okhdfcbank">
+  <label for="bName">Name on the account</label>
+  <input id="bName" type="text" maxlength="40" placeholder="Your name">
+  <button class="btn primary" id="bSave" style="margin-top:12px;width:100%">Save bank account</button>
+  <h3 style="margin-top:24px">Backup</h3>
   <p class="hint">Your data is saved only on this phone/browser. Download a backup now and then so you never lose it.</p>
   <a id="exportBtn">⬇️ Download backup</a>
   <a id="importBtn">⬆️ Restore from backup</a>
@@ -242,6 +249,13 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     <button class="btn" id="askNo">Cancel</button>
     <button class="btn primary" id="askOk">Yes</button>
   </div>
+</div></dialog>
+
+<!-- Choice of several actions -->
+<dialog id="chooseDlg"><div class="dlg">
+  <h3 id="cTitle"></h3>
+  <p class="hint" id="cMsg"></p>
+  <div id="cBtns" style="display:grid;gap:8px"></div>
 </div></dialog>
 
 <div class="toast" id="toast"></div>
@@ -372,6 +386,42 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
       open(d);
     });
   }
+  // in-app choice between several actions; resolves to the option index, or -1 for cancel
+  function choose(title, msg, options){
+    return new Promise(function(res){
+      var d = $("chooseDlg");
+      $("cTitle").textContent = title; $("cMsg").textContent = msg;
+      $("cBtns").innerHTML = options.map(function(o,i){ return '<button class="btn '+(o.cls||'')+'" data-i="'+i+'">'+esc(o.label)+'</button>'; }).join("") +
+        '<button class="btn" data-i="-1">Cancel</button>';
+      $("cBtns").onclick = function(e){ var b = e.target.closest("button"); if (!b) return; res(+b.getAttribute("data-i")); d.close(); };
+      d.onclose = function(){ res(-1); };
+      open(d);
+    });
+  }
+
+  // Ask how to add money: real UPI transfer into the wallets bank account, or only record it.
+  // Resolves "transfer", "record" or null (cancelled / sent to settings).
+  async function howToAdd(title, amount, extraMsg){
+    if (!state.bank){
+      var c = await choose(title, "To move real money, first add your wallets bank account (its UPI ID) in the ⋯ menu." + (extraMsg ? " " + extraMsg : ""),
+        [{label:"Set up bank account", cls:"primary"}, {label:"Only record it for now"}]);
+      if (c===0){ document.querySelectorAll("dialog[open]").forEach(function(d){ d.close(); }); openMenu(true); return null; }
+      return c===1 ? "record" : null;
+    }
+    var c2 = await choose(title, "Send " + fmt(amount) + " from your main account to your wallets account (" + state.bank.upi + ")." + (extraMsg ? " " + extraMsg : ""),
+      [{label:"Transfer " + fmt(amount) + " with UPI", cls:"primary"}, {label:"Only record it (money is already there)"}]);
+    return c2===0 ? "transfer" : c2===1 ? "record" : null;
+  }
+
+  function startTopup(items, note, monthly, date){
+    state.pending = {kind:"topup", items:items, monthly:monthly || null,
+      upi:state.bank.upi, name:state.bank.name, note:note, date:date || today(), extra:null,
+      amount:round2(items.reduce(function(s,i){ return s+i.amount; },0))};
+    save();
+    document.querySelectorAll("dialog[open]").forEach(function(d){ d.close(); });
+    showPaid();
+    location.href = upiLink(state.pending);
+  }
 
   var current = null;
   $("grid").addEventListener("click", function(e){
@@ -427,7 +477,12 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
       if (!ok) return;
     }
     if (mode==="spend") addTx({walletId:w.id, dir:"out", amount:amt, note:note, kind:"spend", date:date});
-    else if (mode==="add") addTx({walletId:w.id, dir:"in", amount:amt, note:note, kind:"add", date:date});
+    else if (mode==="add") {
+      var how = await howToAdd("Add " + fmt(amt) + " to " + w.name, amt);
+      if (!how) return;
+      if (how==="transfer"){ startTopup([{walletId:w.id, amount:amt}], note || ("Top-up: " + w.name), null, date); return; }
+      addTx({walletId:w.id, dir:"in", amount:amt, note:note, kind:"add", date:date});
+    }
     else {
       var to = $("aTo").value, g = uid();
       addTx({group:g, walletId:w.id, dir:"out", amount:amt, note:note, kind:"move", date:date});
@@ -450,6 +505,11 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     var plan = state.wallets.filter(function(w){ return +w.monthly>0; });
     if (!plan.length){ toast("Set a monthly amount on your wallets first"); return; }
     if (state.monthlyDone[mk] && !(await ask(monthName(mk) + "'s money was already added. Add it again?", "Add again"))) return;
+    var total = plan.reduce(function(s,w){ return s+(+w.monthly); },0);
+    var how = await howToAdd("Add " + monthName(mk) + "'s money", total,
+      "It is split: " + plan.map(function(w){ return w.name + " " + fmt(+w.monthly); }).join(", ") + ".");
+    if (!how) return;
+    if (how==="transfer"){ startTopup(plan.map(function(w){ return {walletId:w.id, amount:+w.monthly}; }), monthName(mk) + " money", mk); return; }
     plan.forEach(function(w){ addTx({walletId:w.id, dir:"in", amount:+w.monthly, note:monthName(mk)+" money", kind:"monthly", date:today()}); });
     state.monthlyDone[mk] = true; save(); render();
     toast("Added " + fmt(plan.reduce(function(s,w){return s+(+w.monthly);},0)) + " to " + plan.length + " wallets");
@@ -563,14 +623,29 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
 
   function showPaid(){
     var p = state.pending; if (!p) return;
-    var w = wallet(p.walletId) || {icon:"",name:"wallet"};
-    $("paidInfo").innerHTML = '<b>' + fmt(p.amount) + '</b>to ' + esc(p.name || p.upi) + (p.name ? ' <span style="color:var(--muted)">(' + esc(p.upi) + ')</span>' : '') +
-      '<br>from ' + esc(w.icon + " " + w.name);
+    if (p.kind==="topup"){
+      var names = p.items.map(function(i){ var x = wallet(i.walletId); return x ? x.name : "wallet"; });
+      $("paidInfo").innerHTML = '<b>' + fmt(p.amount) + '</b>to your wallets account <span style="color:var(--muted)">(' + esc(p.upi) + ')</span>' +
+        '<br>for ' + esc(names.length > 2 ? names.length + " wallets" : names.join(" & "));
+      $("paidHint").textContent = "In your UPI app, pay from your MAIN account. Only tap “Yes, paid” if it showed success — then the money is added to your wallets.";
+    } else {
+      var w = wallet(p.walletId) || {icon:"",name:"wallet"};
+      $("paidInfo").innerHTML = '<b>' + fmt(p.amount) + '</b>to ' + esc(p.name || p.upi) + (p.name ? ' <span style="color:var(--muted)">(' + esc(p.upi) + ')</span>' : '') +
+        '<br>from ' + esc(w.icon + " " + w.name);
+      $("paidHint").textContent = "Check your UPI app. Only tap “Yes, paid” if it showed success — then the amount comes out of the wallet.";
+    }
     $("paidRetry").href = upiLink(p);
     open($("paidDlg"));
   }
   $("paidYes").addEventListener("click", function(){
     var p = state.pending; if (!p) { $("paidDlg").close(); return; }
+    if (p.kind==="topup"){
+      p.items.forEach(function(it){ addTx({walletId:it.walletId, dir:"in", amount:it.amount, note:p.note, kind:p.monthly ? "monthly" : "add", upi:p.upi, date:p.date}); });
+      if (p.monthly) state.monthlyDone[p.monthly] = true;
+      state.pending = null; save(); $("paidDlg").close(); render();
+      toast(fmt(p.amount) + " added to " + (p.items.length > 1 ? p.items.length + " wallets" : ((wallet(p.items[0].walletId)||{}).name || "wallet")));
+      return;
+    }
     addTx({walletId:p.walletId, dir:"out", amount:p.amount, note:p.note || p.name || p.upi, kind:"spend", upi:p.upi, date:p.date});
     state.payees = [{upi:p.upi, name:p.name}].concat(state.payees.filter(function(x){ return x.upi!==p.upi; })).slice(0,10);
     state.pending = null; save(); $("paidDlg").close(); render();
@@ -617,7 +692,20 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   });
 
   // ---------- backup ----------
-  $("menuBtn").addEventListener("click", function(){ open($("menuDlg")); });
+  function openMenu(focusBank){
+    $("bUpi").value = state.bank ? state.bank.upi : "";
+    $("bName").value = state.bank ? (state.bank.name || "") : "";
+    open($("menuDlg"));
+    if (focusBank) setTimeout(function(){ $("bUpi").focus(); }, 50);
+  }
+  $("menuBtn").addEventListener("click", function(){ openMenu(false); });
+  $("bSave").addEventListener("click", function(){
+    var upi = $("bUpi").value.trim(), name = $("bName").value.trim();
+    if (!upi){ state.bank = null; save(); toast("Bank account removed"); return; }
+    if (!UPI_RE.test(upi)){ toast("That UPI ID doesn't look right (should be like name@bank)"); return; }
+    state.bank = {upi:upi, name:name}; save(); $("menuDlg").close();
+    toast("Saved. “Add money” will now transfer real money here.");
+  });
   $("exportBtn").addEventListener("click", function(){
     var blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
