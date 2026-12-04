@@ -1009,6 +1009,8 @@ applyTheme();
     toast("Saved. “Add money” will now transfer real money here.");
   });
   $("exportBtn").addEventListener("click", function(){
+    var name = "wallets-backup-" + today() + ".json";
+    if (window.WalletsApp && WalletsApp.shareFile){ WalletsApp.shareFile(name, JSON.stringify(state, null, 2)); return; }  // Android app
     var blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
     a.download = "wallets-backup-" + today() + ".json"; document.body.appendChild(a); a.click();
@@ -1046,7 +1048,7 @@ applyTheme();
 
   // ---- install as an app (PWA)
   var installEvt = null;
-  var standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  var standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true || !!window.WalletsApp;
   var ua = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(ua) || (ua.indexOf("Mac")>=0 && "ontouchend" in document);
   function drawInstall(){
     var canShow = !standalone && (installEvt || isIOS || /Android/.test(ua));
