@@ -14,18 +14,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
+  color-scheme:light;
   --bg:#f4f5f7; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e8ebf0; --soft:#f1f3f6;
   --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#e2f3f0;
   --hero1:#0b3d39; --hero2:#0f766e;
   --red:#dc2626; --green:#059669;
   --shadow:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.06);
   --nav-h:68px; --safe:env(safe-area-inset-bottom,0px);
-}
-/* dark mode is switched by data-dark (set by the theme script: Auto follows the phone) */
-:root[data-dark]{
-  color-scheme:dark;
-  --bg:#0b0d10; --card:#15181d; --ink:#eef1f5; --muted:#94a0b0; --line:#252a32; --soft:#1c2026;
-    --red:#f87171; --green:#34d399; --shadow:none;
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
@@ -197,9 +192,6 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;bac
 .sw{aspect-ratio:1;border-radius:50%;border:3px solid var(--card);outline:2px solid transparent;padding:0;background:linear-gradient(135deg,var(--a),var(--b))}
 .sw.on{outline-color:var(--ink)}
 .swnames{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;font-size:11px;color:var(--muted);text-align:center;margin-top:4px;font-weight:600}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:14px;padding:4px;margin-top:10px}
-.seg button{border:0;background:none;border-radius:10px;padding:9px;font-weight:700;font-size:13px;color:var(--muted)}
-.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
 .row-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:var(--soft);border-radius:14px;padding:13px 14px;margin-top:8px;font-weight:600}
 .row-btn.red{color:var(--red)}
 
@@ -209,26 +201,23 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;bac
 <script>
 /* colour themes: applied before the page paints */
 window.THEMES = {
-  teal:    {name:"Teal",     l:["#0f766e","#ffffff","#e2f3f0","#0b3d39","#0f766e"], d:["#2dd4bf","#04201c","#0f2f2b","#0a2f2c","#0d5c55"]},
-  purple:  {name:"Purple",   l:["#6d28d9","#ffffff","#efe9fd","#2e1065","#6d28d9"], d:["#a78bfa","#160b30","#241a3d","#1e1240","#4c1d95"]},
-  blue:    {name:"Blue",     l:["#1d4ed8","#ffffff","#e6edfd","#0c1f4d","#1d4ed8"], d:["#60a5fa","#061226","#13233f","#0b1a38","#1e3a8a"]},
-  rose:    {name:"Rose",     l:["#be123c","#ffffff","#fde8ee","#4c0519","#be123c"], d:["#fb7185","#2a0710","#3a1420","#3b0a16","#881337"]},
-  orange:  {name:"Orange",   l:["#c2410c","#ffffff","#fdeee4","#431407","#c2410c"], d:["#fb923c","#2a1003","#3a1e10","#3a1406","#9a3412"]},
-  graphite:{name:"Graphite", l:["#1f2937","#ffffff","#eceef1","#0b0f17","#374151"], d:["#e5e7eb","#111318","#262a31","#111318","#2b3038"]}
+  teal:    {name:"Teal",     l:["#0f766e","#ffffff","#e2f3f0","#0b3d39","#0f766e"]},
+  purple:  {name:"Purple",   l:["#6d28d9","#ffffff","#efe9fd","#2e1065","#6d28d9"]},
+  blue:    {name:"Blue",     l:["#1d4ed8","#ffffff","#e6edfd","#0c1f4d","#1d4ed8"]},
+  rose:    {name:"Rose",     l:["#be123c","#ffffff","#fde8ee","#4c0519","#be123c"]},
+  orange:  {name:"Orange",   l:["#c2410c","#ffffff","#fdeee4","#431407","#c2410c"]},
+  graphite:{name:"Graphite", l:["#1f2937","#ffffff","#eceef1","#0b0f17","#374151"]}
 };
 window.applyTheme = function(){
-  var t = {color:"teal", mode:"auto"};
+  var t = {color:"teal"};
   try { t = Object.assign(t, JSON.parse(localStorage.getItem("my-wallets-theme")) || {}); } catch(e){}
   var th = THEMES[t.color] || THEMES.teal;
-  var dark = t.mode==="dark" || (t.mode==="auto" && matchMedia("(prefers-color-scheme: dark)").matches);
-  var r = document.documentElement, v = dark ? th.d : th.l;
-  if (dark) r.setAttribute("data-dark",""); else r.removeAttribute("data-dark");
+  var r = document.documentElement, v = th.l;
   ["--accent","--accent-ink","--accent-soft","--hero1","--hero2"].forEach(function(k,i){ r.style.setProperty(k, v[i]); });
   var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = v[3];
   return t;
 };
 applyTheme();
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ applyTheme(); });
 </script>
 </head>
 <body>
@@ -379,7 +368,6 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function()
   <h4>Colour theme</h4>
   <div class="swatches" id="swatches"></div>
   <div class="swnames" id="swnames"></div>
-  <div class="seg" id="modeSeg"><button data-m="auto">Auto</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div>
   <h4>Wallets bank account</h4>
   <p class="hint">The account where your wallet money really sits (best: a separate savings account). “Add money” sends real money here from your main account.</p>
   <label for="bUpi">UPI ID of that account</label>
@@ -919,17 +907,15 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function()
     $("swatches").innerHTML = keys.map(function(k){ var th = window.THEMES[k];
       return '<button class="sw'+(k===t.color?' on':'')+'" data-k="'+k+'" style="--a:'+th.l[3]+';--b:'+th.l[0]+'" aria-label="'+th.name+' theme"></button>'; }).join("");
     $("swnames").innerHTML = keys.map(function(k){ return '<span>'+window.THEMES[k].name+'</span>'; }).join("");
-    [].forEach.call($("modeSeg").children, function(b){ b.className = b.getAttribute("data-m")===t.mode ? "on" : ""; });
   }
   function setTheme(change){
-    var t = {color:"teal", mode:"auto"};
+    var t = {color:"teal"};
     try { t = Object.assign(t, JSON.parse(localStorage.getItem("my-wallets-theme")) || {}); } catch(e){}
     Object.assign(t, change);
     try { localStorage.setItem("my-wallets-theme", JSON.stringify(t)); } catch(e){}
     drawTheme();
   }
   $("swatches").addEventListener("click", function(e){ var b = e.target.closest("button"); if (b) setTheme({color:b.getAttribute("data-k")}); });
-  $("modeSeg").addEventListener("click", function(e){ var b = e.target.closest("button"); if (b) setTheme({mode:b.getAttribute("data-m")}); });
   drawTheme();
   $("bSave").addEventListener("click", function(){
     var upi = $("bUpi").value.trim(), name = $("bName").value.trim();
