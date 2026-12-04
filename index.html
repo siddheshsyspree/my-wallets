@@ -9,6 +9,9 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wallets">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -59,7 +62,14 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .monthly.done .pill{background:var(--accent-soft);color:var(--accent)}
 .monthly.done .tile{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)}
 
+[hidden]{display:none!important}
 .setup{margin-top:14px;padding:16px}
+.install{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px;text-align:left;border:0;border-radius:20px;background:var(--accent-soft);color:var(--ink)}
+.install .ic{width:42px;height:42px;border-radius:12px;flex:none;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:20px}
+.install b{display:block;font-size:15px}.install small{color:var(--muted);font-size:12.5px}
+.install .x{margin-left:auto;border:0;background:none;font-size:20px;color:var(--muted);padding:4px 6px}
+.steps-ol{margin:8px 0 0;padding-left:20px;line-height:1.7}
+.steps-ol li{margin-bottom:6px}
 .setup h3{margin:0 0 4px;font-size:16px;font-weight:800}
 .setup p{margin:0 0 6px;color:var(--muted);font-size:13px}
 .step{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--soft);border:0;border-radius:16px;padding:12px;margin-top:8px;font-weight:700}
@@ -251,6 +261,12 @@ applyTheme();
     <button class="step" id="stepWallet"><b>2</b><span>Create your wallets<small>Expenses like Grocery, plus Savings</small></span></button>
   </div>
 
+  <div class="install" id="installCard" hidden>
+    <span class="ic">📲</span>
+    <span id="installGo" style="flex:1;cursor:pointer"><b>Install as an app</b><small>Home-screen icon, full screen, works offline</small></span>
+    <button class="x" id="installHide" aria-label="Hide">×</button>
+  </div>
+
   <button class="monthly" id="monthlyBtn"></button>
 
   <div class="sec"><div><h2>Expenses</h2><small>Pay, add and move money</small></div>
@@ -380,6 +396,13 @@ applyTheme();
 </form></dialog>
 
 <!-- Settings -->
+<dialog id="installDlg"><div class="dlg">
+  <h3>Install My Wallets</h3>
+  <div id="installSteps"></div>
+  <p class="hint">Your wallets stay on this phone, exactly as they are now.</p>
+  <div class="btns"><button class="btn primary" data-close>Got it</button></div>
+</div></dialog>
+
 <dialog id="menuDlg"><div class="dlg set">
   <h3>Settings</h3>
   <h4>Colour theme</h4>
@@ -392,6 +415,8 @@ applyTheme();
   <label for="bName">Name on the account</label>
   <input id="bName" type="text" maxlength="40" placeholder="Your name">
   <button class="btn primary" id="bSave" style="margin-top:12px;width:100%">Save bank account</button>
+  <div id="installRow" hidden><h4>App</h4>
+  <button class="row-btn" id="installMenuBtn">📲 Install on this phone</button></div>
   <h4>Backup</h4>
   <p class="hint">Your data lives only on this phone. Download a backup now and then.</p>
   <button class="row-btn" id="exportBtn">⬇️ Download backup</button>
@@ -1018,6 +1043,34 @@ applyTheme();
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").catch(function(){});
   }
+
+  // ---- install as an app (PWA)
+  var installEvt = null;
+  var standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  var ua = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(ua) || (ua.indexOf("Mac")>=0 && "ontouchend" in document);
+  function drawInstall(){
+    var canShow = !standalone && (installEvt || isIOS || /Android/.test(ua));
+    $("installRow").hidden = !canShow;
+    $("installCard").hidden = !canShow || localStorage.getItem("my-wallets-install-hide")==="1";
+  }
+  function doInstall(){
+    if (installEvt){
+      installEvt.prompt();
+      installEvt.userChoice.then(function(c){ if (c.outcome==="accepted"){ installEvt=null; toast("Installing… find Wallets on your home screen"); } drawInstall(); });
+      return;
+    }
+    $("installSteps").innerHTML = isIOS
+      ? '<ol class="steps-ol"><li>Open this page in <b>Safari</b></li><li>Tap the <b>Share</b> button (square with arrow ↑)</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b></li></ol>'
+      : '<ol class="steps-ol"><li>Open this page in <b>Chrome</b></li><li>Tap the <b>⋮</b> menu (top right)</li><li>Tap <b>Install app</b> (or <b>Add to Home screen</b>), then <b>Install</b></li></ol>';
+    if ($("menuDlg").open) $("menuDlg").close();
+    open($("installDlg"));
+  }
+  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); installEvt = e; drawInstall(); });
+  window.addEventListener("appinstalled", function(){ standalone = true; installEvt = null; drawInstall(); });
+  $("installGo").addEventListener("click", doInstall);
+  $("installMenuBtn").addEventListener("click", doInstall);
+  $("installHide").addEventListener("click", function(){ localStorage.setItem("my-wallets-install-hide","1"); drawInstall(); toast("You can install it later from Settings"); });
+  drawInstall();
 
   // test hook
   window.__wallet = {state:function(){ return state; }, parseUpi:parseUpi, upiLink:upiLink};
