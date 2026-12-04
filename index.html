@@ -2,182 +2,305 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My Wallets</title>
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#0b3d39">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f3f4f6; --card:#ffffff; --text:#14161a; --muted:#6b7280; --line:#e5e7eb;
-  --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#e3f3f1;
-  --red:#dc2626; --green:#15803d; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+  --bg:#f4f5f7; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e8ebf0; --soft:#f1f3f6;
+  --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#e2f3f0;
+  --hero1:#0b3d39; --hero2:#0f766e;
+  --red:#dc2626; --green:#059669;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.06);
+  --nav-h:68px; --safe:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#0e1013; --card:#181b20; --text:#eef0f3; --muted:#9aa1ac; --line:#2a2e36;
-    --accent:#2dd4bf; --accent-ink:#06201d; --accent-soft:#11302c;
-    --red:#f87171; --green:#4ade80; --shadow:none;
-  }
+/* dark mode is switched by data-dark (set by the theme script: Auto follows the phone) */
+:root[data-dark]{
+  color-scheme:dark;
+  --bg:#0b0d10; --card:#15181d; --ink:#eef1f5; --muted:#94a0b0; --line:#252a32; --soft:#1c2026;
+    --red:#f87171; --green:#34d399; --shadow:none;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
-.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+button{cursor:pointer}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:680px;margin:0 auto;padding:18px 16px calc(var(--nav-h) + var(--safe) + 28px)}
 
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-header h1{font-size:20px;margin:0}
-.icon-btn{background:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 16px}
+.top h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.3px}
+.top .sub{font-size:13px;color:var(--muted);font-weight:500}
 
-.total{background:var(--accent);color:var(--accent-ink);border-radius:18px;padding:20px;margin-bottom:14px}
-.total .lbl{opacity:.85;font-size:13px}
-.total .amt{font-size:34px;font-weight:700;letter-spacing:-.5px;margin:2px 0 10px}
-.total .row{display:flex;gap:16px;font-size:13px;opacity:.9;flex-wrap:wrap}
-.paybig{display:block;width:100%;margin-top:16px;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:16px;cursor:pointer;background:var(--accent-ink);color:var(--accent)}
+/* hero balance */
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:22px 20px 18px;color:#fff;
+  background:radial-gradient(120% 140% at 100% 0%,var(--hero2) 0%,var(--hero1) 60%);box-shadow:0 12px 30px color-mix(in srgb,var(--hero1) 35%,transparent)}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero::before{width:220px;height:220px;right:-70px;top:-90px}
+.hero::after{width:140px;height:140px;right:40px;bottom:-80px}
+.hero .lbl{font-size:13px;opacity:.8;font-weight:500;position:relative}
+.hero .amt{font-size:clamp(34px,10vw,44px);font-weight:800;letter-spacing:-1px;margin:4px 0 16px;position:relative;font-variant-numeric:tabular-nums}
+.hero .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative}
+.hero .stat{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px;backdrop-filter:blur(4px)}
+.hero .stat small{display:block;font-size:12px;opacity:.75}
+.hero .stat b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
 
-.setup{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:22px;box-shadow:var(--shadow)}
-.setup h3{margin:0 0 10px;font-size:16px}
-.step{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;cursor:pointer;font-weight:600}
-.step b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:13px}
-.step small{display:block;font-weight:400;color:var(--muted);font-size:13px}
-.step.done{opacity:.6}.step.done b{background:var(--green)}
-.brow{display:flex;align-items:center;gap:10px;margin-top:8px}
-.brow label{flex:1;margin:0;font-size:15px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brow input{width:140px;flex:none;text-align:right;font-weight:600}
-.btotal{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-weight:600}
-.btotal b{font-size:22px}
-.monthly{width:100%;border-radius:14px;padding:14px;margin-bottom:22px;cursor:pointer;
-  background:var(--card);box-shadow:var(--shadow);border:1px solid var(--line);font-weight:600;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.monthly small{display:block;font-weight:400;color:var(--muted)}
-.monthly .go{background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:6px 12px;white-space:nowrap}
-.monthly.done .go{background:var(--accent-soft);color:var(--accent)}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.monthly{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:20px;box-shadow:var(--shadow)}
+.tile{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;font-size:22px;background:var(--accent-soft);color:var(--accent)}
+.monthly .txt{flex:1}
+.monthly b{display:block;font-weight:700}
+.monthly small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
+.pill{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;white-space:nowrap}
+.monthly.done .pill{background:var(--accent-soft);color:var(--accent)}
+.monthly.done .tile{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)}
 
-h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
-h2 button{background:none;border:0;color:var(--accent);font-weight:600;cursor:pointer;padding:4px}
+.setup{margin-top:14px;padding:16px}
+.setup h3{margin:0 0 4px;font-size:16px;font-weight:800}
+.setup p{margin:0 0 6px;color:var(--muted);font-size:13px}
+.step{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--soft);border:0;border-radius:16px;padding:12px;margin-top:8px;font-weight:700}
+.step b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:14px}
+.step span{flex:1}
+.step small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.step.done{opacity:.55}.step.done b{background:var(--green);color:#fff}
 
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:24px}
-@media (min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.wallet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;text-align:left;box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;flex-direction:column}
-.wallet::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
-.wallet .em{font-size:22px}
-.wallet .nm{font-weight:600;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wallet .bal{font-size:20px;font-weight:700;margin:2px 0}
+/* sections */
+.sec{display:flex;justify-content:space-between;align-items:center;margin:26px 2px 12px}
+.sec h2{font-size:17px;font-weight:800;margin:0;letter-spacing:-.2px}
+.ghost{display:inline-flex;align-items:center;gap:4px;background:var(--accent-soft);color:var(--accent);border:0;border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px}
+.ghost svg.i{width:16px;height:16px}
+
+/* wallets */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.wallet{display:flex;flex-direction:column;gap:2px;text-align:left;padding:14px;border-radius:20px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);transition:transform .12s}
+.wallet:active{transform:scale(.97)}
+.wallet .tile{background:color-mix(in srgb,var(--c) 16%,transparent);margin-bottom:8px}
+.wallet .nm{font-weight:600;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wallet .bal{font-size:21px;font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
 .wallet .bal.neg{color:var(--red)}
-.wallet .sub{font-size:12px;color:var(--muted);flex:1}
-.bar{height:5px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--c);border-radius:4px}
+.bar{height:6px;background:var(--soft);border-radius:6px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .4s}
+.wallet .left{font-size:12px;color:var(--muted);margin-top:6px}
+.empty{padding:26px 18px;text-align:center;color:var(--muted);grid-column:1/-1}
+.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
 
-.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.tx{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--line)}
-.tx:first-child{border-top:0}
-.tx .em{font-size:20px;width:28px;text-align:center}
-.tx .mid{flex:1;min-width:0}
-.tx .t1{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx .t2{font-size:12px;color:var(--muted)}
-.tx .amt{font-weight:600;white-space:nowrap}
+/* activity */
+.list{overflow:hidden}
+.day{padding:10px 16px 6px;font-size:12px;font-weight:700;color:var(--muted);background:var(--soft)}
+.tx{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;border-top:1px solid var(--line)}
+.day + .tx{border-top:0}
+.tx .tile{width:40px;height:40px;border-radius:12px;font-size:19px;background:color-mix(in srgb,var(--c) 16%,transparent)}
+.tx .mid{flex:1}
+.tx .t1{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .t2{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .amt{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tx .amt.in{color:var(--green)}
-.tx .del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:18px;padding:4px 6px}
-.empty{padding:22px;text-align:center;color:var(--muted)}
+.tx .del{background:none;border:0;color:var(--muted);font-size:18px;padding:4px;opacity:.5;line-height:1}
 
-dialog{border:0;border-radius:20px;padding:0;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px);background:var(--card);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-.dlg{padding:20px}
-.dlg h3{margin:0 0 4px;font-size:18px}
-.dlg .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
-label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
-input,select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
-input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
-input.big{font-size:26px;font-weight:700;padding:10px 12px}
-.btns{display:flex;gap:8px;margin-top:18px}
-.btn{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;text-align:center;text-decoration:none;color:var(--text);display:block}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.btn.danger{color:var(--red)}
-.btn.dangerfill{background:var(--red);color:#fff;border-color:var(--red)}
-.emojis{display:flex;flex-wrap:wrap;gap:6px}
-.emojis button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer}
-.emojis button.on{outline:2px solid var(--accent)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.chips button{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:6px 12px;cursor:pointer;font-size:13px}
+/* bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);padding-bottom:var(--safe)}
+.nav .in{max-width:680px;margin:0 auto;height:var(--nav-h);display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+.nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);padding:6px 0}
+.nav button.on{color:var(--accent)}
+.nav .fab{position:relative;top:-16px}
+.nav .fab span.c{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 45%,transparent);border:4px solid var(--bg)}
+.nav .fab span.c svg.i{width:26px;height:26px}
+.nav .fab{color:var(--ink)}
+
+/* sheets */
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 40px);border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.3);overflow:auto}
+dialog::backdrop{background:rgba(8,12,18,.5);backdrop-filter:blur(2px)}
+@media (max-width:600px){
+  dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:26px 26px 0 0;max-height:92dvh;padding-bottom:var(--safe)}
+  dialog[open]{animation:up .26s cubic-bezier(.2,.9,.3,1)}
+  dialog .dlg::before{content:"";display:block;width:40px;height:5px;border-radius:5px;background:var(--line);margin:-8px auto 14px}
+}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){dialog[open]{animation:none}.wallet,.bar i{transition:none}}
+.dlg{padding:22px 20px 20px}
+.dlg h3{margin:0 0 4px;font-size:20px;font-weight:800;letter-spacing:-.3px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 6px}
+input,select{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-size:16px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;background:var(--card)}
+.money{display:flex;align-items:center;justify-content:center;gap:4px;background:var(--soft);border-radius:20px;padding:14px 16px;margin-top:6px}
+.money span{font-size:34px;font-weight:800;color:var(--muted)}
+.money input{border:0;background:transparent;padding:0;font-size:40px;font-weight:800;text-align:center;width:100%;max-width:260px;letter-spacing:-1px}
+.money input:focus{outline:0;background:transparent}
+.money:focus-within{outline:2px solid var(--accent)}
+.quick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.quick button,.chips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .chips:empty{display:none}
+.btns{display:flex;gap:10px;margin-top:20px}
+.btn{flex:1;padding:14px;border-radius:16px;border:0;background:var(--soft);font-weight:700;text-align:center;text-decoration:none;color:var(--ink);display:block;font-size:15px}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--red)}
+.btn.dangerfill{background:var(--red);color:#fff}
+.btn.scan{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--accent-soft);color:var(--accent);padding:16px}
+.emojis{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.emojis button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:20px;padding:0}
+.emojis button.on{outline:2px solid var(--accent);background:var(--accent-soft)}
 
-.detail-head{display:flex;align-items:center;gap:12px}
-.detail-head .em{font-size:34px}
-.detail-head .bal{font-size:28px;font-weight:700}
-.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
-.actions button{padding:12px 6px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
-.actions button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.detail-list{max-height:36vh;overflow:auto;border:1px solid var(--line);border-radius:14px}
-.scan{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--accent-soft);color:var(--accent);border-color:transparent}
-.payinfo{background:var(--bg);border-radius:12px;padding:12px;margin:10px 0 4px;font-size:14px}
-.payinfo b{font-size:22px;display:block}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px);z-index:9}
-.toast.show{opacity:1}
-.menu a{display:block;padding:12px 0;border-top:1px solid var(--line);color:var(--text);text-decoration:none;cursor:pointer}
-.menu a:first-of-type{border-top:0}
+/* wallet picker chips (pay) */
+.wpick{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory}
+.wpick button{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 12px 8px 8px;text-align:left}
+.wpick button .tile{width:32px;height:32px;border-radius:10px;font-size:16px;background:color-mix(in srgb,var(--c) 16%,transparent)}
+.wpick button small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.wpick button b{font-size:13px}
+.wpick button.on{border-color:var(--accent);outline:1px solid var(--accent);background:var(--accent-soft)}
+
+/* wallet detail */
+.dhead{margin:-22px -20px 0;padding:22px 20px 18px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,transparent),transparent)}
+.dhead .row{display:flex;align-items:center;gap:12px}
+.dhead .tile{width:52px;height:52px;border-radius:16px;font-size:26px;background:color-mix(in srgb,var(--c) 20%,transparent)}
+.dhead .nm{flex:1;font-weight:700;font-size:17px}
+.icon-btn{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0}
+.icon-btn svg.i{width:18px;height:18px}
+.dbal{font-size:38px;font-weight:800;letter-spacing:-1px;margin-top:14px;font-variant-numeric:tabular-nums}
+.dleft{font-size:13px;color:var(--muted)}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 18px}
+.acts button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;font-size:13px;font-weight:700;padding:0}
+.acts button span{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:var(--soft);color:var(--ink)}
+.acts button.primary span{background:var(--accent);color:var(--accent-ink)}
+.dlist{border:1px solid var(--line);border-radius:18px;overflow:hidden;max-height:34dvh;overflow-y:auto}
+
+/* budget rows */
+.brow{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.brow:first-child{border-top:0}
+.brow .tile{width:38px;height:38px;border-radius:12px;font-size:18px;background:color-mix(in srgb,var(--c) 16%,transparent)}
+.brow label{flex:1;margin:0;font-size:15px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow input{width:130px;flex:none;text-align:right;font-weight:700}
+.btotal{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+.btotal b{font-size:22px;font-weight:800}
+
+/* payment result */
+.payinfo{text-align:center;background:var(--soft);border-radius:20px;padding:18px;margin:12px 0 4px;font-size:14px;color:var(--muted)}
+.payinfo b{display:block;font-size:34px;font-weight:800;color:var(--ink);letter-spacing:-1px}
+.payinfo strong{color:var(--ink)}
+
+/* settings */
+.set h4{margin:22px 0 4px;font-size:15px;font-weight:800}
+.set h4:first-of-type{margin-top:14px}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
+.sw{aspect-ratio:1;border-radius:50%;border:3px solid var(--card);outline:2px solid transparent;padding:0;background:linear-gradient(135deg,var(--a),var(--b))}
+.sw.on{outline-color:var(--ink)}
+.swnames{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;font-size:11px;color:var(--muted);text-align:center;margin-top:4px;font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:14px;padding:4px;margin-top:10px}
+.seg button{border:0;background:none;border-radius:10px;padding:9px;font-weight:700;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.row-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:var(--soft);border-radius:14px;padding:13px 14px;margin-top:8px;font-weight:600}
+.row-btn.red{color:var(--red)}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe) + 18px);transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;max-width:calc(100vw - 32px);z-index:20;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
+<script>
+/* colour themes: applied before the page paints */
+window.THEMES = {
+  teal:    {name:"Teal",     l:["#0f766e","#ffffff","#e2f3f0","#0b3d39","#0f766e"], d:["#2dd4bf","#04201c","#0f2f2b","#0a2f2c","#0d5c55"]},
+  purple:  {name:"Purple",   l:["#6d28d9","#ffffff","#efe9fd","#2e1065","#6d28d9"], d:["#a78bfa","#160b30","#241a3d","#1e1240","#4c1d95"]},
+  blue:    {name:"Blue",     l:["#1d4ed8","#ffffff","#e6edfd","#0c1f4d","#1d4ed8"], d:["#60a5fa","#061226","#13233f","#0b1a38","#1e3a8a"]},
+  rose:    {name:"Rose",     l:["#be123c","#ffffff","#fde8ee","#4c0519","#be123c"], d:["#fb7185","#2a0710","#3a1420","#3b0a16","#881337"]},
+  orange:  {name:"Orange",   l:["#c2410c","#ffffff","#fdeee4","#431407","#c2410c"], d:["#fb923c","#2a1003","#3a1e10","#3a1406","#9a3412"]},
+  graphite:{name:"Graphite", l:["#1f2937","#ffffff","#eceef1","#0b0f17","#374151"], d:["#e5e7eb","#111318","#262a31","#111318","#2b3038"]}
+};
+window.applyTheme = function(){
+  var t = {color:"teal", mode:"auto"};
+  try { t = Object.assign(t, JSON.parse(localStorage.getItem("my-wallets-theme")) || {}); } catch(e){}
+  var th = THEMES[t.color] || THEMES.teal;
+  var dark = t.mode==="dark" || (t.mode==="auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  var r = document.documentElement, v = dark ? th.d : th.l;
+  if (dark) r.setAttribute("data-dark",""); else r.removeAttribute("data-dark");
+  ["--accent","--accent-ink","--accent-soft","--hero1","--hero2"].forEach(function(k,i){ r.style.setProperty(k, v[i]); });
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = v[3];
+  return t;
+};
+applyTheme();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ applyTheme(); });
+</script>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>My Wallets</h1>
-    <button class="icon-btn" id="menuBtn" aria-label="Menu">⋯</button>
-  </header>
+<div class="wrap" id="home">
+  <div class="top">
+    <div><h1>My Wallets</h1><div class="sub" id="monthLbl"></div></div>
+  </div>
 
-  <div class="total">
-    <div class="lbl">Total money in all wallets</div>
+  <div class="hero">
+    <div class="lbl">Total balance in all wallets</div>
     <div class="amt" id="total">₹0</div>
-    <div class="row">
-      <span id="spentMonth">Spent this month: ₹0</span>
-      <span id="monthlyPlan">Monthly budget: ₹0</span>
+    <div class="stats">
+      <div class="stat"><small>Spent this month</small><b id="spentMonth">₹0</b></div>
+      <div class="stat"><small>Monthly budget</small><b id="monthlyPlan">₹0</b></div>
     </div>
-    <button class="paybig" id="payBtn">Scan &amp; pay with UPI</button>
   </div>
 
-  <div class="setup" id="setup">
-    <h3>Set up your wallets</h3>
-    <button class="step" id="stepBank"><b>1</b><span>Add your wallets bank account<small>The UPI ID of the account where your wallet money will sit</small></span></button>
-    <button class="step" id="stepWallet"><b>2</b><span>Create your wallets<small>Grocery, Travel, Savings… with how much goes in each month</small></span></button>
+  <div class="setup card" id="setup">
+    <h3>Let's set up your wallets</h3>
+    <p>Two quick steps and you're ready to use real money.</p>
+    <button class="step" id="stepBank"><b>1</b><span>Add your wallets bank account<small>UPI ID of the account where wallet money sits</small></span></button>
+    <button class="step" id="stepWallet"><b>2</b><span>Create your wallets<small>Grocery, Travel, Savings… your choice</small></span></button>
   </div>
+
   <button class="monthly" id="monthlyBtn"></button>
 
-  <h2>Wallets <span><button id="budgetBtn">Monthly budget</button><button id="newWalletBtn">+ New wallet</button></span></h2>
+  <div class="sec"><h2>Your wallets</h2>
+    <button class="ghost" id="newWalletBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New</button>
+  </div>
   <div class="grid" id="grid"></div>
 
-  <h2>Recent activity</h2>
-  <div class="list" id="recent"></div>
+  <div class="sec" id="activity"><h2>Recent activity</h2></div>
+  <div class="list card" id="recent"></div>
 </div>
+
+<nav class="nav"><div class="in">
+  <button class="on" id="navHome"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button id="budgetBtn"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.3A9 9 0 0 1 20.7 9H15z"/></svg>Budget</button>
+  <button class="fab" id="payBtn" aria-label="Scan and pay"><span class="c"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7.5" y="7.5" width="9" height="9" rx="1.5"/></svg></span>Pay</button>
+  <button id="navActivity"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Activity</button>
+  <button id="menuBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Settings</button>
+</div></nav>
 
 <!-- Wallet detail -->
 <dialog id="detailDlg"><div class="dlg">
-  <div class="detail-head">
-    <div class="em" id="dEm"></div>
-    <div style="flex:1;min-width:0">
-      <div id="dName" style="font-weight:600"></div>
-      <div class="bal" id="dBal"></div>
+  <div class="dhead" id="dHead">
+    <div class="row">
+      <div class="tile" id="dEm"></div>
+      <div class="nm" id="dName"></div>
+      <button class="icon-btn" id="dEdit" aria-label="Edit wallet"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
     </div>
-    <button class="icon-btn" id="dEdit">Edit</button>
+    <div class="dbal" id="dBal"></div>
+    <div class="dleft" id="dSub"></div>
+    <div class="bar"><i id="dBar"></i></div>
   </div>
-  <div class="hint" id="dSub" style="margin-top:6px"></div>
-  <div class="actions">
-    <button class="primary" data-act="pay" style="grid-column:1/-1">Pay with UPI</button>
-    <button data-act="add">Add money</button>
-    <button data-act="move">Move money</button>
+  <div class="acts">
+    <button class="primary" data-act="pay"><span><svg class="i" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>Pay</button>
+    <button data-act="add"><span><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Add money</button>
+    <button data-act="move"><span><svg class="i" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></span>Move</button>
   </div>
-  <div class="detail-list" id="dList"></div>
+  <div class="dlist" id="dList"></div>
   <div class="btns"><button class="btn" data-close>Close</button></div>
 </div></dialog>
 
-<!-- Amount form (spend / add / move) -->
+<!-- Amount form (add / move) -->
 <dialog id="amtDlg"><form class="dlg" id="amtForm">
   <h3 id="aTitle"></h3>
   <p class="hint" id="aHint"></p>
-  <label for="aAmount">Amount (₹)</label>
-  <input class="big" id="aAmount" type="number" inputmode="decimal" min="0" step="any" required>
+  <div class="money"><span>₹</span><input id="aAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="0" required aria-label="Amount"></div>
+  <div class="quick" data-for="aAmount"><button type="button" data-v="100">+100</button><button type="button" data-v="500">+500</button><button type="button" data-v="1000">+1,000</button><button type="button" data-v="2000">+2,000</button></div>
   <div id="aMoveRow"><label for="aTo">Move to</label><select id="aTo"></select></div>
-  <label for="aNote">Note (optional)</label>
+  <label for="aNote">Note</label>
   <input id="aNote" type="text" maxlength="60" placeholder="Optional">
   <div class="btns">
     <button type="button" class="btn" data-close>Cancel</button>
@@ -188,20 +311,21 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
 <!-- UPI pay -->
 <dialog id="payDlg"><form class="dlg" id="payForm" autocomplete="off">
   <h3>Pay with UPI</h3>
-  <p class="hint">Your UPI app (GPay, PhonePe, Paytm…) opens to pay — choose your wallets bank account there. The wallet goes down once you confirm it was paid.</p>
-  <button type="button" class="btn scan" id="scanBtn">📷 Scan shop's QR code</button>
+  <p class="hint">Your UPI app opens to pay — choose your wallets bank account there.</p>
+  <button type="button" class="btn scan" id="scanBtn"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7.5" y="7.5" width="9" height="9" rx="1.5"/></svg>Scan shop's QR code</button>
   <input type="file" id="scanFile" accept="image/*" capture="environment" hidden>
   <div class="chips" id="payeeChips"></div>
   <label for="pUpi">UPI ID</label>
-  <input id="pUpi" type="text" autocapitalize="off" spellcheck="false" placeholder="e.g. shopname@okaxis" required>
+  <input id="pUpi" type="text" autocapitalize="off" spellcheck="false" placeholder="name@bank" required>
   <label for="pName">Paying to</label>
-  <input id="pName" type="text" maxlength="40" placeholder="e.g. Ramesh Kirana">
-  <label for="pWallet">From wallet</label>
-  <select id="pWallet"></select>
-  <label for="pAmount">Amount (₹)</label>
-  <input class="big" id="pAmount" type="number" inputmode="decimal" min="1" step="any" required>
-  <label for="pNote">Note (optional)</label>
-  <input id="pNote" type="text" maxlength="40" placeholder="e.g. Vegetables">
+  <input id="pName" type="text" maxlength="40" placeholder="Shop or person">
+  <label>From wallet</label>
+  <div class="wpick" id="pWalletPick"></div>
+  <input type="hidden" id="pWallet">
+  <label for="pAmount">Amount</label>
+  <div class="money"><span>₹</span><input id="pAmount" type="number" inputmode="decimal" min="1" step="any" placeholder="0" required></div>
+  <label for="pNote">Note</label>
+  <input id="pNote" type="text" maxlength="40" placeholder="Optional">
   <div class="btns">
     <button type="button" class="btn" data-close>Cancel</button>
     <button type="submit" class="btn primary" id="pGo">Pay</button>
@@ -210,9 +334,9 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
 
 <!-- Payment result -->
 <dialog id="paidDlg"><div class="dlg">
-  <h3>Did the payment go through?</h3>
+  <h3>Did it go through?</h3>
   <div class="payinfo" id="paidInfo"></div>
-  <p class="hint" style="margin-top:10px" id="paidHint"></p>
+  <p class="hint" style="margin-top:12px" id="paidHint"></p>
   <a class="btn" id="paidRetry" href="#">Open UPI app again</a>
   <div class="btns">
     <button class="btn danger" id="paidNo">No, it failed</button>
@@ -223,11 +347,11 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
 <!-- New / edit wallet -->
 <dialog id="walletDlg"><form class="dlg" id="walletForm">
   <h3 id="wTitle">New wallet</h3>
+  <div class="chips" id="wSuggest"></div>
   <label for="wName">Name</label>
   <input id="wName" type="text" maxlength="24" required placeholder="Wallet name">
-  <div class="chips" id="wSuggest"></div>
-  <label for="wMonthly">Add every month (₹)</label>
-  <input id="wMonthly" type="number" inputmode="decimal" min="0" step="any" placeholder="Your amount">
+  <label for="wMonthly">Monthly budget</label>
+  <input id="wMonthly" type="number" inputmode="decimal" min="0" step="any" placeholder="₹ how much goes in each month">
   <label>Icon</label>
   <div class="emojis" id="wEmojis"></div>
   <div class="btns">
@@ -240,7 +364,7 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
 <!-- Monthly budget -->
 <dialog id="budgetDlg"><form class="dlg" id="budgetForm">
   <h3>Monthly budget</h3>
-  <p class="hint">You decide how much goes into each wallet every month. “Add this month's money” transfers this total and splits it this way. Leave 0 for a wallet you don't fill monthly.</p>
+  <p class="hint">You decide how much goes into each wallet every month. Leave empty for a wallet you don't fill monthly.</p>
   <div id="budgetRows"></div>
   <div class="btotal">Total per month <b id="budgetTotal">₹0</b></div>
   <div class="btns">
@@ -249,27 +373,32 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   </div>
 </form></dialog>
 
-<!-- Menu -->
-<dialog id="menuDlg"><div class="dlg menu">
-  <h3>Wallets bank account</h3>
-  <p class="hint">The bank account where your wallet money really sits (best: a separate savings account). “Add money” sends real money here from your main account through UPI.</p>
+<!-- Settings -->
+<dialog id="menuDlg"><div class="dlg set">
+  <h3>Settings</h3>
+  <h4>Colour theme</h4>
+  <div class="swatches" id="swatches"></div>
+  <div class="swnames" id="swnames"></div>
+  <div class="seg" id="modeSeg"><button data-m="auto">Auto</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div>
+  <h4>Wallets bank account</h4>
+  <p class="hint">The account where your wallet money really sits (best: a separate savings account). “Add money” sends real money here from your main account.</p>
   <label for="bUpi">UPI ID of that account</label>
-  <input id="bUpi" type="text" autocapitalize="off" spellcheck="false" placeholder="e.g. yourname@okhdfcbank">
+  <input id="bUpi" type="text" autocapitalize="off" spellcheck="false" placeholder="yourname@bank">
   <label for="bName">Name on the account</label>
   <input id="bName" type="text" maxlength="40" placeholder="Your name">
   <button class="btn primary" id="bSave" style="margin-top:12px;width:100%">Save bank account</button>
-  <h3 style="margin-top:24px">Backup</h3>
-  <p class="hint">Your data is saved only on this phone/browser. Download a backup now and then so you never lose it.</p>
-  <a id="exportBtn">⬇️ Download backup</a>
-  <a id="importBtn">⬆️ Restore from backup</a>
-  <a id="resetBtn" style="color:var(--red)">🗑 Start fresh (erase everything)</a>
+  <h4>Backup</h4>
+  <p class="hint">Your data lives only on this phone. Download a backup now and then.</p>
+  <button class="row-btn" id="exportBtn">⬇️ Download backup</button>
+  <button class="row-btn" id="importBtn">⬆️ Restore from backup</button>
+  <button class="row-btn red" id="resetBtn">🗑 Erase everything</button>
   <input type="file" id="importFile" accept="application/json,.json" hidden>
   <div class="btns"><button class="btn" data-close>Close</button></div>
 </div></dialog>
 
 <!-- Yes/No question -->
 <dialog id="askDlg"><div class="dlg">
-  <p id="askMsg" style="margin:0 0 4px;font-size:16px"></p>
+  <p id="askMsg" style="margin:0 0 4px;font-size:16px;font-weight:600"></p>
   <div class="btns">
     <button class="btn" id="askNo">Cancel</button>
     <button class="btn primary" id="askOk">Yes</button>
@@ -280,7 +409,7 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
 <dialog id="chooseDlg"><div class="dlg">
   <h3 id="cTitle"></h3>
   <p class="hint" id="cMsg"></p>
-  <div id="cBtns" style="display:grid;gap:8px"></div>
+  <div id="cBtns" style="display:grid;gap:10px"></div>
 </div></dialog>
 
 <div class="toast" id="toast"></div>
@@ -294,14 +423,20 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
 
   var $ = function(id){ return document.getElementById(id); };
   var uid = function(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); };
-  var today = function(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+  var ymd = function(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+  var today = function(){ return ymd(new Date()); };
   var monthKey = function(dateStr){ return (dateStr || today()).slice(0,7); };
   var monthName = function(k){ var p=k.split("-"); return new Date(+p[0], +p[1]-1, 1).toLocaleString("en-IN",{month:"long"}); };
   var fmt = function(n){ var neg=n<0; n=Math.abs(Math.round(n*100)/100);
     return (neg?"−":"") + "₹" + n.toLocaleString("en-IN",{maximumFractionDigits:2}); };
   var esc = function(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); };
-  var niceDate = function(d){ return new Date(d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"}); };
   var round2 = function(n){ return Math.round(n*100)/100; };
+  function dayLabel(d){
+    var t = new Date(); var y = new Date(); y.setDate(t.getDate()-1);
+    if (d===ymd(t)) return "Today";
+    if (d===ymd(y)) return "Yesterday";
+    return new Date(d+"T00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+  }
 
   // ---------- data ----------
   function defaults(){
@@ -332,15 +467,20 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   function spentIn(id, mk){ return state.tx.reduce(function(s,t){ return (t.kind==="spend" && monthKey(t.date)===mk && (!id||t.walletId===id)) ? s+t.amount : s; },0); }
   function addedIn(id, mk){ return state.tx.reduce(function(s,t){ return (t.dir==="in" && t.kind!=="move" && monthKey(t.date)===mk && t.walletId===id) ? s+t.amount : s; },0); }
   function addTx(o){ state.tx.push(Object.assign({id:uid(), ts:Date.now()}, o)); }
+  function leftPct(w){
+    var b = balance(w.id), base = Math.max(addedIn(w.id, monthKey()), +w.monthly||0);
+    return base>0 ? Math.max(0, Math.min(100, (b/base)*100)) : (b>0?100:0);
+  }
 
   // ---------- render ----------
   function render(){
     var mk = monthKey();
     var total = state.wallets.reduce(function(s,w){ return s+balance(w.id); },0);
     var plan = state.wallets.reduce(function(s,w){ return s+(+w.monthly||0); },0);
+    $("monthLbl").textContent = monthName(mk) + " " + mk.slice(0,4);
     $("total").textContent = fmt(total);
-    $("spentMonth").textContent = "Spent in " + monthName(mk) + ": " + fmt(spentIn(null, mk));
-    $("monthlyPlan").textContent = "Monthly budget: " + fmt(plan);
+    $("spentMonth").textContent = fmt(spentIn(null, mk));
+    $("monthlyPlan").textContent = fmt(plan);
 
     var needSetup = !state.bank || !state.wallets.length;
     $("setup").style.display = needSetup ? "" : "none";
@@ -348,49 +488,52 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     $("stepBank").querySelector("b").textContent = state.bank ? "✓" : "1";
     $("stepWallet").className = "step" + (state.wallets.length ? " done" : "");
     $("stepWallet").querySelector("b").textContent = state.wallets.length ? "✓" : "2";
-    $("monthlyBtn").style.display = state.wallets.length ? "" : "none";
-    var done = !!state.monthlyDone[mk];
+
     var mb = $("monthlyBtn");
+    mb.style.display = state.wallets.length ? "" : "none";
+    var done = !!state.monthlyDone[mk];
     mb.className = "monthly" + (done ? " done" : "");
+    var cal = '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+    var tick = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg>';
     mb.innerHTML = done
-      ? '<span>' + esc(monthName(mk)) + ' money added ✓<small>All wallets got their monthly amount</small></span><span class="go">Add again</span>'
-      : (plan>0
-        ? '<span>Add ' + esc(monthName(mk)) + '\'s money<small>Transfers your budget of ' + fmt(plan) + ' by UPI into your wallets account</small></span><span class="go">Add</span>'
-        : '<span>Decide your monthly budget<small>Choose how much goes into each wallet every month</small></span><span class="go">Set</span>');
+      ? '<span class="tile">'+tick+'</span><span class="txt"><b>' + esc(monthName(mk)) + ' money added</b><small>Every wallet got its monthly budget</small></span><span class="pill">Add again</span>'
+      : plan>0
+        ? '<span class="tile">'+cal+'</span><span class="txt"><b>Add ' + esc(monthName(mk)) + '\'s money</b><small>Transfer ' + fmt(plan) + ' by UPI, split by your budget</small></span><span class="pill">Add</span>'
+        : '<span class="tile">'+cal+'</span><span class="txt"><b>Decide your monthly budget</b><small>Choose how much goes into each wallet</small></span><span class="pill">Set</span>';
 
     $("grid").innerHTML = state.wallets.map(function(w){
-      var b = balance(w.id), spent = spentIn(w.id, mk), added = addedIn(w.id, mk);
-      var base = Math.max(added, +w.monthly||0);
-      var left = base>0 ? Math.max(0, Math.min(100, (b/base)*100)) : (b>0?100:0);
+      var b = balance(w.id), m = +w.monthly||0;
       return '<button class="wallet" style="--c:'+w.color+'" data-id="'+w.id+'">' +
-        '<div class="em">'+esc(w.icon)+'</div><div class="nm">'+esc(w.name)+'</div>' +
-        '<div class="bal'+(b<0?' neg':'')+'">'+fmt(b)+'</div>' +
-        '<div class="sub">Spent '+fmt(spent)+' · '+fmt(+w.monthly||0)+'/mo</div>' +
-        '<div class="bar"><i style="width:'+left+'%"></i></div></button>';
-    }).join("") || '<div class="empty" style="grid-column:1/-1">No wallets yet. Tap “+ New wallet” to create Grocery, Travel, Savings…</div>';
+        '<span class="tile">'+esc(w.icon)+'</span><span class="nm">'+esc(w.name)+'</span>' +
+        '<span class="bal'+(b<0?' neg':'')+'">'+fmt(b)+'</span>' +
+        '<span class="bar"><i style="width:'+leftPct(w)+'%"></i></span>' +
+        '<span class="left">'+(m ? fmt(m)+' / month' : 'No monthly budget')+'</span></button>';
+    }).join("") || '<div class="empty card"><b>No wallets yet</b>Tap “New” to create Grocery, Travel, Savings…</div>';
 
-    $("recent").innerHTML = txList(state.tx, 15, true) ||
-      '<div class="empty">No transfers or payments yet.</div>';
+    $("recent").innerHTML = txList(state.tx, 20, true) ||
+      '<div class="empty"><b>No activity yet</b>Transfers and UPI payments will show up here.</div>';
   }
 
   function txList(list, limit, showWallet){
     var items = list.slice().sort(function(a,b){ return b.date.localeCompare(a.date) || b.ts-a.ts; });
     if (showWallet) items = items.filter(function(t){ return !(t.kind==="move" && t.dir==="out"); });
     if (limit) items = items.slice(0, limit);
+    var lastDay = null;
     return items.map(function(t){
-      var w = wallet(t.walletId) || {icon:"❔",name:"Deleted wallet"};
-      var title = t.note || ({monthly:"Monthly money",add:"Added money",spend:"Spent",move:"Moved"}[t.kind]);
+      var w = wallet(t.walletId) || {icon:"❔",name:"Deleted wallet",color:"#94a3b8"};
+      var title = t.note || ({monthly:"Monthly money",add:"Added money",spend:"Paid",move:"Moved"}[t.kind]);
       var sub;
       if (t.kind==="move"){
         var other = state.tx.find(function(x){ return x.group===t.group && x.id!==t.id; });
         var ow = other && wallet(other.walletId);
         sub = t.dir==="in" ? "From " + (ow?ow.name:"wallet") + (showWallet?" → "+w.name:"") : "To " + (ow?ow.name:"wallet");
         if (!t.note) title = showWallet ? "Moved money" : (t.dir==="in"?"Moved in":"Moved out");
-      } else sub = showWallet ? w.name : ({monthly:"Monthly",add:"Added",spend:"Spent"}[t.kind]);
-      if (t.upi) sub += " · UPI";
+      } else sub = (showWallet ? w.name : ({monthly:"Monthly",add:"Added",spend:"Paid"}[t.kind])) + (t.upi ? " · UPI" : "");
       var sign = (t.kind==="move" && showWallet) ? "" : (t.dir==="in" ? "+" : "−");
-      return '<div class="tx"><div class="em">'+esc(w.icon)+'</div><div class="mid"><div class="t1">'+esc(title)+'</div>' +
-        '<div class="t2">'+esc(sub)+' · '+niceDate(t.date)+'</div></div>' +
+      var head = t.date!==lastDay ? '<div class="day">'+esc(dayLabel(t.date))+'</div>' : '';
+      lastDay = t.date;
+      return head + '<div class="tx" style="--c:'+w.color+'"><span class="tile">'+esc(w.icon)+'</span><div class="mid"><div class="t1">'+esc(title)+'</div>' +
+        '<div class="t2">'+esc(sub)+'</div></div>' +
         '<div class="amt '+(t.dir==="in"&&t.kind!=="move"?'in':'')+'">'+sign+fmt(t.amount)+'</div>' +
         '<button class="del" data-del="'+t.id+'" title="Delete entry" aria-label="Delete entry">×</button></div>';
     }).join("");
@@ -401,6 +544,8 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   document.addEventListener("click", function(e){
     var c = e.target.closest("[data-close]"); if (c) c.closest("dialog").close();
     var del = e.target.closest("[data-del]"); if (del) deleteTx(del.getAttribute("data-del"));
+    var q = e.target.closest(".quick button");
+    if (q){ var inp = $(q.parentNode.getAttribute("data-for")); inp.value = round2((parseFloat(inp.value)||0) + (+q.getAttribute("data-v"))); }
   });
   document.querySelectorAll("dialog").forEach(function(d){
     if (d.id==="paidDlg") { d.addEventListener("cancel", function(e){ e.preventDefault(); }); return; }
@@ -452,6 +597,10 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     location.href = upiLink(state.pending);
   }
 
+  // bottom nav
+  $("navHome").addEventListener("click", function(){ window.scrollTo({top:0, behavior:"smooth"}); });
+  $("navActivity").addEventListener("click", function(){ $("activity").scrollIntoView({behavior:"smooth", block:"start"}); });
+
   var current = null;
   $("grid").addEventListener("click", function(e){
     var b = e.target.closest(".wallet"); if (!b) return;
@@ -461,12 +610,14 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   function showDetail(){
     var w = wallet(current); if (!w) { $("detailDlg").close(); return; }
     var mk = monthKey();
+    $("dHead").style.setProperty("--c", w.color);
     $("dEm").textContent = w.icon; $("dName").textContent = w.name;
     var b = balance(w.id);
     $("dBal").textContent = fmt(b); $("dBal").style.color = b<0 ? "var(--red)" : "";
-    $("dSub").textContent = "Spent " + fmt(spentIn(w.id, mk)) + " in " + monthName(mk) + " · adds " + fmt(+w.monthly||0) + " every month";
+    $("dSub").textContent = "Spent " + fmt(spentIn(w.id, mk)) + " in " + monthName(mk) + (+w.monthly ? " · budget " + fmt(+w.monthly) + "/month" : " · no monthly budget");
+    $("dBar").style.width = leftPct(w) + "%";
     var mine = state.tx.filter(function(t){ return t.walletId===w.id; });
-    $("dList").innerHTML = txList(mine, 0, false) || '<div class="empty">No entries yet</div>';
+    $("dList").innerHTML = txList(mine, 0, false) || '<div class="empty"><b>No activity yet</b>Add money or pay to get started.</div>';
   }
 
   $("detailDlg").addEventListener("click", function(e){
@@ -491,7 +642,7 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     $("aAmount").value = ""; $("aNote").value = "";
     $("aMoveRow").style.display = m==="move" ? "" : "none";
     $("aTo").innerHTML = others.map(function(x){ return '<option value="'+x.id+'">'+esc(x.icon+" "+x.name)+' ('+fmt(balance(x.id))+')</option>'; }).join("");
-    $("aSave").textContent = m==="add" ? "Transfer with UPI" : "Move";
+    $("aSave").textContent = m==="add" ? "Transfer with UPI" : "Move money";
     open($("amtDlg")); setTimeout(function(){ $("aAmount").focus(); }, 50);
   }
 
@@ -537,15 +688,27 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   var qrExtra = null; // extra params from a scanned merchant QR (mc, tr, sign…), kept only while the UPI ID matches
   var UPI_RE = /^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z][a-zA-Z0-9.\-]{1,64}$/;
 
+  function drawWalletPick(){
+    var sel = $("pWallet").value;
+    $("pWalletPick").innerHTML = state.wallets.map(function(x){
+      return '<button type="button" class="'+(x.id===sel?'on':'')+'" style="--c:'+x.color+'" data-id="'+x.id+'"><span class="tile">'+esc(x.icon)+'</span>' +
+        '<span><b>'+esc(x.name)+'</b><small>'+fmt(balance(x.id))+'</small></span></button>';
+    }).join("");
+  }
   function openPay(walletId){
     if (!state.wallets.length){ toast("Create a wallet first"); return; }
     qrExtra = null;
     $("payForm").reset();
-    $("pWallet").innerHTML = state.wallets.map(function(x){ return '<option value="'+x.id+'">'+esc(x.icon+" "+x.name)+' — '+fmt(balance(x.id))+'</option>'; }).join("");
-    if (walletId) $("pWallet").value = walletId;
+    $("pWallet").value = walletId || state.wallets[0].id;
+    drawWalletPick();
     $("payeeChips").innerHTML = state.payees.slice(0,6).map(function(p,i){ return '<button type="button" data-i="'+i+'">'+esc(p.name||p.upi)+'</button>'; }).join("");
     open($("payDlg"));
+    var on = $("pWalletPick").querySelector(".on"); if (on) on.scrollIntoView({block:"nearest", inline:"center"});
   }
+  $("pWalletPick").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    $("pWallet").value = b.getAttribute("data-id"); drawWalletPick();
+  });
   $("payBtn").addEventListener("click", function(){ openPay(null); });
   $("payeeChips").addEventListener("click", function(e){
     var b = e.target.closest("button"); if (!b) return;
@@ -627,6 +790,7 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     var upi = $("pUpi").value.trim(), name = $("pName").value.trim(), note = $("pNote").value.trim();
     var amt = round2(parseFloat($("pAmount").value));
     var w = wallet($("pWallet").value);
+    if (!w){ toast("Choose a wallet"); return; }
     if (!UPI_RE.test(upi)){ toast("That UPI ID doesn't look right (should be like name@bank)"); return; }
     if (!(amt>0)){ toast("Enter an amount"); return; }
     var bal = balance(w.id);
@@ -643,14 +807,14 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     var p = state.pending; if (!p) return;
     if (p.kind==="topup"){
       var names = p.items.map(function(i){ var x = wallet(i.walletId); return x ? x.name : "wallet"; });
-      $("paidInfo").innerHTML = '<b>' + fmt(p.amount) + '</b>to your wallets account <span style="color:var(--muted)">(' + esc(p.upi) + ')</span>' +
+      $("paidInfo").innerHTML = '<b>' + fmt(p.amount) + '</b>to your wallets account<br><strong>' + esc(p.upi) + '</strong>' +
         '<br>for ' + esc(names.length > 2 ? names.length + " wallets" : names.join(" & "));
-      $("paidHint").textContent = "In your UPI app, pay from your MAIN account. Only tap “Yes, paid” if it showed success — then the money is added to your wallets.";
+      $("paidHint").textContent = "In your UPI app, pay from your MAIN account. Tap “Yes, paid” only if it showed success — then the money is added to your wallets.";
     } else {
       var w = wallet(p.walletId) || {icon:"",name:"wallet"};
-      $("paidInfo").innerHTML = '<b>' + fmt(p.amount) + '</b>to ' + esc(p.name || p.upi) + (p.name ? ' <span style="color:var(--muted)">(' + esc(p.upi) + ')</span>' : '') +
+      $("paidInfo").innerHTML = '<b>' + fmt(p.amount) + '</b>to <strong>' + esc(p.name || p.upi) + '</strong>' + (p.name ? '<br>' + esc(p.upi) : '') +
         '<br>from ' + esc(w.icon + " " + w.name);
-      $("paidHint").textContent = "Check your UPI app. Only tap “Yes, paid” if it showed success — then the amount comes out of the wallet.";
+      $("paidHint").textContent = "Check your UPI app. Tap “Yes, paid” only if it showed success — then the amount comes out of the wallet.";
     }
     $("paidRetry").href = upiLink(p);
     open($("paidDlg"));
@@ -667,13 +831,14 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     addTx({walletId:p.walletId, dir:"out", amount:p.amount, note:p.note || p.name || p.upi, kind:"spend", upi:p.upi, date:p.date});
     state.payees = [{upi:p.upi, name:p.name}].concat(state.payees.filter(function(x){ return x.upi!==p.upi; })).slice(0,10);
     state.pending = null; save(); $("paidDlg").close(); render();
-    toast(fmt(p.amount) + " taken from " + ((wallet(p.walletId)||{}).name || "wallet"));
+    toast(fmt(p.amount) + " paid from " + ((wallet(p.walletId)||{}).name || "wallet"));
   });
   $("paidNo").addEventListener("click", function(){
     state.pending = null; save(); $("paidDlg").close(); toast("Nothing was taken from your wallet");
   });
 
   // ---------- wallet create / edit ----------
+  var SUGGEST = [["Grocery","🛒"],["Travel","✈️"],["Entertainment","🎬"],["Savings","🐷"],["Bills","💡"],["Fuel","⛽"],["Food","🍔"],["Shopping","👕"]];
   var editing = null, pickedIcon = EMOJIS[0];
   function openWallet(id){
     editing = id || null; var w = id ? wallet(id) : null;
@@ -688,33 +853,10 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   function drawEmojis(){
     $("wEmojis").innerHTML = EMOJIS.map(function(em){ return '<button type="button" class="'+(em===pickedIcon?'on':'')+'">'+em+'</button>'; }).join("");
   }
-  $("wEmojis").addEventListener("click", function(e){ if (e.target.tagName==="BUTTON"){ pickedIcon = e.target.textContent; drawEmojis(); } });
+  $("wEmojis").addEventListener("click", function(e){ var b = e.target.closest("button"); if (b){ pickedIcon = b.textContent; drawEmojis(); } });
   $("newWalletBtn").addEventListener("click", function(){ openWallet(null); });
   $("stepWallet").addEventListener("click", function(){ openWallet(null); });
-
-  // ---------- monthly budget (all wallets in one place) ----------
-  function budgetSum(){
-    return round2([].reduce.call($("budgetRows").querySelectorAll("input"), function(s,i){ return s + Math.max(0, parseFloat(i.value)||0); }, 0));
-  }
-  $("budgetBtn").addEventListener("click", function(){
-    if (!state.wallets.length){ toast("Create a wallet first"); return; }
-    $("budgetRows").innerHTML = state.wallets.map(function(w){
-      return '<div class="brow"><label for="b_'+w.id+'">'+esc(w.icon+" "+w.name)+'</label>' +
-        '<input id="b_'+w.id+'" data-id="'+w.id+'" type="number" inputmode="decimal" min="0" step="any" placeholder="₹" value="'+(+w.monthly||"")+'"></div>';
-    }).join("");
-    $("budgetTotal").textContent = fmt(budgetSum());
-    open($("budgetDlg"));
-  });
-  $("budgetRows").addEventListener("input", function(){ $("budgetTotal").textContent = fmt(budgetSum()); });
-  $("budgetForm").addEventListener("submit", function(e){
-    e.preventDefault();
-    $("budgetRows").querySelectorAll("input").forEach(function(i){
-      var w = wallet(i.getAttribute("data-id")); if (w) w.monthly = Math.max(0, round2(parseFloat(i.value)||0));
-    });
-    save(); $("budgetDlg").close(); render(); toast("Budget saved: " + fmt(budgetSum()) + " per month");
-  });
   $("stepBank").addEventListener("click", function(){ openMenu(true); });
-  var SUGGEST = [["Grocery","🛒"],["Travel","✈️"],["Entertainment","🎬"],["Savings","🐷"],["Bills","💡"],["Fuel","⛽"],["Food","🍔"],["Shopping","👕"]];
   $("wSuggest").addEventListener("click", function(e){
     var b = e.target.closest("button"); if (!b) return;
     var sgt = SUGGEST[+b.getAttribute("data-i")]; $("wName").value = sgt[0]; pickedIcon = sgt[1]; drawEmojis(); $("wMonthly").focus();
@@ -740,7 +882,29 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     save(); $("walletDlg").close(); $("detailDlg").close(); render(); toast("Wallet deleted");
   });
 
-  // ---------- backup ----------
+  // ---------- monthly budget (all wallets in one place) ----------
+  function budgetSum(){
+    return round2([].reduce.call($("budgetRows").querySelectorAll("input"), function(s,i){ return s + Math.max(0, parseFloat(i.value)||0); }, 0));
+  }
+  $("budgetBtn").addEventListener("click", function(){
+    if (!state.wallets.length){ toast("Create a wallet first"); return; }
+    $("budgetRows").innerHTML = state.wallets.map(function(w){
+      return '<div class="brow" style="--c:'+w.color+'"><span class="tile">'+esc(w.icon)+'</span><label for="b_'+w.id+'">'+esc(w.name)+'</label>' +
+        '<input id="b_'+w.id+'" data-id="'+w.id+'" type="number" inputmode="decimal" min="0" step="any" placeholder="₹0" value="'+(+w.monthly||"")+'"></div>';
+    }).join("");
+    $("budgetTotal").textContent = fmt(budgetSum());
+    open($("budgetDlg"));
+  });
+  $("budgetRows").addEventListener("input", function(){ $("budgetTotal").textContent = fmt(budgetSum()); });
+  $("budgetForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    $("budgetRows").querySelectorAll("input").forEach(function(i){
+      var w = wallet(i.getAttribute("data-id")); if (w) w.monthly = Math.max(0, round2(parseFloat(i.value)||0));
+    });
+    save(); $("budgetDlg").close(); render(); toast("Budget saved: " + fmt(budgetSum()) + " per month");
+  });
+
+  // ---------- settings / backup ----------
   function openMenu(focusBank){
     $("bUpi").value = state.bank ? state.bank.upi : "";
     $("bName").value = state.bank ? (state.bank.name || "") : "";
@@ -748,6 +912,25 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     if (focusBank) setTimeout(function(){ $("bUpi").focus(); }, 50);
   }
   $("menuBtn").addEventListener("click", function(){ openMenu(false); });
+
+  // ---------- colour theme ----------
+  function drawTheme(){
+    var t = window.applyTheme(), keys = Object.keys(window.THEMES);
+    $("swatches").innerHTML = keys.map(function(k){ var th = window.THEMES[k];
+      return '<button class="sw'+(k===t.color?' on':'')+'" data-k="'+k+'" style="--a:'+th.l[3]+';--b:'+th.l[0]+'" aria-label="'+th.name+' theme"></button>'; }).join("");
+    $("swnames").innerHTML = keys.map(function(k){ return '<span>'+window.THEMES[k].name+'</span>'; }).join("");
+    [].forEach.call($("modeSeg").children, function(b){ b.className = b.getAttribute("data-m")===t.mode ? "on" : ""; });
+  }
+  function setTheme(change){
+    var t = {color:"teal", mode:"auto"};
+    try { t = Object.assign(t, JSON.parse(localStorage.getItem("my-wallets-theme")) || {}); } catch(e){}
+    Object.assign(t, change);
+    try { localStorage.setItem("my-wallets-theme", JSON.stringify(t)); } catch(e){}
+    drawTheme();
+  }
+  $("swatches").addEventListener("click", function(e){ var b = e.target.closest("button"); if (b) setTheme({color:b.getAttribute("data-k")}); });
+  $("modeSeg").addEventListener("click", function(e){ var b = e.target.closest("button"); if (b) setTheme({mode:b.getAttribute("data-m")}); });
+  drawTheme();
   $("bSave").addEventListener("click", function(){
     var upi = $("bUpi").value.trim(), name = $("bName").value.trim();
     if (!upi){ state.bank = null; save(); render(); toast("Bank account removed"); return; }
