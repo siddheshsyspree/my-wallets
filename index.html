@@ -44,6 +44,11 @@ header h1{font-size:20px;margin:0}
 .step b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:13px}
 .step small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 .step.done{opacity:.6}.step.done b{background:var(--green)}
+.brow{display:flex;align-items:center;gap:10px;margin-top:8px}
+.brow label{flex:1;margin:0;font-size:15px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow input{width:140px;flex:none;text-align:right;font-weight:600}
+.btotal{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-weight:600}
+.btotal b{font-size:22px}
 .monthly{width:100%;border-radius:14px;padding:14px;margin-bottom:22px;cursor:pointer;
   background:var(--card);box-shadow:var(--shadow);border:1px solid var(--line);font-weight:600;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .monthly small{display:block;font-weight:400;color:var(--muted)}
@@ -126,7 +131,7 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     <div class="amt" id="total">₹0</div>
     <div class="row">
       <span id="spentMonth">Spent this month: ₹0</span>
-      <span id="monthlyPlan">Monthly plan: ₹0</span>
+      <span id="monthlyPlan">Monthly budget: ₹0</span>
     </div>
     <button class="paybig" id="payBtn">Scan &amp; pay with UPI</button>
   </div>
@@ -138,7 +143,7 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   </div>
   <button class="monthly" id="monthlyBtn"></button>
 
-  <h2>Wallets <button id="newWalletBtn">+ New wallet</button></h2>
+  <h2>Wallets <span><button id="budgetBtn">Monthly budget</button><button id="newWalletBtn">+ New wallet</button></span></h2>
   <div class="grid" id="grid"></div>
 
   <h2>Recent activity</h2>
@@ -229,6 +234,18 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     <button type="button" class="btn danger" id="wDelete">Delete</button>
     <button type="button" class="btn" data-close>Cancel</button>
     <button type="submit" class="btn primary">Save</button>
+  </div>
+</form></dialog>
+
+<!-- Monthly budget -->
+<dialog id="budgetDlg"><form class="dlg" id="budgetForm">
+  <h3>Monthly budget</h3>
+  <p class="hint">You decide how much goes into each wallet every month. “Add this month's money” transfers this total and splits it this way. Leave 0 for a wallet you don't fill monthly.</p>
+  <div id="budgetRows"></div>
+  <div class="btotal">Total per month <b id="budgetTotal">₹0</b></div>
+  <div class="btns">
+    <button type="button" class="btn" data-close>Cancel</button>
+    <button type="submit" class="btn primary">Save budget</button>
   </div>
 </form></dialog>
 
@@ -323,7 +340,7 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     var plan = state.wallets.reduce(function(s,w){ return s+(+w.monthly||0); },0);
     $("total").textContent = fmt(total);
     $("spentMonth").textContent = "Spent in " + monthName(mk) + ": " + fmt(spentIn(null, mk));
-    $("monthlyPlan").textContent = "Monthly plan: " + fmt(plan);
+    $("monthlyPlan").textContent = "Monthly budget: " + fmt(plan);
 
     var needSetup = !state.bank || !state.wallets.length;
     $("setup").style.display = needSetup ? "" : "none";
@@ -337,7 +354,9 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     mb.className = "monthly" + (done ? " done" : "");
     mb.innerHTML = done
       ? '<span>' + esc(monthName(mk)) + ' money added ✓<small>All wallets got their monthly amount</small></span><span class="go">Add again</span>'
-      : '<span>Add ' + esc(monthName(mk)) + '\'s money<small>Transfers ' + fmt(plan) + ' by UPI into your wallets account, split as planned</small></span><span class="go">Add</span>';
+      : (plan>0
+        ? '<span>Add ' + esc(monthName(mk)) + '\'s money<small>Transfers your budget of ' + fmt(plan) + ' by UPI into your wallets account</small></span><span class="go">Add</span>'
+        : '<span>Decide your monthly budget<small>Choose how much goes into each wallet every month</small></span><span class="go">Set</span>');
 
     $("grid").innerHTML = state.wallets.map(function(w){
       var b = balance(w.id), spent = spentIn(w.id, mk), added = addedIn(w.id, mk);
@@ -502,7 +521,7 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   $("monthlyBtn").addEventListener("click", async function(){
     var mk = monthKey();
     var plan = state.wallets.filter(function(w){ return +w.monthly>0; });
-    if (!plan.length){ toast("Set a monthly amount on your wallets first"); return; }
+    if (!plan.length){ $("budgetBtn").click(); toast("First decide your monthly budget"); return; }
     if (!(await needBank())) return;
     if (state.monthlyDone[mk] && !(await ask(monthName(mk) + "'s money was already added. Add it again?", "Add again"))) return;
     var total = plan.reduce(function(s,w){ return s+(+w.monthly); },0);
@@ -672,6 +691,28 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   $("wEmojis").addEventListener("click", function(e){ if (e.target.tagName==="BUTTON"){ pickedIcon = e.target.textContent; drawEmojis(); } });
   $("newWalletBtn").addEventListener("click", function(){ openWallet(null); });
   $("stepWallet").addEventListener("click", function(){ openWallet(null); });
+
+  // ---------- monthly budget (all wallets in one place) ----------
+  function budgetSum(){
+    return round2([].reduce.call($("budgetRows").querySelectorAll("input"), function(s,i){ return s + Math.max(0, parseFloat(i.value)||0); }, 0));
+  }
+  $("budgetBtn").addEventListener("click", function(){
+    if (!state.wallets.length){ toast("Create a wallet first"); return; }
+    $("budgetRows").innerHTML = state.wallets.map(function(w){
+      return '<div class="brow"><label for="b_'+w.id+'">'+esc(w.icon+" "+w.name)+'</label>' +
+        '<input id="b_'+w.id+'" data-id="'+w.id+'" type="number" inputmode="decimal" min="0" step="any" placeholder="₹" value="'+(+w.monthly||"")+'"></div>';
+    }).join("");
+    $("budgetTotal").textContent = fmt(budgetSum());
+    open($("budgetDlg"));
+  });
+  $("budgetRows").addEventListener("input", function(){ $("budgetTotal").textContent = fmt(budgetSum()); });
+  $("budgetForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    $("budgetRows").querySelectorAll("input").forEach(function(i){
+      var w = wallet(i.getAttribute("data-id")); if (w) w.monthly = Math.max(0, round2(parseFloat(i.value)||0));
+    });
+    save(); $("budgetDlg").close(); render(); toast("Budget saved: " + fmt(budgetSum()) + " per month");
+  });
   $("stepBank").addEventListener("click", function(){ openMenu(true); });
   var SUGGEST = [["Grocery","🛒"],["Travel","✈️"],["Entertainment","🎬"],["Savings","🐷"],["Bills","💡"],["Fuel","⛽"],["Food","🍔"],["Shopping","👕"]];
   $("wSuggest").addEventListener("click", function(e){
