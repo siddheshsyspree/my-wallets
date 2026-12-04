@@ -38,6 +38,12 @@ header h1{font-size:20px;margin:0}
 .total .row{display:flex;gap:16px;font-size:13px;opacity:.9;flex-wrap:wrap}
 .paybig{display:block;width:100%;margin-top:16px;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:16px;cursor:pointer;background:var(--accent-ink);color:var(--accent)}
 
+.setup{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:22px;box-shadow:var(--shadow)}
+.setup h3{margin:0 0 10px;font-size:16px}
+.step{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;cursor:pointer;font-weight:600}
+.step b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:13px}
+.step small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.step.done{opacity:.6}.step.done b{background:var(--green)}
 .monthly{width:100%;border-radius:14px;padding:14px;margin-bottom:22px;cursor:pointer;
   background:var(--card);box-shadow:var(--shadow);border:1px solid var(--line);font-weight:600;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .monthly small{display:block;font-weight:400;color:var(--muted)}
@@ -125,6 +131,11 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     <button class="paybig" id="payBtn">Scan &amp; pay with UPI</button>
   </div>
 
+  <div class="setup" id="setup">
+    <h3>Set up your wallets</h3>
+    <button class="step" id="stepBank"><b>1</b><span>Add your wallets bank account<small>The UPI ID of the account where your wallet money will sit</small></span></button>
+    <button class="step" id="stepWallet"><b>2</b><span>Create your wallets<small>Grocery, Travel, Savings… with how much goes in each month</small></span></button>
+  </div>
   <button class="monthly" id="monthlyBtn"></button>
 
   <h2>Wallets <button id="newWalletBtn">+ New wallet</button></h2>
@@ -146,8 +157,7 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   </div>
   <div class="hint" id="dSub" style="margin-top:6px"></div>
   <div class="actions">
-    <button class="primary" data-act="pay">Pay with UPI</button>
-    <button data-act="spend">Log a spend</button>
+    <button class="primary" data-act="pay" style="grid-column:1/-1">Pay with UPI</button>
     <button data-act="add">Add money</button>
     <button data-act="move">Move money</button>
   </div>
@@ -163,10 +173,7 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   <input class="big" id="aAmount" type="number" inputmode="decimal" min="0" step="any" required>
   <div id="aMoveRow"><label for="aTo">Move to</label><select id="aTo"></select></div>
   <label for="aNote">Note (optional)</label>
-  <input id="aNote" type="text" maxlength="60" placeholder="e.g. Vegetables, Movie tickets">
-  <div class="chips" id="aChips"></div>
-  <label for="aDate">Date</label>
-  <input id="aDate" type="date" required>
+  <input id="aNote" type="text" maxlength="60" placeholder="Optional">
   <div class="btns">
     <button type="button" class="btn" data-close>Cancel</button>
     <button type="submit" class="btn primary" id="aSave">Save</button>
@@ -212,9 +219,10 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
 <dialog id="walletDlg"><form class="dlg" id="walletForm">
   <h3 id="wTitle">New wallet</h3>
   <label for="wName">Name</label>
-  <input id="wName" type="text" maxlength="24" required placeholder="e.g. Grocery">
+  <input id="wName" type="text" maxlength="24" required placeholder="Wallet name">
+  <div class="chips" id="wSuggest"></div>
   <label for="wMonthly">Add every month (₹)</label>
-  <input id="wMonthly" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 2000">
+  <input id="wMonthly" type="number" inputmode="decimal" min="0" step="any" placeholder="Your amount">
   <label>Icon</label>
   <div class="emojis" id="wEmojis"></div>
   <div class="btns">
@@ -266,10 +274,6 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   var KEY = "my-wallets-v1";
   var COLORS = ["#10b981","#3b82f6","#f59e0b","#ec4899","#8b5cf6","#ef4444","#14b8a6","#f97316"];
   var EMOJIS = ["🛒","✈️","🎬","🐷","💡","🏠","🍔","⛽","👕","💊","🎁","📚","📱","🚗","🧾","💰"];
-  var NOTE_CHIPS = {
-    "🛒":["Vegetables","Milk","Monthly ration"],"✈️":["Tickets","Hotel","Cab"],
-    "🎬":["Movie","OTT","Outing"],"🍔":["Swiggy/Zomato","Cafe"],"⛽":["Petrol"],"💡":["Electricity","Internet","Phone recharge"]
-  };
 
   var $ = function(id){ return document.getElementById(id); };
   var uid = function(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); };
@@ -285,12 +289,8 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   // ---------- data ----------
   function defaults(){
     return {
-      wallets:[
-        {id:uid(),name:"Grocery",icon:"🛒",monthly:3000,color:COLORS[0]},
-        {id:uid(),name:"Travel",icon:"✈️",monthly:2000,color:COLORS[1]},
-        {id:uid(),name:"Entertainment",icon:"🎬",monthly:1000,color:COLORS[2]},
-        {id:uid(),name:"Savings",icon:"🐷",monthly:5000,color:COLORS[3]}
-      ],
+      wallets:[],     // created by the user: {id, name, icon, monthly, color}
+      bank:null,      // {upi, name} of the account where wallet money sits
       tx:[],          // {id, group, walletId, dir:'in'|'out', amount, note, kind:'monthly'|'add'|'spend'|'move', upi?, date, ts}
       monthlyDone:{}, // { "2026-12": true }
       payees:[],      // [{upi, name}] most recent first
@@ -300,6 +300,14 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   var state;
   try { state = JSON.parse(localStorage.getItem(KEY)) || defaults(); } catch(e){ state = defaults(); }
   state.payees = state.payees || []; state.monthlyDone = state.monthlyDone || {};
+  (function dropSamples(){
+    var sample = "Grocery:3000|Travel:2000|Entertainment:1000|Savings:5000";
+    var sig = state.wallets.map(function(w){ return w.name+":"+w.monthly; }).join("|");
+    var realTx = state.tx.some(function(t){ return t.upi; });
+    if (sig===sample && !realTx){ state.wallets = []; state.tx = []; state.monthlyDone = {}; }
+    // entries without a real UPI transfer/payment behind them (old manual records) are removed
+    state.tx = state.tx.filter(function(t){ return t.upi || t.kind==="move"; });
+  })();
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast("Could not save — download a backup"); } }
 
   function wallet(id){ return state.wallets.find(function(w){return w.id===id;}); }
@@ -317,12 +325,19 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     $("spentMonth").textContent = "Spent in " + monthName(mk) + ": " + fmt(spentIn(null, mk));
     $("monthlyPlan").textContent = "Monthly plan: " + fmt(plan);
 
+    var needSetup = !state.bank || !state.wallets.length;
+    $("setup").style.display = needSetup ? "" : "none";
+    $("stepBank").className = "step" + (state.bank ? " done" : "");
+    $("stepBank").querySelector("b").textContent = state.bank ? "✓" : "1";
+    $("stepWallet").className = "step" + (state.wallets.length ? " done" : "");
+    $("stepWallet").querySelector("b").textContent = state.wallets.length ? "✓" : "2";
+    $("monthlyBtn").style.display = state.wallets.length ? "" : "none";
     var done = !!state.monthlyDone[mk];
     var mb = $("monthlyBtn");
     mb.className = "monthly" + (done ? " done" : "");
     mb.innerHTML = done
       ? '<span>' + esc(monthName(mk)) + ' money added ✓<small>All wallets got their monthly amount</small></span><span class="go">Add again</span>'
-      : '<span>Add ' + esc(monthName(mk)) + '\'s money<small>Puts ' + fmt(plan) + ' into your wallets as planned</small></span><span class="go">Add</span>';
+      : '<span>Add ' + esc(monthName(mk)) + '\'s money<small>Transfers ' + fmt(plan) + ' by UPI into your wallets account, split as planned</small></span><span class="go">Add</span>';
 
     $("grid").innerHTML = state.wallets.map(function(w){
       var b = balance(w.id), spent = spentIn(w.id, mk), added = addedIn(w.id, mk);
@@ -333,10 +348,10 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
         '<div class="bal'+(b<0?' neg':'')+'">'+fmt(b)+'</div>' +
         '<div class="sub">Spent '+fmt(spent)+' · '+fmt(+w.monthly||0)+'/mo</div>' +
         '<div class="bar"><i style="width:'+left+'%"></i></div></button>';
-    }).join("") || '<div class="empty" style="grid-column:1/-1">No wallets yet. Tap “+ New wallet”.</div>';
+    }).join("") || '<div class="empty" style="grid-column:1/-1">No wallets yet. Tap “+ New wallet” to create Grocery, Travel, Savings…</div>';
 
     $("recent").innerHTML = txList(state.tx, 15, true) ||
-      '<div class="empty">Nothing yet. Start with “Add ' + esc(monthName(mk)) + '’s money” above.</div>';
+      '<div class="empty">No transfers or payments yet.</div>';
   }
 
   function txList(list, limit, showWallet){
@@ -399,18 +414,13 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     });
   }
 
-  // Ask how to add money: real UPI transfer into the wallets bank account, or only record it.
-  // Resolves "transfer", "record" or null (cancelled / sent to settings).
-  async function howToAdd(title, amount, extraMsg){
-    if (!state.bank){
-      var c = await choose(title, "To move real money, first add your wallets bank account (its UPI ID) in the ⋯ menu." + (extraMsg ? " " + extraMsg : ""),
-        [{label:"Set up bank account", cls:"primary"}, {label:"Only record it for now"}]);
-      if (c===0){ document.querySelectorAll("dialog[open]").forEach(function(d){ d.close(); }); openMenu(true); return null; }
-      return c===1 ? "record" : null;
-    }
-    var c2 = await choose(title, "Send " + fmt(amount) + " from your main account to your wallets account (" + state.bank.upi + ")." + (extraMsg ? " " + extraMsg : ""),
-      [{label:"Transfer " + fmt(amount) + " with UPI", cls:"primary"}, {label:"Only record it (money is already there)"}]);
-    return c2===0 ? "transfer" : c2===1 ? "record" : null;
+  // Money only enters wallets by a real UPI transfer, so the wallets bank account must be set.
+  async function needBank(){
+    if (state.bank) return true;
+    var c = await choose("Add your wallets bank account first", "Money is added by a real UPI transfer into this account, so the app needs its UPI ID.",
+      [{label:"Add bank account", cls:"primary"}]);
+    if (c===0){ document.querySelectorAll("dialog[open]").forEach(function(d){ d.close(); }); openMenu(true); }
+    return false;
   }
 
   function startTopup(items, note, monthly, date){
@@ -447,49 +457,38 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   });
   $("dEdit").addEventListener("click", function(){ openWallet(current); });
 
-  // ---------- spend / add / move ----------
+  // ---------- add (real UPI transfer) / move (re-split money already in the account) ----------
   var mode = null;
-  function openAmount(m){
+  async function openAmount(m){
     var w = wallet(current);
     var others = state.wallets.filter(function(x){ return x.id!==w.id; });
     if (m==="move" && !others.length){ toast("Create another wallet first"); return; }
+    if (m==="add" && !(await needBank())) return;
     mode = m;
-    $("aTitle").textContent = {spend:"Spent from ", add:"Add money to ", move:"Move money from "}[m] + w.name;
-    $("aHint").textContent = m==="spend" ? "For cash or card spends. Available: " + fmt(balance(w.id)) : "Available: " + fmt(balance(w.id));
-    $("aAmount").value = ""; $("aNote").value = ""; $("aDate").value = today();
+    $("aTitle").textContent = (m==="add" ? "Add money to " : "Move money from ") + w.name;
+    $("aHint").textContent = m==="add"
+      ? "Your UPI app opens to send this from your main account to your wallets account (" + state.bank.upi + ")."
+      : "Both wallets are in the same bank account, so no bank transfer is needed. Available: " + fmt(balance(w.id));
+    $("aAmount").value = ""; $("aNote").value = "";
     $("aMoveRow").style.display = m==="move" ? "" : "none";
     $("aTo").innerHTML = others.map(function(x){ return '<option value="'+x.id+'">'+esc(x.icon+" "+x.name)+' ('+fmt(balance(x.id))+')</option>'; }).join("");
-    var chips = m==="spend" ? (NOTE_CHIPS[w.icon]||[]) : [];
-    $("aChips").innerHTML = chips.map(function(c){ return '<button type="button">'+esc(c)+'</button>'; }).join("");
-    $("aSave").textContent = {spend:"Save spend", add:"Add money", move:"Move"}[m];
+    $("aSave").textContent = m==="add" ? "Transfer with UPI" : "Move";
     open($("amtDlg")); setTimeout(function(){ $("aAmount").focus(); }, 50);
   }
-  $("aChips").addEventListener("click", function(e){ if (e.target.tagName==="BUTTON") $("aNote").value = e.target.textContent; });
 
   $("amtForm").addEventListener("submit", async function(e){
     e.preventDefault();
     var amt = round2(parseFloat($("aAmount").value));
     if (!(amt>0)) { toast("Enter an amount"); return; }
-    var w = wallet(current), note = $("aNote").value.trim(), date = $("aDate").value || today();
+    var w = wallet(current), note = $("aNote").value.trim();
+    if (mode==="add"){ startTopup([{walletId:w.id, amount:amt}], note || ("Top-up: " + w.name), null); return; }
     var bal = balance(w.id);
-    if ((mode==="spend"||mode==="move") && amt>bal){
-      var ok = await ask("Only " + fmt(bal) + " in " + w.name + ". " + (mode==="spend" ? "Save anyway? The wallet will go below zero." : "Move anyway?"), "Yes, continue");
-      if (!ok) return;
-    }
-    if (mode==="spend") addTx({walletId:w.id, dir:"out", amount:amt, note:note, kind:"spend", date:date});
-    else if (mode==="add") {
-      var how = await howToAdd("Add " + fmt(amt) + " to " + w.name, amt);
-      if (!how) return;
-      if (how==="transfer"){ startTopup([{walletId:w.id, amount:amt}], note || ("Top-up: " + w.name), null, date); return; }
-      addTx({walletId:w.id, dir:"in", amount:amt, note:note, kind:"add", date:date});
-    }
-    else {
-      var to = $("aTo").value, g = uid();
-      addTx({group:g, walletId:w.id, dir:"out", amount:amt, note:note, kind:"move", date:date});
-      addTx({group:g, walletId:to, dir:"in", amount:amt, note:note, kind:"move", date:date});
-    }
+    if (amt>bal){ toast("Only " + fmt(bal) + " in " + w.name); return; }
+    var to = $("aTo").value, g = uid();
+    addTx({group:g, walletId:w.id, dir:"out", amount:amt, note:note, kind:"move", date:today()});
+    addTx({group:g, walletId:to, dir:"in", amount:amt, note:note, kind:"move", date:today()});
     save(); $("amtDlg").close(); render(); showDetail();
-    toast({spend:"Spend saved", add:"Money added", move:"Money moved"}[mode]);
+    toast("Money moved");
   });
 
   async function deleteTx(id){
@@ -504,15 +503,15 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     var mk = monthKey();
     var plan = state.wallets.filter(function(w){ return +w.monthly>0; });
     if (!plan.length){ toast("Set a monthly amount on your wallets first"); return; }
+    if (!(await needBank())) return;
     if (state.monthlyDone[mk] && !(await ask(monthName(mk) + "'s money was already added. Add it again?", "Add again"))) return;
     var total = plan.reduce(function(s,w){ return s+(+w.monthly); },0);
-    var how = await howToAdd("Add " + monthName(mk) + "'s money", total,
-      "It is split: " + plan.map(function(w){ return w.name + " " + fmt(+w.monthly); }).join(", ") + ".");
-    if (!how) return;
-    if (how==="transfer"){ startTopup(plan.map(function(w){ return {walletId:w.id, amount:+w.monthly}; }), monthName(mk) + " money", mk); return; }
-    plan.forEach(function(w){ addTx({walletId:w.id, dir:"in", amount:+w.monthly, note:monthName(mk)+" money", kind:"monthly", date:today()}); });
-    state.monthlyDone[mk] = true; save(); render();
-    toast("Added " + fmt(plan.reduce(function(s,w){return s+(+w.monthly);},0)) + " to " + plan.length + " wallets");
+    var c = await choose("Add " + monthName(mk) + "'s money",
+      "Send " + fmt(total) + " from your main account to your wallets account (" + state.bank.upi + "). It is split: " +
+      plan.map(function(w){ return w.name + " " + fmt(+w.monthly); }).join(", ") + ".",
+      [{label:"Transfer " + fmt(total) + " with UPI", cls:"primary"}]);
+    if (c!==0) return;
+    startTopup(plan.map(function(w){ return {walletId:w.id, amount:+w.monthly}; }), monthName(mk) + " money", mk);
   });
 
   // ---------- UPI pay ----------
@@ -663,6 +662,8 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
     $("wName").value = w ? w.name : ""; $("wMonthly").value = w ? (w.monthly||"") : "";
     pickedIcon = w ? w.icon : EMOJIS[state.wallets.length % EMOJIS.length];
     $("wDelete").style.display = w ? "" : "none";
+    var have = state.wallets.map(function(x){ return x.name.toLowerCase(); });
+    $("wSuggest").innerHTML = w ? "" : SUGGEST.map(function(sg,i){ return have.indexOf(sg[0].toLowerCase())<0 ? '<button type="button" data-i="'+i+'">'+sg[1]+' '+sg[0]+'</button>' : ''; }).join("");
     drawEmojis(); open($("walletDlg"));
   }
   function drawEmojis(){
@@ -670,6 +671,13 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   }
   $("wEmojis").addEventListener("click", function(e){ if (e.target.tagName==="BUTTON"){ pickedIcon = e.target.textContent; drawEmojis(); } });
   $("newWalletBtn").addEventListener("click", function(){ openWallet(null); });
+  $("stepWallet").addEventListener("click", function(){ openWallet(null); });
+  $("stepBank").addEventListener("click", function(){ openMenu(true); });
+  var SUGGEST = [["Grocery","🛒"],["Travel","✈️"],["Entertainment","🎬"],["Savings","🐷"],["Bills","💡"],["Fuel","⛽"],["Food","🍔"],["Shopping","👕"]];
+  $("wSuggest").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    var sgt = SUGGEST[+b.getAttribute("data-i")]; $("wName").value = sgt[0]; pickedIcon = sgt[1]; drawEmojis(); $("wMonthly").focus();
+  });
 
   $("walletForm").addEventListener("submit", function(e){
     e.preventDefault();
@@ -701,9 +709,9 @@ input.big{font-size:26px;font-weight:700;padding:10px 12px}
   $("menuBtn").addEventListener("click", function(){ openMenu(false); });
   $("bSave").addEventListener("click", function(){
     var upi = $("bUpi").value.trim(), name = $("bName").value.trim();
-    if (!upi){ state.bank = null; save(); toast("Bank account removed"); return; }
+    if (!upi){ state.bank = null; save(); render(); toast("Bank account removed"); return; }
     if (!UPI_RE.test(upi)){ toast("That UPI ID doesn't look right (should be like name@bank)"); return; }
-    state.bank = {upi:upi, name:name}; save(); $("menuDlg").close();
+    state.bank = {upi:upi, name:name}; save(); $("menuDlg").close(); render();
     toast("Saved. “Add money” will now transfer real money here.");
   });
   $("exportBtn").addEventListener("click", function(){
