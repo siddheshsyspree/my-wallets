@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Wallets</title>
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{
+  --bg:#f3f4f6; --card:#ffffff; --text:#14161a; --muted:#6b7280; --line:#e5e7eb;
+  --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#e3f3f1;
+  --red:#dc2626; --green:#15803d; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e1013; --card:#181b20; --text:#eef0f3; --muted:#9aa1ac; --line:#2a2e36;
+    --accent:#2dd4bf; --accent-ink:#06201d; --accent-soft:#11302c;
+    --red:#f87171; --green:#4ade80; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+header h1{font-size:20px;margin:0}
+.icon-btn{background:none;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
+
+.total{background:var(--accent);color:var(--accent-ink);border-radius:18px;padding:20px;margin-bottom:14px}
+.total .lbl{opacity:.85;font-size:13px}
+.total .amt{font-size:34px;font-weight:700;letter-spacing:-.5px;margin:2px 0 10px}
+.total .row{display:flex;gap:16px;font-size:13px;opacity:.9;flex-wrap:wrap}
+.paybig{display:block;width:100%;margin-top:16px;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:16px;cursor:pointer;background:var(--accent-ink);color:var(--accent)}
+
+.monthly{width:100%;border-radius:14px;padding:14px;margin-bottom:22px;cursor:pointer;
+  background:var(--card);box-shadow:var(--shadow);border:1px solid var(--line);font-weight:600;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.monthly small{display:block;font-weight:400;color:var(--muted)}
+.monthly .go{background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:6px 12px;white-space:nowrap}
+.monthly.done .go{background:var(--accent-soft);color:var(--accent)}
+
+h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+h2 button{background:none;border:0;color:var(--accent);font-weight:600;cursor:pointer;padding:4px}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:24px}
+@media (min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.wallet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;text-align:left;box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.wallet::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.wallet .em{font-size:22px}
+.wallet .nm{font-weight:600;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wallet .bal{font-size:20px;font-weight:700;margin:2px 0}
+.wallet .bal.neg{color:var(--red)}
+.wallet .sub{font-size:12px;color:var(--muted);flex:1}
+.bar{height:5px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:4px}
+
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tx{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--line)}
+.tx:first-child{border-top:0}
+.tx .em{font-size:20px;width:28px;text-align:center}
+.tx .mid{flex:1;min-width:0}
+.tx .t1{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .t2{font-size:12px;color:var(--muted)}
+.tx .amt{font-weight:600;white-space:nowrap}
+.tx .amt.in{color:var(--green)}
+.tx .del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:18px;padding:4px 6px}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+
+dialog{border:0;border-radius:20px;padding:0;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px);background:var(--card);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:20px}
+.dlg h3{margin:0 0 4px;font-size:18px}
+.dlg .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+input,select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+input.big{font-size:26px;font-weight:700;padding:10px 12px}
+.btns{display:flex;gap:8px;margin-top:18px}
+.btn{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;text-align:center;text-decoration:none;color:var(--text);display:block}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--red)}
+.btn.dangerfill{background:var(--red);color:#fff;border-color:var(--red)}
+.emojis{display:flex;flex-wrap:wrap;gap:6px}
+.emojis button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer}
+.emojis button.on{outline:2px solid var(--accent)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:6px 12px;cursor:pointer;font-size:13px}
+.chips:empty{display:none}
+
+.detail-head{display:flex;align-items:center;gap:12px}
+.detail-head .em{font-size:34px}
+.detail-head .bal{font-size:28px;font-weight:700}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.actions button{padding:12px 6px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.actions button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.detail-list{max-height:36vh;overflow:auto;border:1px solid var(--line);border-radius:14px}
+.scan{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.payinfo{background:var(--bg);border-radius:12px;padding:12px;margin:10px 0 4px;font-size:14px}
+.payinfo b{font-size:22px;display:block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px);z-index:9}
+.toast.show{opacity:1}
+.menu a{display:block;padding:12px 0;border-top:1px solid var(--line);color:var(--text);text-decoration:none;cursor:pointer}
+.menu a:first-of-type{border-top:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>My Wallets</h1>
+    <button class="icon-btn" id="menuBtn" aria-label="Menu">⋯</button>
+  </header>
+
+  <div class="total">
+    <div class="lbl">Total money in all wallets</div>
+    <div class="amt" id="total">₹0</div>
+    <div class="row">
+      <span id="spentMonth">Spent this month: ₹0</span>
+      <span id="monthlyPlan">Monthly plan: ₹0</span>
+    </div>
+    <button class="paybig" id="payBtn">Scan &amp; pay with UPI</button>
+  </div>
+
+  <button class="monthly" id="monthlyBtn"></button>
+
+  <h2>Wallets <button id="newWalletBtn">+ New wallet</button></h2>
+  <div class="grid" id="grid"></div>
+
+  <h2>Recent activity</h2>
+  <div class="list" id="recent"></div>
+</div>
+
+<!-- Wallet detail -->
+<dialog id="detailDlg"><div class="dlg">
+  <div class="detail-head">
+    <div class="em" id="dEm"></div>
+    <div style="flex:1;min-width:0">
+      <div id="dName" style="font-weight:600"></div>
+      <div class="bal" id="dBal"></div>
+    </div>
+    <button class="icon-btn" id="dEdit">Edit</button>
+  </div>
+  <div class="hint" id="dSub" style="margin-top:6px"></div>
+  <div class="actions">
+    <button class="primary" data-act="pay">Pay with UPI</button>
+    <button data-act="spend">Log a spend</button>
+    <button data-act="add">Add money</button>
+    <button data-act="move">Move money</button>
+  </div>
+  <div class="detail-list" id="dList"></div>
+  <div class="btns"><button class="btn" data-close>Close</button></div>
+</div></dialog>
+
+<!-- Amount form (spend / add / move) -->
+<dialog id="amtDlg"><form class="dlg" id="amtForm">
+  <h3 id="aTitle"></h3>
+  <p class="hint" id="aHint"></p>
+  <label for="aAmount">Amount (₹)</label>
+  <input class="big" id="aAmount" type="number" inputmode="decimal" min="0" step="any" required>
+  <div id="aMoveRow"><label for="aTo">Move to</label><select id="aTo"></select></div>
+  <label for="aNote">Note (optional)</label>
+  <input id="aNote" type="text" maxlength="60" placeholder="e.g. Vegetables, Movie tickets">
+  <div class="chips" id="aChips"></div>
+  <label for="aDate">Date</label>
+  <input id="aDate" type="date" required>
+  <div class="btns">
+    <button type="button" class="btn" data-close>Cancel</button>
+    <button type="submit" class="btn primary" id="aSave">Save</button>
+  </div>
+</form></dialog>
+
+<!-- UPI pay -->
+<dialog id="payDlg"><form class="dlg" id="payForm" autocomplete="off">
+  <h3>Pay with UPI</h3>
+  <p class="hint">The money goes from your bank through your UPI app (GPay, PhonePe, Paytm…). The wallet goes down once you confirm it was paid.</p>
+  <button type="button" class="btn scan" id="scanBtn">📷 Scan shop's QR code</button>
+  <input type="file" id="scanFile" accept="image/*" capture="environment" hidden>
+  <div class="chips" id="payeeChips"></div>
+  <label for="pUpi">UPI ID</label>
+  <input id="pUpi" type="text" autocapitalize="off" spellcheck="false" placeholder="e.g. shopname@okaxis" required>
+  <label for="pName">Paying to</label>
+  <input id="pName" type="text" maxlength="40" placeholder="e.g. Ramesh Kirana">
+  <label for="pWallet">From wallet</label>
+  <select id="pWallet"></select>
+  <label for="pAmount">Amount (₹)</label>
+  <input class="big" id="pAmount" type="number" inputmode="decimal" min="1" step="any" required>
+  <label for="pNote">Note (optional)</label>
+  <input id="pNote" type="text" maxlength="40" placeholder="e.g. Vegetables">
+  <div class="btns">
+    <button type="button" class="btn" data-close>Cancel</button>
+    <button type="submit" class="btn primary" id="pGo">Pay</button>
+  </div>
+</form></dialog>
+
+<!-- Payment result -->
+<dialog id="paidDlg"><div class="dlg">
+  <h3>Did the payment go through?</h3>
+  <div class="payinfo" id="paidInfo"></div>
+  <p class="hint" style="margin-top:10px">Check your UPI app. Only tap “Yes, paid” if it showed success — then the amount comes out of the wallet.</p>
+  <a class="btn" id="paidRetry" href="#">Open UPI app again</a>
+  <div class="btns">
+    <button class="btn danger" id="paidNo">No, it failed</button>
+    <button class="btn primary" id="paidYes">Yes, paid</button>
+  </div>
+</div></dialog>
+
+<!-- New / edit wallet -->
+<dialog id="walletDlg"><form class="dlg" id="walletForm">
+  <h3 id="wTitle">New wallet</h3>
+  <label for="wName">Name</label>
+  <input id="wName" type="text" maxlength="24" required placeholder="e.g. Grocery">
+  <label for="wMonthly">Add every month (₹)</label>
+  <input id="wMonthly" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 2000">
+  <label>Icon</label>
+  <div class="emojis" id="wEmojis"></div>
+  <div class="btns">
+    <button type="button" class="btn danger" id="wDelete">Delete</button>
+    <button type="button" class="btn" data-close>Cancel</button>
+    <button type="submit" class="btn primary">Save</button>
+  </div>
+</form></dialog>
+
+<!-- Menu -->
+<dialog id="menuDlg"><div class="dlg menu">
+  <h3>Backup</h3>
+  <p class="hint">Your data is saved only on this phone/browser. Download a backup now and then so you never lose it.</p>
+  <a id="exportBtn">⬇️ Download backup</a>
+  <a id="importBtn">⬆️ Restore from backup</a>
+  <a id="resetBtn" style="color:var(--red)">🗑 Start fresh (erase everything)</a>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div class="btns"><button class="btn" data-close>Close</button></div>
+</div></dialog>
+
+<!-- Yes/No question -->
+<dialog id="askDlg"><div class="dlg">
+  <p id="askMsg" style="margin:0 0 4px;font-size:16px"></p>
+  <div class="btns">
+    <button class="btn" id="askNo">Cancel</button>
+    <button class="btn primary" id="askOk">Yes</button>
+  </div>
+</div></dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "my-wallets-v1";
+  var COLORS = ["#10b981","#3b82f6","#f59e0b","#ec4899","#8b5cf6","#ef4444","#14b8a6","#f97316"];
+  var EMOJIS = ["🛒","✈️","🎬","🐷","💡","🏠","🍔","⛽","👕","💊","🎁","📚","📱","🚗","🧾","💰"];
+  var NOTE_CHIPS = {
+    "🛒":["Vegetables","Milk","Monthly ration"],"✈️":["Tickets","Hotel","Cab"],
+    "🎬":["Movie","OTT","Outing"],"🍔":["Swiggy/Zomato","Cafe"],"⛽":["Petrol"],"💡":["Electricity","Internet","Phone recharge"]
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var uid = function(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); };
+  var today = function(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+  var monthKey = function(dateStr){ return (dateStr || today()).slice(0,7); };
+  var monthName = function(k){ var p=k.split("-"); return new Date(+p[0], +p[1]-1, 1).toLocaleString("en-IN",{month:"long"}); };
+  var fmt = function(n){ var neg=n<0; n=Math.abs(Math.round(n*100)/100);
+    return (neg?"−":"") + "₹" + n.toLocaleString("en-IN",{maximumFractionDigits:2}); };
+  var esc = function(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); };
+  var niceDate = function(d){ return new Date(d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"}); };
+  var round2 = function(n){ return Math.round(n*100)/100; };
+
+  // ---------- data ----------
+  function defaults(){
+    return {
+      wallets:[
+        {id:uid(),name:"Grocery",icon:"🛒",monthly:3000,color:COLORS[0]},
+        {id:uid(),name:"Travel",icon:"✈️",monthly:2000,color:COLORS[1]},
+        {id:uid(),name:"Entertainment",icon:"🎬",monthly:1000,color:COLORS[2]},
+        {id:uid(),name:"Savings",icon:"🐷",monthly:5000,color:COLORS[3]}
+      ],
+      tx:[],          // {id, group, walletId, dir:'in'|'out', amount, note, kind:'monthly'|'add'|'spend'|'move', upi?, date, ts}
+      monthlyDone:{}, // { "2026-12": true }
+      payees:[],      // [{upi, name}] most recent first
+      pending:null    // UPI payment waiting for "paid?" answer
+    };
+  }
+  var state;
+  try { state = JSON.parse(localStorage.getItem(KEY)) || defaults(); } catch(e){ state = defaults(); }
+  state.payees = state.payees || []; state.monthlyDone = state.monthlyDone || {};
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast("Could not save — download a backup"); } }
+
+  function wallet(id){ return state.wallets.find(function(w){return w.id===id;}); }
+  function balance(id){ return state.tx.reduce(function(s,t){ return t.walletId!==id ? s : s + (t.dir==="in"?t.amount:-t.amount); },0); }
+  function spentIn(id, mk){ return state.tx.reduce(function(s,t){ return (t.kind==="spend" && monthKey(t.date)===mk && (!id||t.walletId===id)) ? s+t.amount : s; },0); }
+  function addedIn(id, mk){ return state.tx.reduce(function(s,t){ return (t.dir==="in" && t.kind!=="move" && monthKey(t.date)===mk && t.walletId===id) ? s+t.amount : s; },0); }
+  function addTx(o){ state.tx.push(Object.assign({id:uid(), ts:Date.now()}, o)); }
+
+  // ---------- render ----------
+  function render(){
+    var mk = monthKey();
+    var total = state.wallets.reduce(function(s,w){ return s+balance(w.id); },0);
+    var plan = state.wallets.reduce(function(s,w){ return s+(+w.monthly||0); },0);
+    $("total").textContent = fmt(total);
+    $("spentMonth").textContent = "Spent in " + monthName(mk) + ": " + fmt(spentIn(null, mk));
+    $("monthlyPlan").textContent = "Monthly plan: " + fmt(plan);
+
+    var done = !!state.monthlyDone[mk];
+    var mb = $("monthlyBtn");
+    mb.className = "monthly" + (done ? " done" : "");
+    mb.innerHTML = done
+      ? '<span>' + esc(monthName(mk)) + ' money added ✓<small>All wallets got their monthly amount</small></span><span class="go">Add again</span>'
+      : '<span>Add ' + esc(monthName(mk)) + '\'s money<small>Puts ' + fmt(plan) + ' into your wallets as planned</small></span><span class="go">Add</span>';
+
+    $("grid").innerHTML = state.wallets.map(function(w){
+      var b = balance(w.id), spent = spentIn(w.id, mk), added = addedIn(w.id, mk);
+      var base = Math.max(added, +w.monthly||0);
+      var left = base>0 ? Math.max(0, Math.min(100, (b/base)*100)) : (b>0?100:0);
+      return '<button class="wallet" style="--c:'+w.color+'" data-id="'+w.id+'">' +
+        '<div class="em">'+esc(w.icon)+'</div><div class="nm">'+esc(w.name)+'</div>' +
+        '<div class="bal'+(b<0?' neg':'')+'">'+fmt(b)+'</div>' +
+        '<div class="sub">Spent '+fmt(spent)+' · '+fmt(+w.monthly||0)+'/mo</div>' +
+        '<div class="bar"><i style="width:'+left+'%"></i></div></button>';
+    }).join("") || '<div class="empty" style="grid-column:1/-1">No wallets yet. Tap “+ New wallet”.</div>';
+
+    $("recent").innerHTML = txList(state.tx, 15, true) ||
+      '<div class="empty">Nothing yet. Start with “Add ' + esc(monthName(mk)) + '’s money” above.</div>';
+  }
+
+  function txList(list, limit, showWallet){
+    var items = list.slice().sort(function(a,b){ return b.date.localeCompare(a.date) || b.ts-a.ts; });
+    if (showWallet) items = items.filter(function(t){ return !(t.kind==="move" && t.dir==="out"); });
+    if (limit) items = items.slice(0, limit);
+    return items.map(function(t){
+      var w = wallet(t.walletId) || {icon:"❔",name:"Deleted wallet"};
+      var title = t.note || ({monthly:"Monthly money",add:"Added money",spend:"Spent",move:"Moved"}[t.kind]);
+      var sub;
+      if (t.kind==="move"){
+        var other = state.tx.find(function(x){ return x.group===t.group && x.id!==t.id; });
+        var ow = other && wallet(other.walletId);
+        sub = t.dir==="in" ? "From " + (ow?ow.name:"wallet") + (showWallet?" → "+w.name:"") : "To " + (ow?ow.name:"wallet");
+        if (!t.note) title = showWallet ? "Moved money" : (t.dir==="in"?"Moved in":"Moved out");
+      } else sub = showWallet ? w.name : ({monthly:"Monthly",add:"Added",spend:"Spent"}[t.kind]);
+      if (t.upi) sub += " · UPI";
+      var sign = (t.kind==="move" && showWallet) ? "" : (t.dir==="in" ? "+" : "−");
+      return '<div class="tx"><div class="em">'+esc(w.icon)+'</div><div class="mid"><div class="t1">'+esc(title)+'</div>' +
+        '<div class="t2">'+esc(sub)+' · '+niceDate(t.date)+'</div></div>' +
+        '<div class="amt '+(t.dir==="in"&&t.kind!=="move"?'in':'')+'">'+sign+fmt(t.amount)+'</div>' +
+        '<button class="del" data-del="'+t.id+'" title="Delete entry" aria-label="Delete entry">×</button></div>';
+    }).join("");
+  }
+
+  // ---------- dialogs ----------
+  function open(d){ if (!d.open){ if (d.showModal) d.showModal(); else d.setAttribute("open",""); } }
+  document.addEventListener("click", function(e){
+    var c = e.target.closest("[data-close]"); if (c) c.closest("dialog").close();
+    var del = e.target.closest("[data-del]"); if (del) deleteTx(del.getAttribute("data-del"));
+  });
+  document.querySelectorAll("dialog").forEach(function(d){
+    if (d.id==="paidDlg") { d.addEventListener("cancel", function(e){ e.preventDefault(); }); return; }
+    d.addEventListener("click", function(e){ if (e.target===d) d.close(); });
+  });
+
+  // in-app yes/no (browser confirm() is unreliable on phones)
+  function ask(msg, okText, danger){
+    return new Promise(function(res){
+      var d = $("askDlg");
+      $("askMsg").textContent = msg;
+      $("askOk").textContent = okText || "Yes";
+      $("askOk").className = "btn " + (danger ? "dangerfill" : "primary");
+      $("askOk").onclick = function(){ res(true); d.close(); };
+      $("askNo").onclick = function(){ res(false); d.close(); };
+      d.onclose = function(){ res(false); };
+      open(d);
+    });
+  }
+
+  var current = null;
+  $("grid").addEventListener("click", function(e){
+    var b = e.target.closest(".wallet"); if (!b) return;
+    current = b.getAttribute("data-id"); showDetail(); open($("detailDlg"));
+  });
+
+  function showDetail(){
+    var w = wallet(current); if (!w) { $("detailDlg").close(); return; }
+    var mk = monthKey();
+    $("dEm").textContent = w.icon; $("dName").textContent = w.name;
+    var b = balance(w.id);
+    $("dBal").textContent = fmt(b); $("dBal").style.color = b<0 ? "var(--red)" : "";
+    $("dSub").textContent = "Spent " + fmt(spentIn(w.id, mk)) + " in " + monthName(mk) + " · adds " + fmt(+w.monthly||0) + " every month";
+    var mine = state.tx.filter(function(t){ return t.walletId===w.id; });
+    $("dList").innerHTML = txList(mine, 0, false) || '<div class="empty">No entries yet</div>';
+  }
+
+  $("detailDlg").addEventListener("click", function(e){
+    var a = e.target.closest("[data-act]"); if (!a) return;
+    var act = a.getAttribute("data-act");
+    if (act==="pay") openPay(current); else openAmount(act);
+  });
+  $("dEdit").addEventListener("click", function(){ openWallet(current); });
+
+  // ---------- spend / add / move ----------
+  var mode = null;
+  function openAmount(m){
+    var w = wallet(current);
+    var others = state.wallets.filter(function(x){ return x.id!==w.id; });
+    if (m==="move" && !others.length){ toast("Create another wallet first"); return; }
+    mode = m;
+    $("aTitle").textContent = {spend:"Spent from ", add:"Add money to ", move:"Move money from "}[m] + w.name;
+    $("aHint").textContent = m==="spend" ? "For cash or card spends. Available: " + fmt(balance(w.id)) : "Available: " + fmt(balance(w.id));
+    $("aAmount").value = ""; $("aNote").value = ""; $("aDate").value = today();
+    $("aMoveRow").style.display = m==="move" ? "" : "none";
+    $("aTo").innerHTML = others.map(function(x){ return '<option value="'+x.id+'">'+esc(x.icon+" "+x.name)+' ('+fmt(balance(x.id))+')</option>'; }).join("");
+    var chips = m==="spend" ? (NOTE_CHIPS[w.icon]||[]) : [];
+    $("aChips").innerHTML = chips.map(function(c){ return '<button type="button">'+esc(c)+'</button>'; }).join("");
+    $("aSave").textContent = {spend:"Save spend", add:"Add money", move:"Move"}[m];
+    open($("amtDlg")); setTimeout(function(){ $("aAmount").focus(); }, 50);
+  }
+  $("aChips").addEventListener("click", function(e){ if (e.target.tagName==="BUTTON") $("aNote").value = e.target.textContent; });
+
+  $("amtForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    var amt = round2(parseFloat($("aAmount").value));
+    if (!(amt>0)) { toast("Enter an amount"); return; }
+    var w = wallet(current), note = $("aNote").value.trim(), date = $("aDate").value || today();
+    var bal = balance(w.id);
+    if ((mode==="spend"||mode==="move") && amt>bal){
+      var ok = await ask("Only " + fmt(bal) + " in " + w.name + ". " + (mode==="spend" ? "Save anyway? The wallet will go below zero." : "Move anyway?"), "Yes, continue");
+      if (!ok) return;
+    }
+    if (mode==="spend") addTx({walletId:w.id, dir:"out", amount:amt, note:note, kind:"spend", date:date});
+    else if (mode==="add") addTx({walletId:w.id, dir:"in", amount:amt, note:note, kind:"add", date:date});
+    else {
+      var to = $("aTo").value, g = uid();
+      addTx({group:g, walletId:w.id, dir:"out", amount:amt, note:note, kind:"move", date:date});
+      addTx({group:g, walletId:to, dir:"in", amount:amt, note:note, kind:"move", date:date});
+    }
+    save(); $("amtDlg").close(); render(); showDetail();
+    toast({spend:"Spend saved", add:"Money added", move:"Money moved"}[mode]);
+  });
+
+  async function deleteTx(id){
+    var t = state.tx.find(function(x){ return x.id===id; }); if (!t) return;
+    if (!(await ask("Delete this entry (" + fmt(t.amount) + ")? The wallet balance will be adjusted. This does not undo a real UPI payment.", "Delete", true))) return;
+    state.tx = state.tx.filter(function(x){ return x.id!==id && !(t.group && x.group===t.group); });
+    save(); render(); if ($("detailDlg").open) showDetail(); toast("Entry deleted");
+  }
+
+  // ---------- monthly top-up ----------
+  $("monthlyBtn").addEventListener("click", async function(){
+    var mk = monthKey();
+    var plan = state.wallets.filter(function(w){ return +w.monthly>0; });
+    if (!plan.length){ toast("Set a monthly amount on your wallets first"); return; }
+    if (state.monthlyDone[mk] && !(await ask(monthName(mk) + "'s money was already added. Add it again?", "Add again"))) return;
+    plan.forEach(function(w){ addTx({walletId:w.id, dir:"in", amount:+w.monthly, note:monthName(mk)+" money", kind:"monthly", date:today()}); });
+    state.monthlyDone[mk] = true; save(); render();
+    toast("Added " + fmt(plan.reduce(function(s,w){return s+(+w.monthly);},0)) + " to " + plan.length + " wallets");
+  });
+
+  // ---------- UPI pay ----------
+  var qrExtra = null; // extra params from a scanned merchant QR (mc, tr, sign…), kept only while the UPI ID matches
+  var UPI_RE = /^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z][a-zA-Z0-9.\-]{1,64}$/;
+
+  function openPay(walletId){
+    if (!state.wallets.length){ toast("Create a wallet first"); return; }
+    qrExtra = null;
+    $("payForm").reset();
+    $("pWallet").innerHTML = state.wallets.map(function(x){ return '<option value="'+x.id+'">'+esc(x.icon+" "+x.name)+' — '+fmt(balance(x.id))+'</option>'; }).join("");
+    if (walletId) $("pWallet").value = walletId;
+    $("payeeChips").innerHTML = state.payees.slice(0,6).map(function(p,i){ return '<button type="button" data-i="'+i+'">'+esc(p.name||p.upi)+'</button>'; }).join("");
+    open($("payDlg"));
+  }
+  $("payBtn").addEventListener("click", function(){ openPay(null); });
+  $("payeeChips").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    var p = state.payees[+b.getAttribute("data-i")]; if (!p) return;
+    qrExtra = null; $("pUpi").value = p.upi; $("pName").value = p.name || ""; $("pAmount").focus();
+  });
+
+  $("scanBtn").addEventListener("click", function(){ $("scanFile").click(); });
+  $("scanFile").addEventListener("change", async function(){
+    var f = this.files[0]; this.value = ""; if (!f) return;
+    toast("Reading QR code…");
+    var text = null;
+    try { text = await decodeQR(f); } catch(e){ text = null; }
+    if (!text){ toast("Couldn't read a QR code. Try again closer, or type the UPI ID."); return; }
+    var p = parseUpi(text);
+    if (!p){ toast("That QR isn't a UPI payment code"); return; }
+    $("pUpi").value = p.pa; $("pName").value = p.pn || "";
+    if (p.am) $("pAmount").value = p.am;
+    if (p.tn) $("pNote").value = p.tn;
+    qrExtra = {pa:p.pa, params:p.extra};
+    toast("Scanned: " + (p.pn || p.pa));
+    if (!p.am) $("pAmount").focus();
+  });
+
+  function parseUpi(text){
+    text = String(text).trim();
+    if (!/^upi:\/\/pay\?/i.test(text)) return null;
+    var q = new URLSearchParams(text.slice(text.indexOf("?")+1));
+    var pa = (q.get("pa")||"").trim(); if (!pa) return null;
+    var extra = {};
+    q.forEach(function(v,k){ if (["pa","pn","am","tn","cu"].indexOf(k.toLowerCase())<0) extra[k]=v; });
+    return {pa:pa, pn:(q.get("pn")||"").trim(), am:q.get("am")||"", tn:q.get("tn")||"", extra:extra};
+  }
+
+  function upiLink(p){
+    var q = new URLSearchParams();
+    q.set("pa", p.upi);
+    if (p.name) q.set("pn", p.name);
+    q.set("am", p.amount.toFixed(2));
+    q.set("cu", "INR");
+    if (p.note) q.set("tn", p.note);
+    if (p.extra) Object.keys(p.extra).forEach(function(k){ q.set(k, p.extra[k]); });
+    return "upi://pay?" + q.toString().replace(/\+/g, "%20").replace(/%40/g, "@");
+  }
+
+  var jsqrLoading = null;
+  function loadJsQR(){
+    if (window.jsQR) return Promise.resolve();
+    return jsqrLoading || (jsqrLoading = new Promise(function(res, rej){
+      var s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js";
+      s.onload = res; s.onerror = function(){ jsqrLoading = null; rej(); };
+      document.head.appendChild(s);
+    }));
+  }
+  async function decodeQR(file){
+    var bmp = await createImageBitmap(file);
+    if ("BarcodeDetector" in window){
+      try {
+        var r = await new window.BarcodeDetector({formats:["qr_code"]}).detect(bmp);
+        if (r && r[0]) return r[0].rawValue;
+      } catch(e){}
+    }
+    await loadJsQR();
+    var sizes = [1000, 700, 1400, 450];
+    for (var i=0;i<sizes.length;i++){
+      var sc = Math.min(1, sizes[i]/Math.max(bmp.width, bmp.height));
+      var w = Math.round(bmp.width*sc), h = Math.round(bmp.height*sc);
+      var c = document.createElement("canvas"); c.width = w; c.height = h;
+      var ctx = c.getContext("2d"); ctx.drawImage(bmp, 0, 0, w, h);
+      var res = window.jsQR(ctx.getImageData(0,0,w,h).data, w, h, {inversionAttempts:"attemptBoth"});
+      if (res && res.data) return res.data;
+    }
+    return null;
+  }
+
+  $("payForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    var upi = $("pUpi").value.trim(), name = $("pName").value.trim(), note = $("pNote").value.trim();
+    var amt = round2(parseFloat($("pAmount").value));
+    var w = wallet($("pWallet").value);
+    if (!UPI_RE.test(upi)){ toast("That UPI ID doesn't look right (should be like name@bank)"); return; }
+    if (!(amt>0)){ toast("Enter an amount"); return; }
+    var bal = balance(w.id);
+    if (amt > bal && !(await ask("Only " + fmt(bal) + " left in " + w.name + ". Pay anyway? The wallet will go below zero.", "Pay anyway"))) return;
+    state.pending = {walletId:w.id, upi:upi, name:name, note:note, amount:amt, date:today(),
+      extra:(qrExtra && qrExtra.pa===upi) ? qrExtra.params : null};
+    save();
+    $("payDlg").close(); $("detailDlg").close();
+    showPaid();
+    location.href = upiLink(state.pending);
+  });
+
+  function showPaid(){
+    var p = state.pending; if (!p) return;
+    var w = wallet(p.walletId) || {icon:"",name:"wallet"};
+    $("paidInfo").innerHTML = '<b>' + fmt(p.amount) + '</b>to ' + esc(p.name || p.upi) + (p.name ? ' <span style="color:var(--muted)">(' + esc(p.upi) + ')</span>' : '') +
+      '<br>from ' + esc(w.icon + " " + w.name);
+    $("paidRetry").href = upiLink(p);
+    open($("paidDlg"));
+  }
+  $("paidYes").addEventListener("click", function(){
+    var p = state.pending; if (!p) { $("paidDlg").close(); return; }
+    addTx({walletId:p.walletId, dir:"out", amount:p.amount, note:p.note || p.name || p.upi, kind:"spend", upi:p.upi, date:p.date});
+    state.payees = [{upi:p.upi, name:p.name}].concat(state.payees.filter(function(x){ return x.upi!==p.upi; })).slice(0,10);
+    state.pending = null; save(); $("paidDlg").close(); render();
+    toast(fmt(p.amount) + " taken from " + ((wallet(p.walletId)||{}).name || "wallet"));
+  });
+  $("paidNo").addEventListener("click", function(){
+    state.pending = null; save(); $("paidDlg").close(); toast("Nothing was taken from your wallet");
+  });
+
+  // ---------- wallet create / edit ----------
+  var editing = null, pickedIcon = EMOJIS[0];
+  function openWallet(id){
+    editing = id || null; var w = id ? wallet(id) : null;
+    $("wTitle").textContent = w ? "Edit wallet" : "New wallet";
+    $("wName").value = w ? w.name : ""; $("wMonthly").value = w ? (w.monthly||"") : "";
+    pickedIcon = w ? w.icon : EMOJIS[state.wallets.length % EMOJIS.length];
+    $("wDelete").style.display = w ? "" : "none";
+    drawEmojis(); open($("walletDlg"));
+  }
+  function drawEmojis(){
+    $("wEmojis").innerHTML = EMOJIS.map(function(em){ return '<button type="button" class="'+(em===pickedIcon?'on':'')+'">'+em+'</button>'; }).join("");
+  }
+  $("wEmojis").addEventListener("click", function(e){ if (e.target.tagName==="BUTTON"){ pickedIcon = e.target.textContent; drawEmojis(); } });
+  $("newWalletBtn").addEventListener("click", function(){ openWallet(null); });
+
+  $("walletForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = $("wName").value.trim(); if (!name) return;
+    var monthly = Math.max(0, parseFloat($("wMonthly").value)||0);
+    if (editing){ var w = wallet(editing); w.name=name; w.monthly=monthly; w.icon=pickedIcon; }
+    else state.wallets.push({id:uid(), name:name, icon:pickedIcon, monthly:monthly, color:COLORS[state.wallets.length % COLORS.length]});
+    save(); $("walletDlg").close(); render(); if ($("detailDlg").open) showDetail();
+    toast(editing ? "Wallet updated" : "Wallet created");
+  });
+
+  $("wDelete").addEventListener("click", async function(){
+    var w = wallet(editing); if (!w) return;
+    var b = balance(w.id);
+    if (!(await ask("Delete “" + w.name + "” and all its entries?" + (b ? " It still has " + fmt(b) + "." : ""), "Delete", true))) return;
+    state.wallets = state.wallets.filter(function(x){ return x.id!==w.id; });
+    var groups = {}; state.tx.forEach(function(t){ if (t.walletId===w.id && t.group) groups[t.group]=1; });
+    state.tx = state.tx.filter(function(t){ return t.walletId!==w.id && !(t.group && groups[t.group]); });
+    save(); $("walletDlg").close(); $("detailDlg").close(); render(); toast("Wallet deleted");
+  });
+
+  // ---------- backup ----------
+  $("menuBtn").addEventListener("click", function(){ open($("menuDlg")); });
+  $("exportBtn").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "wallets-backup-" + today() + ".json"; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+  $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+  $("importFile").addEventListener("change", function(){
+    var f = this.files[0]; if (!f) return; this.value = "";
+    var r = new FileReader();
+    r.onload = async function(){
+      var d;
+      try { d = JSON.parse(r.result); if (!Array.isArray(d.wallets) || !Array.isArray(d.tx)) throw 0; }
+      catch(e){ toast("That file is not a wallets backup"); return; }
+      if (!(await ask("Replace everything on this phone with this backup?", "Replace"))) return;
+      d.monthlyDone = d.monthlyDone || {}; d.payees = d.payees || []; d.pending = null;
+      state = d; save(); render(); $("menuDlg").close(); toast("Backup restored");
+    };
+    r.readAsText(f);
+  });
+  $("resetBtn").addEventListener("click", async function(){
+    if (!(await ask("Erase all wallets and entries? This cannot be undone (unless you have a backup).", "Erase", true))) return;
+    state = defaults(); save(); render(); $("menuDlg").close(); toast("Started fresh");
+  });
+
+  var tt;
+  function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(function(){ t.classList.remove("show"); }, 2600); }
+
+  render();
+  if (state.pending) showPaid();   // came back from the UPI app after a reload
+
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+
+  // test hook
+  window.__wallet = {state:function(){ return state; }, parseUpi:parseUpi, upiLink:upiLink};
+})();
+</script>
+</body>
+</html>
