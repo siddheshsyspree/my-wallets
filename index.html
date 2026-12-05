@@ -910,12 +910,12 @@ applyTheme();
     wait: appVerify
       ? ["wait", "Waiting for your UPI app", "Finish the payment there. It is recorded automatically only when the UPI app confirms success."]
       : ["wait", "Not recorded yet", "This browser can't read the result from your UPI app. After a successful payment, enter its UPI reference number below. Nothing is recorded until then."],
-    FAILURE: ["bad", "Payment failed", "Your UPI app reported a failure, so nothing was recorded and no money moved. Try again or use another UPI app."],
+    FAILURE: ["bad", "Payment failed", "Your UPI app reported a failure, so nothing was recorded and no money moved. Try again — if GPay fails, pick PhonePe, Paytm or BHIM."],
     PENDING: appVerify
       ? ["wait", "Bank is still processing", "Your UPI app says the payment is pending, so nothing is recorded yet. Check your UPI app; if it fails, no money moves."]
       : ["wait", "Bank is still processing", "Your UPI app says the payment is pending. If it later shows success, enter the UPI reference number below."],
     NORESULT: appVerify
-      ? ["wait", "No confirmation received", "The UPI app closed without confirming, so nothing was recorded. Try again, or use another UPI app."]
+      ? ["wait", "No confirmation received", "The UPI app closed without confirming, so nothing was recorded. Try again — if GPay fails, pick PhonePe, Paytm or BHIM."]
       : ["wait", "No confirmation received", "The UPI app closed without confirming. Nothing was recorded. If money was debited, enter the UPI reference number below."]
   };
   function showPaid(){
@@ -933,7 +933,8 @@ applyTheme();
     $("paidState").className = "vstate " + st[0];
     $("paidState").innerHTML = "<b>" + st[1] + "</b>" + st[2];
     $("paidTitle").textContent = p.status==="FAILURE" ? "Payment failed" : "Complete the payment";
-    $("paidRetry").textContent = p.status ? "Try again in UPI app" : "Open UPI app";
+    $("paidRetry").textContent = appVerify ? (p.status ? "Try again · choose UPI app" : "Choose UPI app to pay")
+                                           : (p.status ? "Try again in UPI app" : "Open UPI app");
     $("paidRetry").href = upiLink(p);
     $("mUpi").textContent = p.upi;
     $("mAmt").textContent = String(+p.amount.toFixed(2));
@@ -943,6 +944,7 @@ applyTheme();
       return '<a href="intent://pay?' + q + '#Intent;scheme=upi;package=' + a[1] + ';end">' + a[0] + '</a>';
     }).join("");
     $("paidApps").style.display = apps.length ? "" : "none";
+    $("paidManual").hidden = appVerify;   // the app already shows Android's "Pay with" app list
     $("manualPay").hidden = appVerify;
     $("utrBox").hidden = appVerify;
     $("paidAppsNote").textContent = appVerify ? " and are confirmed automatically too" : "";
