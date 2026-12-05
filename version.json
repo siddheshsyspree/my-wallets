@@ -1,6 +1,6 @@
 {
-  "web": 18,
-  "notes": "Receipts show sender and receiver, a green success tick, and share as a photo",
+  "web": 19,
+  "notes": "One bank account in Settings; receipts show the right sender",
   "apk": 4,
   "apkName": "1.3",
   "apkUrl": "https://github.com/siddheshsyspree/my-wallets/releases/latest/download/MyWallets.apk",

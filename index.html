@@ -549,19 +549,12 @@ applyTheme();
   <div class="swatches" id="swatches"></div>
   <div class="swnames" id="swnames"></div>
   <h4>Wallets bank account</h4>
-  <p class="hint">The account where your wallet money really sits (best: a separate savings account). “Add money” sends real money here from your main account.</p>
+  <p class="hint">The account where your wallet money really sits (best: a separate savings account). “Add money” moves real money here from your main account. Payments go out from this account, and its name shows on your receipts.</p>
   <label for="bUpi">UPI ID of that account</label>
   <input id="bUpi" type="text" autocapitalize="off" spellcheck="false" placeholder="yourname@bank">
   <label for="bName">Name on the account</label>
-  <input id="bName" type="text" maxlength="40" placeholder="Your name">
+  <input id="bName" type="text" maxlength="40" placeholder="Account holder name, e.g. your name">
   <button class="btn primary" id="bSave" style="margin-top:12px;width:100%">Save bank account</button>
-  <h4>Your details</h4>
-  <p class="hint">Shown as the sender on your receipts.</p>
-  <label for="meName">Your name</label>
-  <input id="meName" type="text" maxlength="40" placeholder="Your full name">
-  <label for="meUpi">Your main account UPI ID <span style="color:var(--muted);font-weight:500">(optional)</span></label>
-  <input id="meUpi" type="text" autocapitalize="off" spellcheck="false" placeholder="the UPI ID you pay from, e.g. name@okaxis">
-  <button class="btn primary" id="meSave" style="margin-top:12px;width:100%">Save my details</button>
   <div id="installRow" hidden><h4>App</h4>
   <button class="row-btn" id="installMenuBtn">📲 Install on this phone</button></div>
   <h4>Backup</h4>
@@ -1204,9 +1197,9 @@ applyTheme();
   function recordPaid(proof){
     var p = state.pending; if (!p) return;
     var payId = uid();
-    var me = state.me || {};
+    var b = state.bank || {}, out = p.kind!=="topup";   // payments leave the wallets account; deposits come from your main account
     var extra = {upi:p.upi, payee:p.name || "", date:p.date, ref:proof.ref || "", verified:proof.by, payId:payId,
-                 fromName:me.name || "", fromUpi:me.upi || "", fromAcct:proof.acct || "",
+                 fromName:out ? b.name || "" : "", fromUpi:out ? b.upi || "" : "", fromAcct:proof.acct || "",
                  txnId:proof.txnId || "", code:proof.code || "", paidAt:Date.now()};
     if (p.kind==="topup"){
       p.items.forEach(function(it){ addTx(Object.assign({walletId:it.walletId, dir:"in", amount:it.amount, note:p.note, kind:p.monthly ? "monthly" : "add"}, extra)); });
@@ -1355,10 +1348,12 @@ applyTheme();
       else if (t.verified==="sms" || t.verified==="smstext"){ badge.className = "rc-badge"; badge.textContent = "✓ Verified from your bank's SMS"; }
       else if (t.verified==="utr"){ badge.className = "rc-badge warn"; badge.textContent = "Reference entered by you · not bank-checked"; }
       else { badge.className = "rc-badge warn"; badge.textContent = "Recorded before verification was added"; }
-      var me = state.me || {};   // older entries fall back to your current details
-      var sender = esc(t.fromName || me.name || "You") +
-        "<small>" + esc([t.fromUpi || me.upi || "Your main account", t.fromAcct ? "A/c ••" + t.fromAcct : ""].filter(Boolean).join(" · ")) + "</small>";
-      row("From", sender);
+      var bk = state.bank || {}, acct = t.fromAcct ? "A/c ••" + t.fromAcct : "";
+      if (isIn) row("From", "Your main account" + (acct ? "<small>" + esc(acct) + "</small>" : ""));
+      else {   // payments go out of the wallets bank account
+        var sub = [t.fromUpi || bk.upi || "", acct].filter(Boolean).join(" · ");
+        row("From", esc(t.fromName || bk.name || "Your wallets account") + (sub ? "<small>" + esc(sub) + "</small>" : ""));
+      }
       if (isIn){
         row("To", esc(t.payee || "Your wallets account") + "<small>" + esc((t.upi ? t.upi + " · " : "") + "wallets account") + "</small>");
         row(group.length > 1 ? "Split into" : "Wallet", group.map(function(x){ var gw = wallet(x.walletId) || {icon:"❔",name:"Deleted wallet"};
@@ -1626,7 +1621,6 @@ applyTheme();
   function openMenu(focusBank){
     $("bUpi").value = state.bank ? state.bank.upi : "";
     $("bName").value = state.bank ? (state.bank.name || "") : "";
-    $("meName").value = (state.me && state.me.name) || ""; $("meUpi").value = (state.me && state.me.upi) || "";
     open($("menuDlg"));
     if (focusBank) setTimeout(function(){ $("bUpi").focus(); }, 50);
   }
@@ -1654,11 +1648,6 @@ applyTheme();
     if (!UPI_RE.test(upi)){ toast("That UPI ID doesn't look right (should be like name@bank)"); return; }
     state.bank = {upi:upi, name:name}; save(); $("menuDlg").close(); render();
     toast("Saved. “Add money” will now transfer real money here.");
-  });
-  $("meSave").addEventListener("click", function(){
-    var name = $("meName").value.trim(), upi = $("meUpi").value.trim();
-    if (upi && !UPI_RE.test(upi)){ toast("That UPI ID doesn't look right (should be like name@bank)"); return; }
-    state.me = {name:name, upi:upi}; save(); toast("Saved · new receipts show you as the sender");
   });
   $("exportBtn").addEventListener("click", function(){
     var name = "wallets-backup-" + today() + ".json";
@@ -1695,8 +1684,7 @@ applyTheme();
     var md = {}; Object.keys(d.monthlyDone||{}).forEach(function(k){ if (/^\d{4}-\d{2}$/.test(k)) md[k] = true; });
     var payees = (Array.isArray(d.payees) ? d.payees : []).filter(function(x){ return x && UPI_RE.test(x.upi||""); })
       .map(function(x){ return {upi:x.upi, name:str(x.name,40)}; }).slice(0,10);
-    var me = d.me && typeof d.me==="object" ? {name:str(d.me.name,40), upi:UPI_RE.test(d.me.upi||"") ? d.me.upi : ""} : null;
-    return {wallets:wallets, bank:bank, me:me, tx:tx, monthlyDone:md, payees:payees, pending:null};
+    return {wallets:wallets, bank:bank, tx:tx, monthlyDone:md, payees:payees, pending:null};
   }
   $("importFile").addEventListener("change", function(){
     var f = this.files[0]; if (!f) return; this.value = "";
@@ -1756,7 +1744,7 @@ applyTheme();
   drawInstall();
 
   // ---- "new update available" ----
-  var APP_VERSION = 18;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 19;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   function nativeVersion(){ try { return (window.WalletsApp && WalletsApp.version) ? WalletsApp.version() : 0; } catch(e){ return 0; } }
   function checkUpdate(force){
