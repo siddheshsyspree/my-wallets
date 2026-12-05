@@ -631,7 +631,6 @@ applyTheme();
   <p class="hint">Your data lives only on this phone. Download a backup now and then.</p>
   <button class="row-btn" id="exportBtn">⬇️ Download backup</button>
   <button class="row-btn" id="importBtn">⬆️ Restore from backup</button>
-  <button class="row-btn red" id="resetBtn">🗑 Erase everything</button>
   <input type="file" id="importFile" accept="application/json,.json" hidden>
   <div class="btns"><button class="btn" data-close>Close</button></div>
 </div></dialog>
@@ -1926,10 +1925,6 @@ applyTheme();
     };
     r.readAsText(f);
   });
-  $("resetBtn").addEventListener("click", async function(){
-    if (!(await ask("Erase all wallets and entries? This cannot be undone (unless you have a backup).", "Erase", true))) return;
-    state = defaults(); save(); render(); $("menuDlg").close(); toast("Started fresh");
-  });
 
   var tt;
 
@@ -2091,7 +2086,7 @@ applyTheme();
   drawInstall();
 
   // ---- "new update available" ----
-  var APP_VERSION = 28;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 29;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   function nativeVersion(){ try { return (window.WalletsApp && WalletsApp.version) ? WalletsApp.version() : 0; } catch(e){ return 0; } }
   function checkUpdate(force){
