@@ -292,6 +292,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .wallet.low .bar i{background:#d97706}
 .wallet.frozen .left{color:var(--muted);font-weight:600}
 .acts.four{grid-template-columns:repeat(4,1fr)}
+.acts.two{grid-template-columns:repeat(2,96px);justify-content:center;column-gap:32px}
 .ncard{margin-top:14px;padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
 .ncard .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ncard .hd b{font-size:15px;font-weight:800}
@@ -421,8 +422,11 @@ body{background:#f6f7fb}
 .dhead.low .bar i{background:#d97706}
 .acts button span{background:var(--card);border:1px solid var(--line);color:var(--accent)}
 .acts button.primary span{border:0}
-#dFreeze{justify-content:space-between;background:var(--card);border:1px solid var(--line)}
-#dFreeze .fl{display:flex;align-items:center;gap:10px}
+#dFreeze{gap:12px;margin:0 0 14px;padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+#dFreeze .fic{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:#eef1f6}
+#dFreeze.on .fic{background:#fef3c7}
+#dFreeze .ft{flex:1;min-width:0;font-size:14.5px;font-weight:700;line-height:1.25}
+#dFreeze .ft small{display:block;margin-top:2px;font-size:12.5px;font-weight:500;color:var(--muted)}
 .sw2{width:40px;height:24px;border-radius:999px;background:#d7dbe3;position:relative;flex:none;transition:background .2s}
 .sw2::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
 .sw2.on{background:var(--accent)}.sw2.on::after{transform:translateX(16px)}
@@ -1196,7 +1200,10 @@ applyTheme();
     $("dActs").querySelector('[data-act="pay"]').style.display = sav ? "none" : "";
     $("dActs").querySelector('[data-act="move"]').style.display = sav ? "none" : "";
     $("dFreeze").hidden = sav;
-    $("dFreeze").innerHTML = '<span class="fl">🔒 <span>' + (isFrozen(w) ? "Frozen till the end of " : "Freeze for the rest of ") + esc(monthName(mk)) + '</span></span><span class="sw2' + (isFrozen(w) ? ' on' : '') + '"></span>';
+    var fz = isFrozen(w);
+    $("dFreeze").classList.toggle("on", fz);
+    $("dFreeze").innerHTML = '<span class="fic">🔒</span><span class="ft">' + (fz ? "Frozen for " : "Freeze for ") + esc(monthName(mk)) +
+      '<small>' + (fz ? "Payments are blocked till month end" : "Stop payments from this wallet") + '</small></span><span class="sw2' + (fz ? ' on' : '') + '"></span>';
     $("dNote").textContent = sav ? "Savings only receive money: Add money sends it to your savings account." : "";
     $("dNote").style.display = sav ? "" : "none";
     var mine = state.tx.filter(function(t){ return t.walletId===w.id; });
@@ -2320,7 +2327,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 37;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 38;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
