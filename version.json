@@ -1,8 +1,8 @@
 {
-  "web": 35,
-  "notes": "Renamed to Trackpot with new logo",
-  "apk": 4,
-  "apkName": "1.3",
+  "web": 36,
+  "notes": "Trackpot Android app 1.4 available",
+  "apk": 5,
+  "apkName": "1.4",
   "apkUrl": "https://github.com/siddheshsyspree/my-wallets/releases/latest/download/MyWallets.apk",
-  "apkNotes": "Installs without the Play Protect block. Live QR scanner, receipts and savings goals. Install it over this app; your wallets stay."
+  "apkNotes": "My Wallets is now Trackpot: new name and logo. Install it over this app; your wallets stay."
 }
