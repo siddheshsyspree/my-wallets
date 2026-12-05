@@ -1,8 +1,8 @@
 {
-  "web": 45,
-  "notes": "Welcome colours Android bars teal (APK 1.5)",
-  "apk": 5,
-  "apkName": "1.4",
+  "web": 46,
+  "notes": "Trackpot 1.5 for Android",
+  "apk": 6,
+  "apkName": "1.5",
   "apkUrl": "https://github.com/siddheshsyspree/my-wallets/releases/latest/download/MyWallets.apk",
-  "apkNotes": "My Wallets is now Trackpot: new name and logo. Install it over this app; your wallets stay."
+  "apkNotes": "New welcome screen look: Android's top and bottom bars now match it. Install it over this app; your wallets stay."
 }
