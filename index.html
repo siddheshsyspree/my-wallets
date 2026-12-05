@@ -397,8 +397,19 @@ body{background:#f6f7fb}
 .stack .wcard:nth-child(1){top:0;transform:rotate(-8deg);opacity:.5}
 .stack .wcard:nth-child(2){top:16px;transform:rotate(5deg);opacity:.72}
 .stack .wcard:nth-child(3){top:38px}
-.setup.first h3{text-align:center;font-size:18px}
-.setup.first p{text-align:center;margin:0 12px 10px}
+.setup.first h3{font-size:18px}
+.wel{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding:calc(34px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom));overflow-y:auto}
+.wel[hidden]{display:none}
+.wel .stack{margin:28px auto 22px}
+.wel h2{margin:0;text-align:center;font-size:26px;font-weight:800;letter-spacing:-.5px}
+.wel .wsub{margin:6px 0 24px;text-align:center;color:var(--muted);font-size:14.5px}
+.wel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.wel li{display:flex;gap:12px;align-items:center;font-size:14.5px;font-weight:600}
+.wel li span{flex:none;width:38px;height:38px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.wel li svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wel .go{margin-top:auto;width:100%;border:0;border-radius:18px;padding:16px;background:var(--accent);color:var(--accent-ink);font-size:16px;font-weight:800}
+.wel .note{margin:10px 0 0;text-align:center;color:var(--muted);font-size:12.5px}
+.wel .sp{flex:1;min-height:24px}
 /* wallet detail */
 .dhead{margin:0;padding:16px;border-radius:22px;color:#fff;background:color-mix(in srgb,var(--c) 84%,#0b0f17)}
 .dhead .tile{background:rgba(255,255,255,.18)}
@@ -479,18 +490,17 @@ applyTheme();
     <div><div class="hello" id="hello">Hello</div><h1>My Wallets</h1><div class="sub" id="monthLbl"></div></div>
   </div>
 
-  <div class="sum">
+  <div class="sum" id="sumCard">
     <div class="lbl">Left to spend</div>
     <div class="amt" id="total">₹0</div>
     <div class="pills"><span class="pl red">Spent <b id="spentMonth">₹0</b></span><span class="pl green">Saved <b id="savedTotal">₹0</b></span></div>
   </div>
 
   <div class="setup card" id="setup">
-    <div class="stack" id="setupArt"><span class="wcard" style="--c:#1d4ed8"></span><span class="wcard" style="--c:#c2410c"></span><span class="wcard" style="--c:#0f766e"><span class="wt"><span>🛒 Grocery</span></span><span><span class="bal" style="font-size:16px">Your wallets</span><span class="ws">split your money your way</span></span></span></div>
     <h3 id="setupTitle">Let's set up your wallets</h3>
     <p id="setupText">Two quick steps and you're ready to use real money.</p>
-    <button class="step" id="stepBank"><b>1</b><span>Add your spending account<small>Expense money goes here; pay shops from it</small></span></button>
-    <button class="step" id="stepWallet"><b>2</b><span>Create your wallets<small>Expenses like Grocery, plus Savings</small></span></button>
+    <button class="step" id="stepBank"><b>1</b><span>Add your spending account<small>Your bank's UPI ID, where wallet money goes</small></span></button>
+    <button class="step" id="stepWallet"><b>2</b><span>Create your first wallet<small>Like Grocery, ₹6,000 a month</small></span></button>
   </div>
 
   <div class="update" id="updateCard" hidden>
@@ -503,7 +513,7 @@ applyTheme();
   <div id="notes"></div>
   <div class="ndots" id="ndots"></div>
 
-  <div class="sec"><div><h2>Expenses</h2><small>Tap a wallet to pay or add money</small></div></div>
+  <div class="sec" id="secExp"><div><h2>Expenses</h2><small>Tap a wallet to pay or add money</small></div></div>
   <div class="cards" id="grid"></div>
 
   <div class="qa" id="quick">
@@ -515,11 +525,25 @@ applyTheme();
 
   <button class="monthly" id="monthlyBtn"></button>
 
-  <div class="sec"><div><h2>Savings goals</h2><small>Real money in your savings account</small></div></div>
+  <div class="sec" id="secSav"><div><h2>Savings goals</h2><small>Real money in your savings account</small></div></div>
   <div class="glist" id="gridSav"></div>
 
   <div class="sec" id="activity"><h2>Recent</h2><button class="ghost" id="seeAllBtn">See all</button></div>
   <div class="list card" id="recent"></div>
+</div>
+
+<div class="wel" id="welcome" hidden>
+  <div class="stack"><span class="wcard" style="--c:#1d4ed8"></span><span class="wcard" style="--c:#c2410c"></span><span class="wcard" style="--c:#0f766e"><span class="wt"><span>🛒 Grocery</span></span><span><span class="bal">₹6,000</span><span class="ws">this month</span></span></span></div>
+  <h2>Your money, in wallets</h2>
+  <p class="wsub">Plan every rupee before you spend it</p>
+  <ul>
+    <li><span><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg></span>Split your salary into Grocery, Travel and more</li>
+    <li><span><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg></span>Scan any UPI QR and pay from a wallet</li>
+    <li><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>Save for goals in a separate account</li>
+  </ul>
+  <div class="sp"></div>
+  <button class="go" id="welGo" type="button">Let's start</button>
+  <p class="note">Your real money stays in your bank</p>
 </div>
 
 <nav class="nav"><div class="in">
@@ -909,9 +933,11 @@ applyTheme();
     var needSetup = !state.bank || !live().length, first = !live().length;
     $("setup").style.display = needSetup ? "" : "none";
     $("setup").classList.toggle("first", first);
-    $("setupArt").hidden = !first;
-    $("setupTitle").textContent = first ? "Create your first wallet" : "Let's finish setting up";
-    $("setupText").textContent = first ? "Split your money into Grocery, Travel and Savings, then pay by UPI from each." : "One more step and you're ready to use real money.";
+    $("setupTitle").textContent = first ? "Two steps to begin" : "Let's finish setting up";
+    $("setupText").textContent = first ? "Takes about a minute." : "One more step and you're ready to use real money.";
+    // a brand-new user has no money yet: hide the ₹0 summary and empty sections until the first wallet
+    ["sumCard","secExp","grid","secSav","gridSav","notes","ndots"].forEach(function(id){ $(id).style.display = first ? "none" : ""; });
+    $("activity").style.display = $("recent").style.display = first && !state.tx.length ? "none" : "";
     $("quick").style.display = live().length ? "" : "none";
     $("stepBank").className = "step" + (state.bank ? " done" : "");
     $("stepBank").querySelector("b").textContent = state.bank ? "✓" : "1";
@@ -1971,6 +1997,9 @@ applyTheme();
     $("wEmojis").innerHTML = EMOJIS.map(function(em){ return '<button type="button" class="'+(em===pickedIcon?'on':'')+'">'+em+'</button>'; }).join("");
   }
   $("wEmojis").addEventListener("click", function(e){ var b = e.target.closest("button"); if (b){ pickedIcon = b.textContent; drawEmojis(); } });
+  // one-time welcome for someone opening the app for the very first time
+  if (!live().length && !state.bank && !state.tx.length && localStorage.getItem("my-wallets-welcome")!=="1") $("welcome").hidden = false;
+  $("welGo").addEventListener("click", function(){ localStorage.setItem("my-wallets-welcome","1"); $("welcome").hidden = true; });
   $("stepWallet").addEventListener("click", function(){ openWallet(null, "expense"); });
   $("stepBank").addEventListener("click", function(){ openMenu(true); });
   $("wSuggest").addEventListener("click", function(e){
@@ -2291,7 +2320,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 33;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 34;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   function nativeVersion(){ try { return (window.WalletsApp && WalletsApp.version) ? WalletsApp.version() : 0; } catch(e){ return 0; } }
   function checkUpdate(force){
