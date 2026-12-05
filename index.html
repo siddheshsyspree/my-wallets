@@ -349,20 +349,19 @@ body{background:#f6f7fb}
 /* expense wallet cards */
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:4px 0 8px}
 .cards::-webkit-scrollbar{display:none}
-.wcard{min-width:0;height:112px;border:0;border-radius:20px;padding:13px;text-align:left;color:#fff;
-  background:color-mix(in srgb,var(--c) 84%,#0b0f17);display:flex;flex-direction:column;justify-content:space-between;
-  box-shadow:0 8px 18px color-mix(in srgb,var(--c) 30%,transparent);transition:transform .15s,box-shadow .15s}
+.wcard{--ink:color-mix(in srgb,var(--c) 55%,#0b0f17);min-width:0;height:112px;border:0;border-radius:20px;padding:12px 13px;text-align:left;color:var(--ink);
+  background:color-mix(in srgb,var(--c) 11%,#fff);display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s}
 .wcard:active{transform:scale(.96) translateY(1px)}
 @media (hover:hover){.wcard:hover{transform:translateY(-3px)}}
 .wcard .wt{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12.5px;font-weight:700;opacity:.95}
 .wcard .wt span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wcard .wi{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;margin-right:7px;font-size:13px;vertical-align:middle;background:color-mix(in srgb,var(--c) 24%,#fff)}
 .wcard .lowtag{font-size:10.5px;font-weight:800;background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 8px;flex:none}
 .wcard .bal{display:block;font-size:21px;font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
-.wcard .ws{display:block;font-size:11px;opacity:.88;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wcard .ln{display:block;height:4px;background:rgba(255,255,255,.28);border-radius:4px;overflow:hidden;margin-top:6px}
-.wcard .ln i{display:block;height:100%;background:#fff;border-radius:4px;transition:width .5s}
-.wcard.low{outline:3px solid #f59e0b;outline-offset:-3px}
-.wcard.low .ln i{background:#fde68a}
+.wcard .ws{display:block;font-size:11px;opacity:.72;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wcard .ln{display:block;height:4px;background:color-mix(in srgb,var(--c) 22%,#fff);border-radius:4px;overflow:hidden;margin-top:6px}
+.wcard .ln i{display:block;height:100%;background:var(--c);border-radius:4px;transition:width .5s}
+.wcard.low .ln i{background:#d97706}
 .wcard.add{background:var(--card);color:var(--muted);border:2px dashed #cfd3dc;box-shadow:none;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:13px}
 .wcard.add svg{width:24px;height:24px}
 /* quick actions */
@@ -394,8 +393,9 @@ body{background:#f6f7fb}
 .setup{background:var(--card)}
 .stack{position:relative;height:150px;width:220px;margin:6px auto 14px}
 .stack .wcard{position:absolute;left:25px;width:170px;height:104px;pointer-events:none}
-.stack .wcard:nth-child(1){top:0;transform:rotate(-8deg);opacity:.5}
-.stack .wcard:nth-child(2){top:16px;transform:rotate(5deg);opacity:.72}
+.stack .wcard{box-shadow:0 8px 20px rgba(15,23,42,.08)}
+.stack .wcard:nth-child(1){top:0;transform:rotate(-8deg);background:color-mix(in srgb,var(--c) 26%,#fff)}
+.stack .wcard:nth-child(2){top:16px;transform:rotate(5deg);background:color-mix(in srgb,var(--c) 20%,#fff)}
 .stack .wcard:nth-child(3){top:38px}
 .setup.first h3{font-size:18px}
 .wel{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding:calc(34px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom));overflow-y:auto}
@@ -411,14 +411,14 @@ body{background:#f6f7fb}
 .wel .note{margin:10px 0 0;text-align:center;color:var(--muted);font-size:12.5px}
 .wel .sp{flex:1;min-height:24px}
 /* wallet detail */
-.dhead{margin:0;padding:16px;border-radius:22px;color:#fff;background:color-mix(in srgb,var(--c) 84%,#0b0f17)}
-.dhead .tile{background:rgba(255,255,255,.18)}
-.dhead .icon-btn{background:rgba(255,255,255,.16);border:0;color:#fff}
-.dhead .tag{background:rgba(255,255,255,.2);color:#fff}
-.dleft{color:rgba(255,255,255,.88)}
-.dhead .bar{background:rgba(255,255,255,.25)}
-.dhead .bar i{background:#fff}
-.dhead.low .bar i{background:#fde68a}
+.dhead{--ink:color-mix(in srgb,var(--c) 55%,#0b0f17);margin:0;padding:16px;border-radius:22px;color:var(--ink);background:color-mix(in srgb,var(--c) 11%,#fff)}
+.dhead .tile{background:color-mix(in srgb,var(--c) 24%,#fff)}
+.dhead .icon-btn{background:rgba(255,255,255,.7);border:0;color:var(--ink)}
+.dhead .tag{background:color-mix(in srgb,var(--c) 22%,#fff);color:var(--ink)}
+.dleft{color:var(--ink);opacity:.78}
+.dhead .bar{background:color-mix(in srgb,var(--c) 22%,#fff)}
+.dhead .bar i{background:var(--c)}
+.dhead.low .bar i{background:#d97706}
 .acts button span{background:var(--card);border:1px solid var(--line);color:var(--accent)}
 .acts button.primary span{border:0}
 #dFreeze{justify-content:space-between;background:var(--card);border:1px solid var(--line)}
@@ -963,7 +963,7 @@ applyTheme();
       var b = balance(w.id), m = +w.monthly||0, low = isLow(w), fz = isFrozen(w);
       var sub = fz ? "Frozen till month end" : m ? "of " + fmt(lowBase(w)) : "No monthly budget";
       return '<button class="wcard'+(low?' low':'')+'" style="--c:'+w.color+'" data-id="'+w.id+'">' +
-        '<span class="wt"><span>'+esc(w.icon+" "+w.name)+'</span>' + (fz ? '<span aria-label="Frozen">🔒</span>' : low ? '<span class="lowtag">Low</span>' : '') + '</span>' +
+        '<span class="wt"><span><span class="wi">'+esc(w.icon)+'</span>'+esc(w.name)+'</span>' + (fz ? '<span aria-label="Frozen">🔒</span>' : low ? '<span class="lowtag">Low</span>' : '') + '</span>' +
         '<span><span class="bal">'+fmt(b)+'</span><span class="ws">'+esc(sub)+'</span>' +
         (m && !fz ? '<span class="ln"><i style="width:'+leftPct(w).toFixed(1)+'%"></i></span>' : '') + '</span></button>';
     }
@@ -1181,7 +1181,7 @@ applyTheme();
     $("dHead").classList.toggle("low", isLow(w));
     $("dEm").textContent = w.icon; $("dName").textContent = w.name;
     var b = balance(w.id);
-    $("dBal").textContent = fmt(b); $("dBal").style.color = b<0 ? "#fecaca" : "";
+    $("dBal").textContent = fmt(b); $("dBal").style.color = b<0 ? "#b42318" : "";
     var sav = isSav(w);
     $("dTag").textContent = sav ? "Savings" : "Expense";
     $("dSub").textContent = sav
@@ -2320,7 +2320,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 36;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 37;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
