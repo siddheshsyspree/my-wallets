@@ -64,10 +64,10 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 [hidden]{display:none!important}
 .setup{margin-top:14px;padding:16px}
-.update{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px;border-radius:20px;background:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow)}
+.update{display:flex;flex-wrap:wrap;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px;border-radius:20px;background:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow)}
 .update .ic{width:42px;height:42px;border-radius:12px;flex:none;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:20px}
 .update .tx2{flex:1;min-width:0}.update b{display:block;font-size:15px}.update small{display:block;font-size:12.5px;opacity:.9}
-.update button{border:0;border-radius:12px;padding:10px 14px;font-weight:800;font-size:14px;background:#fff;color:var(--accent);flex:none}
+.update button{border:0;border-radius:12px;padding:12px 14px;font-weight:800;font-size:14px;background:#fff;color:var(--accent);flex:1 1 100%}
 .install{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px;text-align:left;border:0;border-radius:20px;background:var(--accent-soft);color:var(--ink)}
 .install .ic{width:42px;height:42px;border-radius:12px;flex:none;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:20px}
 .install b{display:block;font-size:15px}.install small{color:var(--muted);font-size:12.5px}
@@ -243,6 +243,7 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;bac
 .smsbox{border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:13.5px;line-height:1.45;background:var(--accent-soft);color:var(--ink)}
 .smsbox b{display:block;font-size:14px;margin-bottom:2px}
 .smsbox button{margin-top:10px;width:100%;border:1.5px solid var(--accent);border-radius:12px;padding:10px;font-weight:700;font-size:14px;background:var(--card);color:var(--accent)}
+#utrIn{width:100%;resize:vertical;min-height:80px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card);color:var(--ink)}
 .utrmsg{font-size:13px;margin:8px 0 0;color:var(--red)}
 .utrmsg.ok{color:var(--muted)}
 .rc-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
@@ -270,6 +271,15 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;bac
 .swnames{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;font-size:11px;color:var(--muted);text-align:center;margin-top:4px;font-weight:600}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;margin:12px 0 4px}
 .seg button{border:0;background:none;border-radius:10px;padding:10px;font-weight:700;font-size:14px;color:var(--muted)}
+.goalbox{background:var(--soft);border-radius:16px;padding:12px 14px 14px;margin-top:12px}
+.goalbox h5{margin:0 0 2px;font-size:14px}
+.goalbox .hint{margin:0 0 4px;font-size:12.5px}
+.goalbox .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.goalbox input{background:var(--card)}
+.wallet .goal{font-size:12px;color:var(--muted);margin-top:2px}
+.wallet.sav .bar i{background:var(--green)}
+.goalnote{font-size:13px;margin:6px 0 0;color:var(--muted)}
+.goalnote b{color:var(--ink)}
 .linkdanger{display:block;width:100%;margin-top:10px;border:0;background:none;padding:12px;font-weight:700;font-size:14.5px;color:var(--red);text-align:center}
 .seg.locked{opacity:.55}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
@@ -444,11 +454,11 @@ applyTheme();
     </div>
   </details>
   <details class="manual" id="utrBox">
-    <summary>Paid? Enter UPI reference number</summary>
+    <summary id="utrSum">Paid? Confirm with your bank SMS</summary>
     <p class="hint" id="utrHint">The 12-digit number shown as <b>UPI Ref No.</b> / <b>UTR</b> on your app's success screen or in the bank SMS. Each number can be used only once.</p>
-    <input id="utrIn" type="text" inputmode="numeric" autocomplete="off" placeholder="12-digit UPI reference number">
+    <textarea id="utrIn" rows="3" autocomplete="off" placeholder="Paste the bank SMS here"></textarea>
     <p class="utrmsg" id="utrMsg" hidden></p>
-    <button class="btn primary" id="utrSave" type="button" style="margin-top:10px;width:100%">Record payment</button>
+    <button class="btn primary" id="utrSave" type="button" style="margin-top:10px;width:100%">Check &amp; record</button>
   </details>
   <div class="btns"><button class="btn danger" id="paidNo">Cancel payment</button></div>
 </div></dialog>
@@ -493,8 +503,17 @@ applyTheme();
   <div class="chips" id="wSuggest"></div>
   <label for="wName">Name</label>
   <input id="wName" type="text" maxlength="24" required placeholder="Wallet name">
-  <label for="wMonthly">Monthly budget</label>
+  <label for="wMonthly" id="wMonthlyLbl">Monthly budget</label>
   <input id="wMonthly" type="number" inputmode="decimal" min="0" step="any" placeholder="₹ how much goes in each month">
+  <div class="goalbox" id="wGoalBox" hidden>
+    <h5>🎯 Savings goal <span style="font-weight:500;color:var(--muted)">(optional)</span></h5>
+    <p class="hint">Set a target and the app shows your progress and how much to save each month.</p>
+    <div class="row2">
+      <div><label for="wGoal">Target amount</label><input id="wGoal" type="number" inputmode="decimal" min="0" step="any" placeholder="₹ 20,000"></div>
+      <div><label for="wGoalBy">Reach by</label><input id="wGoalBy" type="month"></div>
+    </div>
+    <p class="goalnote" id="wGoalNote"></p>
+  </div>
   <label>Icon</label>
   <div class="emojis" id="wEmojis"></div>
   <div class="btns">
@@ -621,6 +640,26 @@ applyTheme();
   function live(){ return state.wallets.filter(function(w){ return !w.archived; }); }
   function ofType(t){ return live().filter(function(w){ return (w.type||"expense")===t; }); }
   function hasTx(id){ return state.tx.some(function(t){ return t.walletId===id; }); }
+  // ---- savings goals ----
+  function monthsLeft(by){   // months from this month up to and including the goal month
+    if (!/^\d{4}-\d{2}$/.test(by || "")) return 0;
+    var now = new Date(), y = +by.slice(0,4), m = +by.slice(5,7);
+    return (y - now.getFullYear()) * 12 + (m - (now.getMonth() + 1)) + 1;
+  }
+  function goalInfo(w, bal){
+    var g = +w.goal || 0; if (!g) return null;
+    var b = bal == null ? balance(w.id) : bal, left = round2(Math.max(0, g - b)), pct = Math.max(0, Math.min(100, b / g * 100));
+    var ml = monthsLeft(w.goalBy), need = left > 0 && ml > 0 ? Math.ceil(left / ml) : 0;
+    var byTxt = w.goalBy ? new Date(w.goalBy + "-01T00:00").toLocaleDateString("en-IN", {month:"short", year:"numeric"}) : "";
+    return {goal:g, left:left, pct:pct, done:left <= 0, need:need, months:ml, by:byTxt, late:!!w.goalBy && ml <= 0 && left > 0};
+  }
+  function goalLine(gi, monthly, short){
+    if (gi.done) return "🎉 Goal reached!";
+    if (short) return gi.late ? fmt(gi.left) + " to go" : gi.need ? fmt(gi.need) + "/mo · by " + gi.by : fmt(gi.left) + " to go";
+    if (gi.late) return fmt(gi.left) + " to go · goal date passed";
+    if (gi.need) return "Save " + fmt(gi.need) + "/month to reach by " + gi.by + (monthly && monthly < gi.need ? " (now " + fmt(monthly) + ")" : "");
+    return fmt(gi.left) + " to go";
+  }
   function balance(id){ return round2(state.tx.reduce(function(s,t){ return t.walletId!==id ? s : s + (t.dir==="in"?t.amount:-t.amount); },0)); }
   function spentIn(id, mk){ return round2(state.tx.reduce(function(s,t){ return (t.kind==="spend" && monthKey(t.date)===mk && (!id||t.walletId===id)) ? s+t.amount : s; },0)); }
   function addedIn(id, mk){ return round2(state.tx.reduce(function(s,t){ return (t.dir==="in" && t.kind!=="move" && monthKey(t.date)===mk && t.walletId===id) ? s+t.amount : s; },0)); }
@@ -664,7 +703,9 @@ applyTheme();
       return '<button class="wallet'+(sav?' sav':'')+'" style="--c:'+w.color+'" data-id="'+w.id+'">' +
         '<span class="tile">'+esc(w.icon)+'</span><span class="nm">'+esc(w.name)+'</span>' +
         '<span class="bal'+(b<0?' neg':'')+'">'+fmt(b)+'</span>' +
-        (sav ? '<span class="left">+'+fmt(addedIn(w.id, mk))+' saved this month</span><span class="left" style="color:var(--muted);font-weight:400;margin-top:0">'+(m ? fmt(m)+' / month' : 'No monthly amount')+'</span>'
+        (sav && goalInfo(w, b) ? (function(gi){ return '<span class="bar"><i style="width:'+gi.pct.toFixed(1)+'%"></i></span>' +
+               '<span class="left">'+Math.floor(gi.pct)+'% of '+fmt(gi.goal)+'</span><span class="goal">'+esc(goalLine(gi, m, true))+'</span>'; })(goalInfo(w, b))
+         : sav ? '<span class="left">+'+fmt(addedIn(w.id, mk))+' saved this month</span><span class="left" style="color:var(--muted);font-weight:400;margin-top:0">'+(m ? fmt(m)+' / month' : 'No monthly amount')+'</span>'
              : '<span class="bar"><i style="width:'+leftPct(w)+'%"></i></span><span class="left">'+(m ? fmt(m)+' / month' : 'No monthly budget')+'</span>') +
         '</button>';
     }
@@ -692,7 +733,7 @@ applyTheme();
         sub = t.dir==="in" ? "From " + (ow?ow.name:"wallet") + (showWallet?" → "+w.name:"") : "To " + (ow?ow.name:"wallet");
         if (!t.note) title = showWallet ? "Moved money" : (t.dir==="in"?"Moved in":"Moved out");
       } else sub = (showWallet ? w.name : ({monthly:"Monthly",add:"Added",spend:"Paid"}[t.kind])) + (t.upi ? " · UPI" : "");
-      var proof = t.verified==="app" ? '<span class="ok"> · ✓ Verified</span>' : t.verified==="utr" ? '<span class="ok"> · Ref …' + esc(String(t.ref).slice(-4)) + '</span>' : '';
+      var proof = (t.verified==="app" || t.verified==="sms" || t.verified==="smstext") ? '<span class="ok"> · ✓ Verified</span>' : t.verified==="utr" ? '<span class="ok"> · Ref …' + esc(String(t.ref).slice(-4)) + '</span>' : '';
       var sign = (t.kind==="move" && showWallet) ? "" : (t.dir==="in" ? "+" : "−");
       var head = t.date!==lastDay ? '<div class="day">'+esc(dayLabel(t.date))+'</div>' : '';
       lastDay = t.date;
@@ -793,8 +834,10 @@ applyTheme();
     $("dSub").textContent = sav
       ? "+" + fmt(addedIn(w.id, mk)) + " saved in " + monthName(mk) + (+w.monthly ? " · " + fmt(+w.monthly) + "/month" : "")
       : "Spent " + fmt(spentIn(w.id, mk)) + " in " + monthName(mk) + (+w.monthly ? " · budget " + fmt(+w.monthly) + "/month" : " · no monthly budget");
-    $("dBarWrap").style.display = sav ? "none" : "";
-    $("dBar").style.width = leftPct(w) + "%";
+    var gi = sav ? goalInfo(w) : null;
+    if (gi) $("dSub").textContent = fmt(balance(w.id)) + " of " + fmt(gi.goal) + " goal (" + Math.floor(gi.pct) + "%) · " + goalLine(gi, +w.monthly||0);
+    $("dBarWrap").style.display = (sav && !gi) ? "none" : "";
+    $("dBar").style.width = (gi ? gi.pct : leftPct(w)) + "%";
     // savings only receive money: no Pay, no Move out
     $("dActs").className = "acts" + (sav ? " one" : "");
     $("dActs").querySelector('[data-act="pay"]').style.display = sav ? "none" : "";
@@ -1085,22 +1128,23 @@ applyTheme();
   // Android app v2+ hands back the UPI app's own result (status + reference)
   var appVer = (function(){ try { return (window.WalletsApp && WalletsApp.version) ? WalletsApp.version() : 0; } catch(e){ return 0; } })();
   var appVerify = appVer >= 2;   // UPI app result comes back
-  var appSms = appVer >= 3;      // bank SMS check + receipt image save
+  var appSms = !!(window.WalletsApp && typeof WalletsApp.recentSms === "function");   // only 1.2 (Play Protect blocks it)
+  var appImg = !!(window.WalletsApp && typeof WalletsApp.saveImage === "function");    // receipt image save/share
   var PAID_STATE = {
     wait: appVerify
       ? ["wait", "Waiting for your UPI app", "Finish the payment there. It is recorded automatically only when the UPI app confirms success."]
-      : ["wait", "Not recorded yet", "This browser can't read the result from your UPI app. After a successful payment, enter its UPI reference number below. Nothing is recorded until then."],
+      : ["wait", "Not recorded yet", "This browser can't read the result from your UPI app. After paying, paste your bank's debit SMS below to confirm. Nothing is recorded until then."],
     FAILURE: ["bad", "Payment failed", "Your UPI app reported a failure, so nothing was recorded and no money moved. Try again — if GPay fails, pick PhonePe, Paytm or BHIM."],
     PENDING: appSms
       ? ["wait", "Bank is still processing", "Nothing is recorded yet. When your bank sends the debit SMS, the app confirms it automatically."]
       : appVerify
-      ? ["wait", "Bank is still processing", "Your UPI app says the payment is pending, so nothing is recorded yet. Check your UPI app; if it fails, no money moves."]
-      : ["wait", "Bank is still processing", "Your UPI app says the payment is pending. If it later shows success, enter the UPI reference number below."],
+      ? ["wait", "Bank is still processing", "Nothing is recorded yet. When your bank's debit SMS arrives, share it to My Wallets (or paste it below) to confirm."]
+      : ["wait", "Bank is still processing", "When your bank's debit SMS arrives, paste it below to confirm."],
     NORESULT: appSms
       ? ["wait", "No confirmation from the UPI app", "Nothing is recorded yet. If money was debited, your bank's SMS confirms it automatically, or enter the UPI reference number below. If GPay failed, try again with PhonePe, Paytm or BHIM."]
       : appVerify
-      ? ["wait", "No confirmation received", "The UPI app closed without confirming, so nothing was recorded. Try again — if GPay fails, pick PhonePe, Paytm or BHIM."]
-      : ["wait", "No confirmation received", "The UPI app closed without confirming. Nothing was recorded. If money was debited, enter the UPI reference number below."]
+      ? ["wait", "No confirmation from the UPI app", "Nothing was recorded. If money was debited, share your bank's SMS to My Wallets (or paste it below) to confirm. If GPay failed, try again with PhonePe, Paytm or BHIM."]
+      : ["wait", "No confirmation received", "Nothing was recorded. If money was debited, paste your bank's debit SMS below to confirm."]
   };
   function showPaid(){
     var p = state.pending; if (!p) return;
@@ -1130,13 +1174,17 @@ applyTheme();
     $("paidApps").style.display = apps.length ? "" : "none";
     $("paidManual").hidden = appVerify;   // the app already shows Android's "Pay with" app list
     $("manualPay").hidden = appVerify;
-    $("utrBox").hidden = appVerify && !appSms;
+    $("utrBox").hidden = false;
     $("utrHint").innerHTML = appSms
       ? "Enter the 12-digit <b>UPI Ref No.</b> / <b>UTR</b> from your UPI app or bank SMS. The app checks it against your bank's SMS before recording."
-      : "The 12-digit number shown as <b>UPI Ref No.</b> / <b>UTR</b> on your app's success screen or in the bank SMS. Each number can be used only once.";
+      : appVerify
+      ? "Long-press your bank's debit SMS → <b>Share</b> → <b>My Wallets</b>. Or copy the SMS and paste it here. The amount and UPI reference in it are checked before recording."
+      : "Copy your bank's debit SMS and paste it here. The amount and UPI reference in it are checked before recording.";
+    $("utrSum").textContent = appSms ? "Paid? Enter UPI reference number" : "Paid? Confirm with your bank SMS";
+    $("utrIn").placeholder = appSms ? "12-digit UPI reference number" : "Paste the bank SMS here";
     $("paidAppsNote").textContent = appVerify ? " and are confirmed automatically too" : "";
     if (!$("paidDlg").open){ $("paidManual").open = false; $("utrBox").open = false; $("utrIn").value = ""; $("utrMsg").hidden = true; smsSeen = null; }
-    if ((!appVerify || appSms) && p.status && p.status!=="FAILURE") $("utrBox").open = true;
+    if (p.status && p.status!=="FAILURE") $("utrBox").open = true;
     drawSms();
     setTimeout(scanSms, 300);
     open($("paidDlg"));
@@ -1238,7 +1286,7 @@ applyTheme();
   $("rcSave").addEventListener("click", function(){
     withFonts(function(url){
       var name = receiptName(), b64 = url.split(",")[1];
-      if (appSms){
+      if (appImg){
         var r = "share"; try { r = WalletsApp.saveImage(name, b64); } catch(e){}
         if (r==="ok") toast("Saved to Downloads › My Wallets"); else WalletsApp.shareImage(name, b64);
         return;
@@ -1249,7 +1297,7 @@ applyTheme();
   $("rcShare").addEventListener("click", function(){
     withFonts(function(url){
       var name = receiptName(), b64 = url.split(",")[1];
-      if (appSms){ WalletsApp.shareImage(name, b64); return; }
+      if (appImg){ WalletsApp.shareImage(name, b64); return; }
       fetch(url).then(function(r){ return r.blob(); }).then(function(blob){
         var file = new File([blob], name, {type:"image/png"});
         if (navigator.canShare && navigator.canShare({files:[file]})) return navigator.share({files:[file], title:"Payment receipt"});
@@ -1287,7 +1335,7 @@ applyTheme();
         ? (t.kind==="monthly" ? "Monthly money added" : "Money added") + (fresh ? " successfully" : "")
         : "Paid" + (fresh ? " successfully" : "") + " to " + (t.payee || t.upi || "UPI");
       if (t.verified==="app"){ badge.className = "rc-badge"; badge.textContent = "✓ Verified by your UPI app"; }
-      else if (t.verified==="sms"){ badge.className = "rc-badge"; badge.textContent = "✓ Verified from your bank's SMS"; }
+      else if (t.verified==="sms" || t.verified==="smstext"){ badge.className = "rc-badge"; badge.textContent = "✓ Verified from your bank's SMS"; }
       else if (t.verified==="utr"){ badge.className = "rc-badge warn"; badge.textContent = "Reference entered by you · not bank-checked"; }
       else { badge.className = "rc-badge warn"; badge.textContent = "Recorded before verification was added"; }
       if (isIn){
@@ -1302,7 +1350,7 @@ applyTheme();
       row("UPI ref no.", t.ref ? esc(t.ref) : "", t.ref);
       row("Transaction ID", t.txnId ? esc(t.txnId) : "", t.txnId);
       if (t.note && t.note !== t.payee && t.note !== t.upi) row("Note", esc(t.note));
-      row("Status", t.verified==="app" ? "Success" + (t.code ? " (code " + esc(t.code) + ")" : "") : t.verified==="sms" ? "Success · matched your bank's SMS" : t.verified==="utr" ? "Recorded with your reference" : "Recorded");
+      row("Status", t.verified==="app" ? "Success" + (t.code ? " (code " + esc(t.code) + ")" : "") : (t.verified==="sms" || t.verified==="smstext") ? "Success · matched your bank's SMS" : t.verified==="utr" ? "Recorded with your reference" : "Recorded");
     }
     $("rcRows").innerHTML = rows.join("");
     rcCurrent = t;
@@ -1404,37 +1452,78 @@ applyTheme();
     utrMsg("No bank SMS with this reference and " + fmt(p.amount) + " yet. SMS can take a minute — check the number and try again. Nothing was recorded.");
   }
 
-  $("utrIn").addEventListener("input", function(){ var d = this.value.replace(/\D/g, ""); this.value = d.length > 12 ? d.slice(-12) : d; $("utrMsg").hidden = true; });
+  $("utrIn").addEventListener("input", function(){ $("utrMsg").hidden = true; });
+  // checks a pasted / shared bank SMS against the waiting payment
+  function verifySmsText(text){
+    var p = state.pending; if (!p) return;
+    text = String(text || "").trim();
+    if (!text){ utrMsg("Paste your bank's debit SMS first."); return; }
+    if (/^\d{12}$/.test(text.replace(/\s/g, ""))){ utrMsg("Paste the whole bank SMS (long-press it → Copy), not just the number — the amount must be checked too."); return; }
+    var m = parseSms({body:text});
+    if (!m.utr){ utrMsg("No 12-digit UPI reference found in this text. Paste the bank's debit SMS for this payment."); return; }
+    if (isNaN(m.amount)){ utrMsg("No amount found in this SMS."); return; }
+    if (Math.abs(m.amount - p.amount) > 0.005){ utrMsg("This SMS is for " + fmt(m.amount) + ", but this payment is " + fmt(p.amount) + ". Nothing was recorded."); return; }
+    if (!m.debit){ utrMsg("This isn't a debit (money sent) SMS. Use the SMS that says the money was debited or sent."); return; }
+    if (refUsed(m.utr)){ utrMsg("This SMS (ref " + m.utr + ") was already used for another payment."); return; }
+    recordPaid({by:"smstext", ref:m.utr});
+  }
   $("utrSave").addEventListener("click", function(){
-    var ref = $("utrIn").value;
-    if (!/^\d{12}$/.test(ref)){ toast("Enter the 12-digit UPI reference number"); $("utrIn").focus(); return; }
-    if (refUsed(ref)){ utrMsg("This reference number was already used for another payment."); return; }
-    if (appSms){ verifyUtr(ref); return; }
-    recordPaid({by:"utr", ref:ref});
+    if (appSms){
+      var ref = $("utrIn").value.replace(/\D/g, "").slice(-12);
+      if (!/^\d{12}$/.test(ref)){ utrMsg("Enter the 12-digit UPI reference number."); return; }
+      if (refUsed(ref)){ utrMsg("This reference number was already used for another payment."); return; }
+      verifyUtr(ref); return;
+    }
+    verifySmsText($("utrIn").value);
   });
+  // Android: a bank SMS shared to the app (Share → My Wallets)
+  window.onSharedText = function(text){
+    if (!state.pending){ toast("No payment is waiting to be confirmed"); return; }
+    document.querySelectorAll("dialog[open]").forEach(function(d){ if (d.id!=="paidDlg") d.close(); });
+    showPaid(); $("utrBox").open = true; $("utrIn").value = text;
+    verifySmsText(text);
+  };
   $("paidNo").addEventListener("click", async function(){
-    if (!(await ask(appVerify && !appSms ? "Cancel this payment? Nothing will be recorded." : "Cancel this payment? Nothing will be recorded. If money was already debited, enter the UPI reference number instead.", "Cancel payment"))) return;
+    if (!(await ask("Cancel this payment? Nothing will be recorded. If money was already debited, confirm it with your bank SMS instead.", "Cancel payment"))) return;
     state.pending = null; save(); $("paidDlg").close(); toast("Payment cancelled · nothing recorded");
   });
 
   // ---------- wallet create / edit ----------
   var SUGGEST = [["Grocery","🛒","expense"],["Travel","✈️","expense"],["Entertainment","🎬","expense"],["Bills","💡","expense"],["Fuel","⛽","expense"],["Food","🍔","expense"],["Shopping","👕","expense"],
-                 ["Savings","🐷","savings"],["Emergency Fund","💰","savings"],["Goals","🎁","savings"]];
+                 ["Savings","🐷","savings"],["Emergency Fund","💰","savings"],["Goals","🎁","savings"],["Trip","🏖️","savings"],["New Phone","📱","savings"]];
   var editing = null, pickedIcon = EMOJIS[0], pickedType = "expense";
   function drawType(){
     [].forEach.call($("wType").children, function(b){ b.className = b.getAttribute("data-t")===pickedType ? "on" : ""; });
     $("wTypeNote").textContent = (editing && hasTx(editing)) ? (pickedType==="savings" ? "Savings wallet" : "Expense wallet") + " · type is locked because money has already moved." : pickedType==="savings"
       ? "Savings only receive money: you can add money or move money in, but never pay or send from it."
       : "Expense wallets can pay by UPI, receive money and move money to other wallets.";
+    $("wGoalBox").hidden = pickedType!=="savings";
+    $("wMonthlyLbl").textContent = pickedType==="savings" ? "Save each month" : "Monthly budget";
+    drawGoalNote();
     var have = state.wallets.map(function(x){ return x.name.toLowerCase(); });
     $("wSuggest").innerHTML = editing ? "" : SUGGEST.map(function(sg,i){
       return (sg[2]===pickedType && have.indexOf(sg[0].toLowerCase())<0) ? '<button type="button" data-i="'+i+'">'+sg[1]+' '+sg[0]+'</button>' : ''; }).join("");
   }
+  // live hint under the goal fields
+  function drawGoalNote(){
+    var g = round2(parseFloat($("wGoal").value) || 0), by = $("wGoalBy").value, n = $("wGoalNote");
+    if (!g){ n.textContent = ""; return; }
+    var have = editing ? balance(editing) : 0, left = round2(Math.max(0, g - have)), ml = monthsLeft(by);
+    if (left <= 0){ n.innerHTML = "🎉 You already have enough for this goal."; return; }
+    if (!by){ n.innerHTML = "<b>" + esc(fmt(left)) + "</b> to go. Add a date to see how much to save each month."; return; }
+    if (ml <= 0){ n.textContent = "Pick a month from now onwards."; return; }
+    var need = Math.ceil(left / ml);
+    n.innerHTML = "Save <b>" + esc(fmt(need)) + "/month</b> for " + ml + " month" + (ml > 1 ? "s" : "") + " to reach " + esc(fmt(g)) + ".";
+  }
+  $("wGoal").addEventListener("input", drawGoalNote);
+  $("wGoalBy").addEventListener("input", drawGoalNote);
   function openWallet(id, type){
     editing = id || null; var w = id ? wallet(id) : null;
     pickedType = w ? (w.type||"expense") : (type || "expense");
     $("wTitle").textContent = w ? "Edit wallet" : (pickedType==="savings" ? "New savings wallet" : "New expense wallet");
     $("wName").value = w ? w.name : ""; $("wMonthly").value = w ? (w.monthly||"") : "";
+    $("wGoal").value = w && w.goal ? w.goal : ""; $("wGoalBy").value = w && w.goalBy ? w.goalBy : "";
+    var nm = new Date(); nm.setMonth(nm.getMonth()); $("wGoalBy").min = nm.getFullYear() + "-" + String(nm.getMonth()+1).padStart(2,"0");
     pickedIcon = w ? w.icon : (pickedType==="savings" ? "🐷" : EMOJIS[state.wallets.length % EMOJIS.length]);
     $("wDelete").style.display = w ? "" : "none";
     $("wDelete").textContent = (w && hasTx(w.id)) ? "Remove wallet" : "Delete wallet";
@@ -1463,8 +1552,10 @@ applyTheme();
     var monthly = round2(Math.max(0, parseFloat($("wMonthly").value)||0));
     if (editing && hasTx(editing) && (wallet(editing).type||"expense")!==pickedType){ toast("Type can't change after money has moved"); return; }
     var col = pickedType==="savings" ? SAV_COLORS[ofType("savings").length % SAV_COLORS.length] : COLORS[ofType("expense").length % COLORS.length];
-    if (editing){ var w = wallet(editing); if (w.type!==pickedType) w.color = col; w.name=name; w.monthly=monthly; w.icon=pickedIcon; w.type=pickedType; }
-    else state.wallets.push({id:uid(), name:name, icon:pickedIcon, monthly:monthly, color:col, type:pickedType});
+    var goal = pickedType==="savings" ? round2(Math.max(0, parseFloat($("wGoal").value)||0)) : 0;
+    var goalBy = goal && /^\d{4}-\d{2}$/.test($("wGoalBy").value) ? $("wGoalBy").value : "";
+    if (editing){ var w = wallet(editing); if (w.type!==pickedType) w.color = col; w.name=name; w.monthly=monthly; w.icon=pickedIcon; w.type=pickedType; w.goal=goal; w.goalBy=goalBy; }
+    else state.wallets.push({id:uid(), name:name, icon:pickedIcon, monthly:monthly, color:col, type:pickedType, goal:goal, goalBy:goalBy});
     save(); $("walletDlg").close(); render(); if ($("detailDlg").open) showDetail();
     toast(editing ? "Wallet updated" : (pickedType==="savings" ? "Savings wallet created" : "Wallet created"));
   });
@@ -1561,14 +1652,14 @@ applyTheme();
       return {id:w.id, name:w.name.trim().slice(0,40), icon:str(w.icon,8) || "💼", monthly:round2(Math.max(0, +w.monthly||0)),
         color:COLOR.test(w.color) ? w.color : "#64748b",
         type:w.type==="savings" || w.type==="expense" ? w.type : (/sav|invest|emergency|deposit|fund/i.test(w.name) ? "savings" : "expense"),
-        archived:!!w.archived};
+        archived:!!w.archived, goal:round2(Math.max(0, +w.goal||0)), goalBy:/^\d{4}-\d{2}$/.test(w.goalBy||"") ? w.goalBy : ""};
     });
     var tx = d.tx.map(function(t){
       var a = t ? round2(+t.amount) : 0;
       if (!t || !ID.test(t.id) || !ids[t.walletId] || !(a>0) || !DATE.test(t.date) || (t.dir!=="in" && t.dir!=="out") ||
           ["monthly","add","spend","move"].indexOf(t.kind)<0) throw "entry";
       return {id:t.id, walletId:t.walletId, dir:t.dir, amount:a, kind:t.kind, date:t.date, ts:+t.ts||0, paidAt:+t.paidAt||0,
-        note:str(t.note), upi:str(t.upi), payee:str(t.payee), ref:str(t.ref,40), verified:["app","sms","utr"].indexOf(t.verified)>=0 ? t.verified : "",
+        note:str(t.note), upi:str(t.upi), payee:str(t.payee), ref:str(t.ref,40), verified:["app","sms","smstext","utr"].indexOf(t.verified)>=0 ? t.verified : "",
         payId:ID.test(t.payId||"") ? t.payId : "", group:ID.test(t.group||"") ? t.group : "", txnId:str(t.txnId,60), code:str(t.code,10)};
     });
     var bank = d.bank && UPI_RE.test(d.bank.upi||"") ? {upi:d.bank.upi, name:str(d.bank.name,40)} : null;
@@ -1635,7 +1726,7 @@ applyTheme();
   drawInstall();
 
   // ---- "new update available" ----
-  var APP_VERSION = 16;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 17;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   function nativeVersion(){ try { return (window.WalletsApp && WalletsApp.version) ? WalletsApp.version() : 0; } catch(e){ return 0; } }
   function checkUpdate(force){

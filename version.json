@@ -1,8 +1,8 @@
 {
-  "web": 16,
-  "notes": "Live QR scanner, payment receipts with share/download, bank SMS check, safer wallets and backups",
-  "apk": 3,
-  "apkName": "1.2",
+  "web": 17,
+  "notes": "Savings goals, confirm payments by sharing your bank SMS, Android 1.3 fixes the Play Protect block",
+  "apk": 4,
+  "apkName": "1.3",
   "apkUrl": "https://github.com/siddheshsyspree/my-wallets/releases/latest/download/MyWallets.apk",
-  "apkNotes": "Live QR scanner, bank SMS check and receipts with Share/Download. Install it over this app; your wallets stay."
+  "apkNotes": "Installs without the Play Protect block. Live QR scanner, receipts and savings goals. Install it over this app; your wallets stay."
 }
