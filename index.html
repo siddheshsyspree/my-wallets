@@ -2047,8 +2047,16 @@ applyTheme();
   }
   $("wEmojis").addEventListener("click", function(e){ var b = e.target.closest("button"); if (b){ pickedIcon = b.textContent; drawEmojis(); } });
   // one-time welcome for someone opening the app for the very first time
-  if (!live().length && !state.bank && !state.tx.length && localStorage.getItem("my-wallets-welcome")!=="1") $("welcome").hidden = false;
-  $("welGo").addEventListener("click", function(){ localStorage.setItem("my-wallets-welcome","1"); $("welcome").hidden = true; });
+  // APK 1.5+: colour Android's status/navigation bars to match the teal welcome screen
+  function welBars(on){
+    try {
+      if (!window.WalletsApp || !WalletsApp.setBars) return;
+      var cs = getComputedStyle(document.documentElement);
+      WalletsApp.setBars((on ? cs.getPropertyValue("--accent") : cs.getPropertyValue("--bg")).trim(), !on);
+    } catch(e){}
+  }
+  if (!live().length && !state.bank && !state.tx.length && localStorage.getItem("my-wallets-welcome")!=="1"){ $("welcome").hidden = false; welBars(true); }
+  $("welGo").addEventListener("click", function(){ localStorage.setItem("my-wallets-welcome","1"); $("welcome").hidden = true; welBars(false); });
   $("stepWallet").addEventListener("click", function(){ openWallet(null, "expense"); });
   $("stepBank").addEventListener("click", function(){ openMenu(true); });
   $("wSuggest").addEventListener("click", function(e){
@@ -2369,7 +2377,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 44;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 45;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
