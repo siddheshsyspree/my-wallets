@@ -194,6 +194,11 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;bac
 .payinfo{text-align:center;background:var(--soft);border-radius:20px;padding:18px;margin:12px 0 4px;font-size:14px;color:var(--muted)}
 .payinfo b{display:block;font-size:34px;font-weight:800;color:var(--ink);letter-spacing:-1px}
 .payinfo strong{color:var(--ink)}
+.vstate{border-radius:14px;padding:12px 14px;margin:10px 0;font-size:13.5px;line-height:1.45;background:var(--soft);color:var(--ink)}
+.vstate.wait{background:#fff7e6;color:#8a5a00}
+.vstate.bad{background:#fdecec;color:#b42318}
+.vstate b{display:block;font-size:14.5px;margin-bottom:2px}
+.tx .ok{color:var(--green);font-weight:700}
 .manual{background:var(--soft);border-radius:16px;padding:12px 14px;margin:10px 0 4px}
 .manual summary{font-weight:700;font-size:14px;cursor:pointer;color:var(--accent);list-style:none}
 .manual summary::-webkit-details-marker{display:none}
@@ -366,22 +371,25 @@ applyTheme();
 
 <!-- Payment result -->
 <dialog id="paidDlg"><div class="dlg">
-  <h3>Did it go through?</h3>
+  <h3 id="paidTitle">Complete the payment</h3>
   <div class="payinfo" id="paidInfo"></div>
-  <p class="hint" style="margin-top:12px" id="paidHint"></p>
-  <a class="btn" id="paidRetry" href="#">Open UPI app again</a>
+  <div class="vstate" id="paidState"></div>
+  <a class="btn primary" id="paidRetry" href="#">Pay in UPI app</a>
   <details class="manual" id="paidManual">
     <summary>Failed in GPay? Pay another way</summary>
     <p class="hint">GPay often blocks payments to a personal UPI ID when they're started from another app, even ₹5 (it says “bank limit”). Try another UPI app:</p>
     <div class="upiapps" id="paidApps"></div>
-    <p class="hint">Or pay by hand: copy these, pay in any UPI or bank app, then come back and tap “Yes, paid”.</p>
+    <p class="hint">Or pay by hand: copy these, pay in any UPI or bank app, then enter the UPI reference number below.</p>
     <div class="copyrow"><span>UPI ID</span><b id="mUpi"></b><button type="button" data-copy="mUpi">Copy</button></div>
     <div class="copyrow"><span>Amount</span><b id="mAmt"></b><button type="button" data-copy="mAmt">Copy</button></div>
   </details>
-  <div class="btns">
-    <button class="btn danger" id="paidNo">No, it failed</button>
-    <button class="btn primary" id="paidYes">Yes, paid</button>
-  </div>
+  <details class="manual" id="utrBox">
+    <summary>Paid? Enter UPI reference number</summary>
+    <p class="hint">The 12-digit number shown as <b>UPI Ref No.</b> / <b>UTR</b> on your app's success screen or in the bank SMS. Each number can be used only once.</p>
+    <input id="utrIn" type="text" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="12-digit UPI reference number">
+    <button class="btn primary" id="utrSave" type="button" style="margin-top:10px;width:100%">Record payment</button>
+  </details>
+  <div class="btns"><button class="btn danger" id="paidNo">Cancel payment</button></div>
 </div></dialog>
 
 <!-- New / edit wallet -->
@@ -589,11 +597,12 @@ applyTheme();
         sub = t.dir==="in" ? "From " + (ow?ow.name:"wallet") + (showWallet?" → "+w.name:"") : "To " + (ow?ow.name:"wallet");
         if (!t.note) title = showWallet ? "Moved money" : (t.dir==="in"?"Moved in":"Moved out");
       } else sub = (showWallet ? w.name : ({monthly:"Monthly",add:"Added",spend:"Paid"}[t.kind])) + (t.upi ? " · UPI" : "");
+      var proof = t.verified==="app" ? '<span class="ok"> · ✓ Verified</span>' : t.verified==="utr" ? '<span class="ok"> · Ref …' + esc(String(t.ref).slice(-4)) + '</span>' : '';
       var sign = (t.kind==="move" && showWallet) ? "" : (t.dir==="in" ? "+" : "−");
       var head = t.date!==lastDay ? '<div class="day">'+esc(dayLabel(t.date))+'</div>' : '';
       lastDay = t.date;
       return head + '<div class="tx" style="--c:'+w.color+'"><span class="tile">'+esc(w.icon)+'</span><div class="mid"><div class="t1">'+esc(title)+'</div>' +
-        '<div class="t2">'+esc(sub)+'</div></div>' +
+        '<div class="t2">'+esc(sub)+proof+'</div></div>' +
         '<div class="amt '+(t.dir==="in"&&t.kind!=="move"?'in':'')+'">'+sign+fmt(t.amount)+'</div>' +
         '<button class="del" data-del="'+t.id+'" title="Delete entry" aria-label="Delete entry">×</button></div>';
     }).join("");
@@ -893,48 +902,91 @@ applyTheme();
     var b = e.target.closest("[data-copy]"); if (b) copyText($(b.getAttribute("data-copy")).textContent);
   });
 
+  // Android app v2+ hands back the UPI app's own result (status + reference)
+  var appVerify = !!(window.WalletsApp && WalletsApp.version && WalletsApp.version() >= 2);
+  var PAID_STATE = {
+    wait: appVerify
+      ? ["wait", "Waiting for your UPI app", "Finish the payment there. It is recorded automatically only when the UPI app confirms success."]
+      : ["wait", "Not recorded yet", "This browser can't read the result from your UPI app. After a successful payment, enter its UPI reference number below. Nothing is recorded until then."],
+    FAILURE: ["bad", "Payment failed", "Your UPI app reported a failure, so nothing was recorded and no money moved. Try again or use another UPI app."],
+    PENDING: ["wait", "Bank is still processing", "Your UPI app says the payment is pending. If it later shows success, enter the UPI reference number below."],
+    NORESULT: ["wait", "No confirmation received", "The UPI app closed without confirming. Nothing was recorded. If money was debited, enter the UPI reference number below."]
+  };
   function showPaid(){
     var p = state.pending; if (!p) return;
     if (p.kind==="topup"){
       var names = p.items.map(function(i){ var x = wallet(i.walletId); return x ? x.name : "wallet"; });
       $("paidInfo").innerHTML = '<b>' + fmt(p.amount) + '</b>to your wallets account<br><strong>' + esc(p.upi) + '</strong>' +
-        '<br>for ' + esc(names.length > 2 ? names.length + " wallets" : names.join(" & "));
-      $("paidHint").textContent = "In your UPI app, pay from your MAIN account. Tap “Yes, paid” only if it showed success — then the money is added to your wallets.";
+        '<br>for ' + esc(names.length > 2 ? names.length + " wallets" : names.join(" & ")) + '<br><small>Pay from your MAIN account</small>';
     } else {
       var w = wallet(p.walletId) || {icon:"",name:"wallet"};
       $("paidInfo").innerHTML = '<b>' + fmt(p.amount) + '</b>to <strong>' + esc(p.name || p.upi) + '</strong>' + (p.name ? '<br>' + esc(p.upi) : '') +
         '<br>from ' + esc(w.icon + " " + w.name);
-      $("paidHint").textContent = "Check your UPI app. Tap “Yes, paid” only if it showed success — then the amount comes out of the wallet.";
     }
+    var st = PAID_STATE[p.status] || PAID_STATE.wait;
+    $("paidState").className = "vstate " + st[0];
+    $("paidState").innerHTML = "<b>" + st[1] + "</b>" + st[2];
+    $("paidTitle").textContent = p.status==="FAILURE" ? "Payment failed" : "Complete the payment";
+    $("paidRetry").textContent = p.status ? "Try again in UPI app" : "Open UPI app";
     $("paidRetry").href = upiLink(p);
-    $("paidManual").open = false;
     $("mUpi").textContent = p.upi;
     $("mAmt").textContent = String(+p.amount.toFixed(2));
-    // open the same payment in a chosen app (Android intent links)
     var q = upiLink(p).slice("upi://pay?".length);
     var apps = /Android/.test(navigator.userAgent) ? UPI_APPS.filter(function(a){ return a[0]!=="GPay"; }) : [];
     $("paidApps").innerHTML = apps.map(function(a){
       return '<a href="intent://pay?' + q + '#Intent;scheme=upi;package=' + a[1] + ';end">' + a[0] + '</a>';
     }).join("");
     $("paidApps").style.display = apps.length ? "" : "none";
+    if (!$("paidDlg").open){ $("paidManual").open = false; $("utrBox").open = !appVerify && !!p.status; $("utrIn").value = ""; }
+    if (p.status && p.status!=="FAILURE") $("utrBox").open = true;
     open($("paidDlg"));
   }
-  $("paidYes").addEventListener("click", function(){
-    var p = state.pending; if (!p) { $("paidDlg").close(); return; }
+  // every new attempt goes back to "waiting"
+  function retrying(){ if (state.pending){ state.pending.status = null; save(); setTimeout(showPaid, 300); } }
+  $("paidRetry").addEventListener("click", retrying);
+  $("paidApps").addEventListener("click", function(e){ if (e.target.closest("a")) retrying(); });
+
+  function recordPaid(proof){
+    var p = state.pending; if (!p) return;
+    var extra = {upi:p.upi, date:p.date, ref:proof.ref || "", verified:proof.by};
     if (p.kind==="topup"){
-      p.items.forEach(function(it){ addTx({walletId:it.walletId, dir:"in", amount:it.amount, note:p.note, kind:p.monthly ? "monthly" : "add", upi:p.upi, date:p.date}); });
+      p.items.forEach(function(it){ addTx(Object.assign({walletId:it.walletId, dir:"in", amount:it.amount, note:p.note, kind:p.monthly ? "monthly" : "add"}, extra)); });
       if (p.monthly) state.monthlyDone[p.monthly] = true;
       state.pending = null; save(); $("paidDlg").close(); render();
-      toast(fmt(p.amount) + " added to " + (p.items.length > 1 ? p.items.length + " wallets" : ((wallet(p.items[0].walletId)||{}).name || "wallet")));
+      toast("✓ " + fmt(p.amount) + " added to " + (p.items.length > 1 ? p.items.length + " wallets" : ((wallet(p.items[0].walletId)||{}).name || "wallet")));
       return;
     }
-    addTx({walletId:p.walletId, dir:"out", amount:p.amount, note:p.note || p.name || p.upi, kind:"spend", upi:p.upi, date:p.date});
+    addTx(Object.assign({walletId:p.walletId, dir:"out", amount:p.amount, note:p.note || p.name || p.upi, kind:"spend"}, extra));
     state.payees = [{upi:p.upi, name:p.name}].concat(state.payees.filter(function(x){ return x.upi!==p.upi; })).slice(0,10);
     state.pending = null; save(); $("paidDlg").close(); render();
-    toast(fmt(p.amount) + " paid from " + ((wallet(p.walletId)||{}).name || "wallet"));
+    toast("✓ " + fmt(p.amount) + " paid from " + ((wallet(p.walletId)||{}).name || "wallet"));
+  }
+  function refUsed(ref){ return !!ref && state.tx.some(function(t){ return t.ref===ref; }); }
+
+  // called by the Android app with the UPI app's response
+  window.onUpiResult = function(r){
+    var p = state.pending; if (!p || !r) return;
+    var s = String(r.status || "").toUpperCase();
+    if (s==="SUCCESS" || s==="SUCCESSFUL"){
+      var ref = String(r.ref || r.txnId || "");
+      if (refUsed(ref)){ toast("This payment was already recorded"); state.pending = null; save(); $("paidDlg").close(); return; }
+      recordPaid({by:"app", ref:ref});
+      return;
+    }
+    p.status = (s==="FAILURE" || s==="FAILED") ? "FAILURE" : (s==="SUBMITTED" || s==="PENDING") ? "PENDING" : "NORESULT";
+    save(); showPaid();
+  };
+
+  $("utrIn").addEventListener("input", function(){ this.value = this.value.replace(/\D/g, "").slice(0, 12); });
+  $("utrSave").addEventListener("click", function(){
+    var ref = $("utrIn").value;
+    if (!/^\d{12}$/.test(ref)){ toast("Enter the 12-digit UPI reference number"); $("utrIn").focus(); return; }
+    if (refUsed(ref)){ toast("This reference number was already used"); return; }
+    recordPaid({by:"utr", ref:ref});
   });
-  $("paidNo").addEventListener("click", function(){
-    state.pending = null; save(); $("paidDlg").close(); toast("Nothing was taken from your wallet");
+  $("paidNo").addEventListener("click", async function(){
+    if (!(await ask("Cancel this payment? Nothing will be recorded. If money was already debited, enter the UPI reference number instead.", "Cancel payment"))) return;
+    state.pending = null; save(); $("paidDlg").close(); toast("Payment cancelled · nothing recorded");
   });
 
   // ---------- wallet create / edit ----------
