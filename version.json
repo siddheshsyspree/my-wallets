@@ -1,6 +1,6 @@
 {
-  "web": 27,
-  "notes": "Cleaner monthly money panel",
+  "web": 28,
+  "notes": "Receive money QR, activity search, month summary, weekly check-in, salary day reminder, freeze wallets, low balance alerts and goal milestones",
   "apk": 4,
   "apkName": "1.3",
   "apkUrl": "https://github.com/siddheshsyspree/my-wallets/releases/latest/download/MyWallets.apk",
