@@ -321,8 +321,133 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;bac
 .rvupi{text-align:center;font-weight:700;font-size:15px;word-break:break-all}
 #rvSms{width:100%;resize:vertical;min-height:80px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card);color:var(--ink)}
 
+
+/* ===== card-wallet design ===== */
+body{background:#f6f7fb}
+:root{--bg:#f6f7fb}
+.top{margin:4px 2px 14px}
+.hello{font-size:13px;color:var(--muted);font-weight:600}
+.sum{margin:0 2px 4px}
+.sum .lbl{font-size:13px;color:var(--muted);font-weight:600}
+.sum .amt{font-size:clamp(34px,10vw,42px);font-weight:800;letter-spacing:-1.2px;line-height:1.15;font-variant-numeric:tabular-nums}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pl{font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px}
+.pl b{font-weight:800}
+.pl.red{background:#fdecec;color:#b42318}
+.pl.green{background:#e7f7ee;color:#137a43}
+/* notes strip */
+#notes{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -16px 0;padding:0 16px;scrollbar-width:none}
+#notes::-webkit-scrollbar{display:none}
+#notes:empty{display:none}
+#notes .ncard{flex:0 0 100%;scroll-snap-align:center;margin:0;padding:12px 14px;border-radius:18px;box-shadow:none}
+#notes .ncard.sal{background:#fffaf0;border-color:#f3dfb0}
+.ndots{display:flex;justify-content:center;gap:5px;margin-top:8px}
+.ndots i{width:5px;height:5px;border-radius:5px;background:#cfd3dc;transition:width .2s,background .2s}
+.ndots i.on{width:16px;background:var(--accent)}
+/* expense wallet cards */
+.cards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -16px;padding:4px 16px 8px;scrollbar-width:none}
+.cards::-webkit-scrollbar{display:none}
+.wcard{flex:none;width:158px;height:112px;scroll-snap-align:start;border:0;border-radius:20px;padding:13px;text-align:left;color:#fff;
+  background:color-mix(in srgb,var(--c) 84%,#0b0f17);display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:0 8px 18px color-mix(in srgb,var(--c) 30%,transparent);transition:transform .15s,box-shadow .15s}
+.wcard:active{transform:scale(.96) translateY(1px)}
+@media (hover:hover){.wcard:hover{transform:translateY(-3px)}}
+.wcard .wt{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12.5px;font-weight:700;opacity:.95}
+.wcard .wt span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wcard .lowtag{font-size:10.5px;font-weight:800;background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 8px;flex:none}
+.wcard .bal{display:block;font-size:21px;font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.wcard .ws{display:block;font-size:11px;opacity:.88;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wcard .ln{display:block;height:4px;background:rgba(255,255,255,.28);border-radius:4px;overflow:hidden;margin-top:6px}
+.wcard .ln i{display:block;height:100%;background:#fff;border-radius:4px;transition:width .5s}
+.wcard.low{outline:3px solid #f59e0b;outline-offset:-3px}
+.wcard.low .ln i{background:#fde68a}
+.wcard.add{background:var(--card);color:var(--muted);border:2px dashed #cfd3dc;box-shadow:none;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:13px}
+.wcard.add svg{width:24px;height:24px}
+/* quick actions */
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
+.qa button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;font-size:12px;font-weight:700;padding:0;color:var(--ink)}
+.qa button span{width:52px;height:52px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent);transition:transform .12s}
+.qa button:active span{transform:scale(.92)}
+/* monthly panel */
+.monthly{background:var(--accent);color:var(--accent-ink);border:0;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 30%,transparent)}
+.monthly .tile{background:rgba(255,255,255,.18);color:#fff}
+.monthly b{font-weight:800}
+.monthly .pill{background:#fff;color:var(--accent)}
+.monthly.done{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
+/* savings goals list */
+.glist{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.grow2{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:12px 14px;border-top:1px solid var(--line);transition:background .12s}
+.grow2:first-child{border-top:0}
+.grow2:active{background:var(--soft)}
+.grow2 .gm{flex:1;min-width:0}
+.grow2 .gm b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow2 .gm small{display:block;font-size:12px;color:var(--muted)}
+.grow2 .gv{font-weight:800;font-variant-numeric:tabular-nums}
+.grow2 .chev{color:#a0a6b4;width:18px;height:18px}
+.grow2.addrow{color:var(--accent);font-weight:700;justify-content:center;border-top:1px dashed #cfd3dc}
+.ring{flex:none}
+.ring circle.f{transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.ring text{font:800 11px "Plus Jakarta Sans",sans-serif;fill:var(--ink)}
+/* empty state */
+.setup{background:var(--card)}
+.stack{position:relative;height:150px;width:220px;margin:6px auto 14px}
+.stack .wcard{position:absolute;left:25px;width:170px;height:104px;pointer-events:none}
+.stack .wcard:nth-child(1){top:0;transform:rotate(-8deg);opacity:.5}
+.stack .wcard:nth-child(2){top:16px;transform:rotate(5deg);opacity:.72}
+.stack .wcard:nth-child(3){top:38px}
+.setup.first h3{text-align:center;font-size:18px}
+.setup.first p{text-align:center;margin:0 12px 10px}
+/* wallet detail */
+.dhead{margin:0;padding:16px;border-radius:22px;color:#fff;background:color-mix(in srgb,var(--c) 84%,#0b0f17)}
+.dhead .tile{background:rgba(255,255,255,.18)}
+.dhead .icon-btn{background:rgba(255,255,255,.16);border:0;color:#fff}
+.dhead .tag{background:rgba(255,255,255,.2);color:#fff}
+.dleft{color:rgba(255,255,255,.88)}
+.dhead .bar{background:rgba(255,255,255,.25)}
+.dhead .bar i{background:#fff}
+.dhead.low .bar i{background:#fde68a}
+.acts button span{background:var(--card);border:1px solid var(--line);color:var(--accent)}
+.acts button.primary span{border:0}
+#dFreeze{justify-content:space-between;background:var(--card);border:1px solid var(--line)}
+#dFreeze .fl{display:flex;align-items:center;gap:10px}
+.sw2{width:40px;height:24px;border-radius:999px;background:#d7dbe3;position:relative;flex:none;transition:background .2s}
+.sw2::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.sw2.on{background:var(--accent)}.sw2.on::after{transform:translateX(16px)}
+/* activity totals */
+.acttot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.acttot div{background:var(--soft);border-radius:14px;padding:10px 12px}
+.acttot small{display:block;font-size:12px;color:var(--muted)}
+.acttot b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+/* settings groups */
+.glbl{font-size:12px;font-weight:700;color:var(--muted);margin:18px 4px 6px}
+.group{background:var(--soft);border-radius:18px;overflow:hidden}
+.grow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:12px 14px;border-top:1px solid var(--line);font-weight:600;margin:0;color:var(--ink);font-size:15px}
+.group > :first-child{border-top:0}
+.grow .gt{flex:1;min-width:0}
+.grow .gt small{display:block;font-size:12.5px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none}
+.gic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grow .chev{width:18px;height:18px;color:#a0a6b4;fill:none;stroke:currentColor;stroke-width:2}
+.grow select{width:auto;flex:none;padding:8px 10px;border-radius:12px;background:var(--card);font-size:14px}
+.grow.col{flex-direction:column;align-items:stretch;gap:0}
+.grow.col .swatches{margin-top:10px}
+.ver{text-align:center;font-size:12px;color:var(--muted);margin:16px 0 0}
+/* scanner: paying-from chip */
+.sc-bottom{flex-direction:column;align-items:stretch;gap:10px}
+.sc-wallet{display:flex;align-items:center;gap:10px;border:0;border-radius:18px;padding:10px 12px;background:#fff;color:#141821;text-align:left}
+.sc-wallet .tile{width:38px;height:38px;border-radius:12px;font-size:18px;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.sc-wallet .tx3{flex:1;min-width:0}
+.sc-wallet small{display:block;font-size:11.5px;color:#7a8191;font-weight:600}
+.sc-wallet b{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-wallet .chg{font-size:12px;font-weight:700;background:#eef0f5;border-radius:999px;padding:5px 10px;flex:none}
+.sc-row{display:flex;gap:10px}
+.sc-row .sc-pill{flex:1;justify-content:center}
+@media (prefers-reduced-motion:reduce){.wcard,.ring circle.f,.wcard .ln i,.ndots i,.sw2,.sw2::after{transition:none}}
+
 .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe) + 18px);transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;max-width:calc(100vw - 32px);z-index:20;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.toast[popover]{top:auto;right:auto;left:50%;bottom:calc(var(--nav-h) + var(--safe) + 18px);margin:0;border:0;overflow:visible}
+.sc-wallet.one .chg{display:none}
 </style>
 <script>
 /* colour themes: applied before the page paints */
@@ -349,21 +474,19 @@ applyTheme();
 <body>
 <div class="wrap" id="home">
   <div class="top">
-    <div><h1>My Wallets</h1><div class="sub" id="monthLbl"></div></div>
+    <div><div class="hello" id="hello">Hello</div><h1>My Wallets</h1><div class="sub" id="monthLbl"></div></div>
   </div>
 
-  <div class="hero">
-    <div class="lbl">Total balance in all wallets</div>
+  <div class="sum">
+    <div class="lbl">Left to spend</div>
     <div class="amt" id="total">₹0</div>
-    <div class="stats">
-      <div class="stat"><small>Spent this month</small><b id="spentMonth">₹0</b></div>
-      <div class="stat"><small>Total savings</small><b id="savedTotal">₹0</b></div>
-    </div>
+    <div class="pills"><span class="pl red">Spent <b id="spentMonth">₹0</b></span><span class="pl green">Saved <b id="savedTotal">₹0</b></span></div>
   </div>
 
   <div class="setup card" id="setup">
-    <h3>Let's set up your wallets</h3>
-    <p>Two quick steps and you're ready to use real money.</p>
+    <div class="stack" id="setupArt"><span class="wcard" style="--c:#1d4ed8"></span><span class="wcard" style="--c:#c2410c"></span><span class="wcard" style="--c:#0f766e"><span class="wt"><span>🛒 Grocery</span></span><span><span class="bal" style="font-size:16px">Your wallets</span><span class="ws">split your money your way</span></span></span></div>
+    <h3 id="setupTitle">Let's set up your wallets</h3>
+    <p id="setupText">Two quick steps and you're ready to use real money.</p>
     <button class="step" id="stepBank"><b>1</b><span>Add your spending account<small>Expense money goes here; pay shops from it</small></span></button>
     <button class="step" id="stepWallet"><b>2</b><span>Create your wallets<small>Expenses like Grocery, plus Savings</small></span></button>
   </div>
@@ -381,20 +504,24 @@ applyTheme();
   </div>
 
   <div id="notes"></div>
+  <div class="ndots" id="ndots"></div>
+
+  <div class="sec"><div><h2>Expenses</h2><small>Swipe your wallets</small></div></div>
+  <div class="cards" id="grid"></div>
+
+  <div class="qa" id="quick">
+    <button type="button" data-q="scan"><span><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></span>Scan</button>
+    <button type="button" data-q="receive"><span><svg class="i" viewBox="0 0 24 24"><path d="M17 7 7 17M16 17H7V8"/></svg></span>Receive</button>
+    <button type="button" data-q="add"><span><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Add</button>
+    <button type="button" data-q="move"><span><svg class="i" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></span>Move</button>
+  </div>
 
   <button class="monthly" id="monthlyBtn"></button>
 
-  <div class="sec"><div><h2>Expenses</h2><small>Pay, add and move money</small></div>
-    <button class="ghost" id="newWalletBtn" data-new="expense"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New</button>
-  </div>
-  <div class="grid" id="grid"></div>
+  <div class="sec"><div><h2>Savings goals</h2><small>Real money in your savings account</small></div></div>
+  <div class="glist" id="gridSav"></div>
 
-  <div class="sec"><div><h2>Savings</h2><small>Only receives money, never sends</small></div>
-    <button class="ghost" data-new="savings"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New</button>
-  </div>
-  <div class="grid" id="gridSav"></div>
-
-  <div class="sec" id="activity"><h2>Recent activity</h2><button class="ghost" id="seeAllBtn">See all</button></div>
+  <div class="sec" id="activity"><h2>Recent</h2><button class="ghost" id="seeAllBtn">See all</button></div>
   <div class="list card" id="recent"></div>
 </div>
 
@@ -507,8 +634,11 @@ applyTheme();
   <div class="sc-frame" id="scFrame"><i></i><i></i><i></i><i></i><div class="sc-line"></div></div>
   <div class="sc-msg" id="scanMsg">Starting camera…</div>
   <div class="sc-bottom">
+    <button type="button" class="sc-wallet" id="scWallet"><span class="tile" id="scWIc"></span><span class="tx3"><small>Paying from</small><b id="scWName"></b></span><span class="chg">Change ▾</span></button>
+    <div class="sc-row">
     <button type="button" class="sc-pill" id="scGallery"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Gallery</button>
-    <button type="button" class="sc-pill" id="scType"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Enter UPI ID</button>
+    <button type="button" class="sc-pill" id="scType"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Type UPI ID</button>
+    </div>
   </div>
 </dialog>
 
@@ -519,6 +649,7 @@ applyTheme();
   <input id="actQ" type="search" autocomplete="off" placeholder="Search payee, note or amount" aria-label="Search activity">
   <div class="chips" id="actW"></div>
   <select id="actM" aria-label="Month"></select>
+  <div class="acttot" id="actTot"></div>
   <div class="list card" id="actList" style="margin-top:12px"></div>
   <p class="hint" id="actSum" style="text-align:center"></p>
   <div class="btns"><button class="btn" data-close>Close</button></div>
@@ -605,34 +736,51 @@ applyTheme();
 
 <dialog id="menuDlg"><div class="dlg set">
   <h3>Settings</h3>
-  <h4>Colour theme</h4>
-  <div class="swatches" id="swatches"></div>
-  <div class="swnames" id="swnames"></div>
-  <h4>Spending account</h4>
+  <div class="glbl">Accounts</div>
+  <div class="group">
+    <button class="grow" id="rowSpend" type="button"><span class="gic" style="background:#e2f3f0;color:#0f766e"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2M3 10h18"/></svg></span><span class="gt">Spending account<small id="rowSpendSub">Not set</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button class="grow" id="rowSave" type="button"><span class="gic" style="background:#e7f7ee;color:#059669"><svg viewBox="0 0 24 24"><path d="M19 10c0-3.3-3.1-6-7-6S5 6.7 5 10c0 2 1 3.7 2.6 4.8L8 19h3v-2h2v2h3l.5-3.5C18.6 14.4 19 12 19 10z"/><circle cx="15" cy="9" r=".8"/></svg></span><span class="gt">Savings account<small id="rowSaveSub">Not set</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div>
+  <div class="glbl">Preferences</div>
+  <div class="group">
+    <div class="grow"><span class="gic" style="background:#fef3c7;color:#b45309"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span class="gt">Salary day<small>Date it arrives each month</small></span><select id="salDay" aria-label="Salary day"></select></div>
+    <div class="grow col"><span style="display:flex;align-items:center;gap:12px"><span class="gic" style="background:#efe9fd;color:#6d28d9"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/></svg></span><span class="gt">Colour theme</span></span>
+      <div class="swatches" id="swatches"></div>
+      <div class="swnames" id="swnames"></div>
+    </div>
+  </div>
+  <div id="installRow" hidden><div class="glbl">App</div>
+  <div class="group"><button class="grow" id="installMenuBtn" type="button"><span class="gic" style="background:#e6edfd;color:#1d4ed8"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><span class="gt">Install on this phone</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
+  <div class="glbl">Backup</div>
+  <div class="group">
+    <button class="grow" id="exportBtn" type="button"><span class="gic" style="background:#e6edfd;color:#1d4ed8"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><span class="gt">Download backup<small>Your data lives only on this phone</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button class="grow" id="importBtn" type="button"><span class="gic" style="background:#e6edfd;color:#1d4ed8"><svg viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg></span><span class="gt">Restore from backup</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <p class="ver" id="verLbl"></p>
+  <div class="btns"><button class="btn" data-close>Close</button></div>
+</div></dialog>
+
+<!-- Spending account -->
+<dialog id="spendDlg"><div class="dlg">
+  <h3>Spending account</h3>
   <p class="hint">Money for Grocery, Travel and other expense wallets is sent here. Pay shops from this account.</p>
   <label for="bUpi">UPI ID</label>
   <input id="bUpi" type="text" autocapitalize="off" spellcheck="false" placeholder="yourname@bank">
   <label for="bName">Name on the account</label>
   <input id="bName" type="text" maxlength="40" placeholder="Account holder name">
-  <button class="btn primary" id="bSave" style="margin-top:12px;width:100%">Save spending account</button>
-  <h4>Savings account</h4>
+  <div class="btns"><button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn primary" id="bSave">Save</button></div>
+</div></dialog>
+
+<!-- Savings account -->
+<dialog id="saveDlg"><div class="dlg">
+  <h3>Savings account</h3>
   <p class="hint">Money for savings wallets is sent here. Never spend from this account.</p>
   <label for="sUpi">UPI ID</label>
   <input id="sUpi" type="text" autocapitalize="off" spellcheck="false" placeholder="yourname@bank">
   <label for="sName">Name on the account</label>
   <input id="sName" type="text" maxlength="40" placeholder="Account holder name">
-  <button class="btn primary" id="sSave" style="margin-top:12px;width:100%">Save savings account</button>
-  <h4>Salary day</h4>
-  <p class="hint">On this day each month, the app reminds you to add your monthly money.</p>
-  <select id="salDay" aria-label="Salary day"></select>
-  <div id="installRow" hidden><h4>App</h4>
-  <button class="row-btn" id="installMenuBtn">📲 Install on this phone</button></div>
-  <h4>Backup</h4>
-  <p class="hint">Your data lives only on this phone. Download a backup now and then.</p>
-  <button class="row-btn" id="exportBtn">⬇️ Download backup</button>
-  <button class="row-btn" id="importBtn">⬆️ Restore from backup</button>
-  <input type="file" id="importFile" accept="application/json,.json" hidden>
-  <div class="btns"><button class="btn" data-close>Close</button></div>
+  <div class="btns"><button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn primary" id="sSave">Save</button></div>
 </div></dialog>
 
 <!-- Yes/No question -->
@@ -651,7 +799,7 @@ applyTheme();
   <div id="cBtns" style="display:grid;gap:10px"></div>
 </div></dialog>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" popover="manual"></div>
 
 <script>
 (function(){
@@ -743,18 +891,39 @@ applyTheme();
     return base>0 ? Math.max(0, Math.min(100, (b/base)*100)) : (b>0?100:0);
   }
 
+  // ---------- small animations ----------
+  var ringLast = {}, countRun = null;
+  function countTo(el, to){
+    var from = el._v == null ? to : el._v; el._v = to;
+    if (from === to || window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent = fmt(to); return; }
+    cancelAnimationFrame(countRun);
+    var t0 = performance.now(), dur = 700;
+    (function step(t){
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(Math.round((from + (to - from) * e) * 100) / 100);
+      if (k < 1) countRun = requestAnimationFrame(step);
+    })(t0);
+  }
+
   // ---------- render ----------
   function render(){
     var mk = monthKey();
-    var total = state.wallets.reduce(function(s,w){ return s+balance(w.id); },0);
+    var total = ofType("expense").reduce(function(s,w){ return s+balance(w.id); },0);   // left to spend
     var plan = state.wallets.reduce(function(s,w){ return s+(+w.monthly||0); },0);
     $("monthLbl").textContent = monthName(mk) + " " + mk.slice(0,4);
-    $("total").textContent = fmt(total);
+    countTo($("total"), total);
+    var hr = new Date().getHours(), nm = state.bank && state.bank.name ? String(state.bank.name).trim().split(/\s+/)[0] : "";
+    $("hello").textContent = (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + (nm ? ", " + nm : "");
     $("spentMonth").textContent = fmt(spentIn(null, mk));
     $("savedTotal").textContent = fmt(ofType("savings").reduce(function(s,w){ return s+balance(w.id); },0));
 
-    var needSetup = !state.bank || !live().length;
+    var needSetup = !state.bank || !live().length, first = !live().length;
     $("setup").style.display = needSetup ? "" : "none";
+    $("setup").classList.toggle("first", first);
+    $("setupArt").hidden = !first;
+    $("setupTitle").textContent = first ? "Create your first wallet" : "Let's finish setting up";
+    $("setupText").textContent = first ? "Split your money into Grocery, Travel and Savings, then pay by UPI from each." : "One more step and you're ready to use real money.";
+    $("quick").style.display = live().length ? "" : "none";
     $("stepBank").className = "step" + (state.bank ? " done" : "");
     $("stepBank").querySelector("b").textContent = state.bank ? "✓" : "1";
     $("stepWallet").className = "step" + (live().length ? " done" : "");
@@ -774,22 +943,36 @@ applyTheme();
         ? '<span class="tile">'+cal+'</span><span class="txt"><b>Save ' + esc(monthName(mk)) + '\'s money</b></span><span class="pill">Save</span>'
         : '<span class="tile">'+cal+'</span><span class="txt"><b>Decide your monthly budget</b></span><span class="pill">Set</span>';
 
+    var CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>';
     function card(w){
-      var b = balance(w.id), m = +w.monthly||0, sav = isSav(w), low = isLow(w), fz = isFrozen(w);
-      var leftTxt = fz ? '🔒 Frozen till month end' : low ? 'Running low · ' + Math.floor(leftPct(w)) + '% left' : (m ? fmt(m)+' / month' : 'No monthly budget');
-      return '<button class="wallet'+(sav?' sav':'')+(low?' low':'')+(fz?' frozen':'')+'" style="--c:'+w.color+'" data-id="'+w.id+'">' +
-        '<span class="tile">'+esc(w.icon)+'</span><span class="nm">'+esc(w.name)+'</span>' +
-        '<span class="bal'+(b<0?' neg':'')+'">'+fmt(b)+'</span>' +
-        (sav && goalInfo(w, b) ? (function(gi){ return '<span class="bar"><i style="width:'+gi.pct.toFixed(1)+'%"></i></span>' +
-               '<span class="left">'+Math.floor(gi.pct)+'% of '+fmt(gi.goal)+'</span><span class="goal">'+esc(goalLine(gi, m, true))+'</span>'; })(goalInfo(w, b))
-         : sav ? '<span class="left">+'+fmt(addedIn(w.id, mk))+' saved this month</span><span class="left" style="color:var(--muted);font-weight:400;margin-top:0">'+(m ? fmt(m)+' / month' : 'No monthly amount')+'</span>'
-             : '<span class="bar"><i style="width:'+leftPct(w)+'%"></i></span><span class="left">'+esc(leftTxt)+'</span>') +
-        '</button>';
+      var b = balance(w.id), m = +w.monthly||0, low = isLow(w), fz = isFrozen(w);
+      var sub = fz ? "Frozen till month end" : m ? "of " + fmt(lowBase(w)) : "No monthly budget";
+      return '<button class="wcard'+(low?' low':'')+'" style="--c:'+w.color+'" data-id="'+w.id+'">' +
+        '<span class="wt"><span>'+esc(w.icon+" "+w.name)+'</span>' + (fz ? '<span aria-label="Frozen">🔒</span>' : low ? '<span class="lowtag">Low</span>' : '') + '</span>' +
+        '<span><span class="bal">'+fmt(b)+'</span><span class="ws">'+esc(sub)+'</span>' +
+        (m && !fz ? '<span class="ln"><i style="width:'+leftPct(w).toFixed(1)+'%"></i></span>' : '') + '</span></button>';
     }
-    $("grid").innerHTML = ofType("expense").map(card).join("") ||
-      '<button class="empty card" data-new="expense" style="width:100%"><b>No expense wallets</b>Tap to create Grocery, Travel, Bills…</button>';
-    $("gridSav").innerHTML = ofType("savings").map(card).join("") ||
-      '<button class="empty card" data-new="savings" style="width:100%"><b>No savings wallets</b>Tap to create Savings, Emergency Fund…</button>';
+    function ring(id, pct, color){
+      var r = 18, c = 2 * Math.PI * r, from = ringLast[id] != null ? ringLast[id] : 0;
+      ringLast[id] = pct;
+      return '<svg class="ring" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="'+r+'" fill="none" stroke="#e7e9f0" stroke-width="5"/>' +
+        '<circle class="f" data-to="'+(c*(1-pct/100)).toFixed(1)+'" cx="23" cy="23" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-from/100)).toFixed(1)+'" transform="rotate(-90 23 23)"/>' +
+        '<text x="23" y="27" text-anchor="middle">'+Math.floor(pct)+'%</text></svg>';
+    }
+    function goalRow(w){
+      var b = balance(w.id), m = +w.monthly||0, gi = goalInfo(w, b);
+      var lead = gi ? ring(w.id, gi.pct, w.color) : '<span class="tile" style="width:46px;height:46px;background:color-mix(in srgb,'+w.color+' 16%,transparent)">'+esc(w.icon)+'</span>';
+      var sub = gi ? fmt(b) + " of " + fmt(gi.goal) + " · " + goalLine(gi, m, true) : "+" + fmt(addedIn(w.id, mk)) + " this month" + (m ? " · " + fmt(m) + "/month" : "");
+      return '<button class="grow2" data-id="'+w.id+'">' + lead + '<span class="gm"><b>'+esc((gi ? w.icon + " " : "") + w.name)+'</b><small>'+esc(sub)+'</small></span>' +
+        (gi ? '' : '<span class="gv">'+fmt(b)+'</span>') + CHEV + '</button>';
+    }
+    var addCard = '<button class="wcard add" data-new="expense"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add wallet</button>';
+    $("grid").innerHTML = ofType("expense").map(card).join("") + addCard;
+    $("gridSav").innerHTML = ofType("savings").map(goalRow).join("") +
+      '<button class="grow2 addrow" data-new="savings">+ Add savings wallet</button>';
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      document.querySelectorAll("#gridSav circle.f").forEach(function(cc){ cc.setAttribute("stroke-dashoffset", cc.getAttribute("data-to")); });
+    }); });
 
     renderNotes();
     $("recent").innerHTML = txList(state.tx, 20, true) ||
@@ -808,7 +991,7 @@ applyTheme();
       var dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
       var mn = monthlyNext();
       if (now.getDate() >= Math.min(sd, dim) && mn.next && !state.seen["sal-" + mk])
-        out.push('<div class="ncard"><div class="hd"><span><b>💰 It\'s salary day</b><small>Time to add ' + esc(monthName(mk)) + '\'s money to your wallets</small></span>' + x("sal-" + mk) + '</div>' +
+        out.push('<div class="ncard sal"><div class="hd"><span><b>💰 It\'s salary day</b><small>Time to add ' + esc(monthName(mk)) + '\'s money to your wallets</small></span>' + x("sal-" + mk) + '</div>' +
           '<button class="btn primary go" data-go="monthly">Add ' + esc(monthName(mk)) + '\'s money</button></div>');
     }
     // month-end summary: first week of the month, about last month
@@ -834,8 +1017,14 @@ applyTheme();
         (cmp ? '<small>' + esc(cmp) + '</small>' : '') + '</span>' + x("wk-" + today()) + '</div></div>');
     }
     $("notes").innerHTML = out.join("");
+    $("ndots").innerHTML = out.length > 1 ? out.map(function(_, i){ return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join("") : "";
     if ($("notes").querySelector('[data-go="monthly"]')) $("monthlyBtn").style.display = "none";   // one button, not two
   }
+  $("notes").addEventListener("scroll", function(){
+    var n = this.children.length; if (n < 2) return;
+    var i = Math.round(this.scrollLeft / Math.max(1, this.clientWidth));
+    [].forEach.call($("ndots").children, function(d, k){ d.classList.toggle("on", k===i); });
+  }, {passive:true});
   $("notes").addEventListener("click", function(e){
     var s = e.target.closest("[data-seen]");
     if (s){ state.seen[s.getAttribute("data-seen")] = 1; save(); renderNotes(); return; }
@@ -939,13 +1128,32 @@ applyTheme();
     location.href = upiLink(state.pending);
   }
 
+  // home quick actions: pick a wallet, then act
+  async function pickWallet(title, list){
+    if (!list.length){ toast("Create a wallet first"); return null; }
+    if (list.length===1) return list[0].id;
+    var c = await choose(title, "Choose a wallet", list.map(function(w){ return {label:w.icon + " " + w.name + " · " + fmt(balance(w.id))}; }));
+    return c >= 0 ? list[c].id : null;
+  }
+  $("quick").addEventListener("click", async function(e){
+    var b = e.target.closest("[data-q]"); if (!b) return;
+    var q = b.getAttribute("data-q"), id;
+    if (q==="scan"){ $("payBtn").click(); return; }
+    if (q==="receive"){ id = await pickWallet("Receive into", live()); if (id) openReceive(id); return; }
+    if (q==="add"){ id = await pickWallet("Add money to", live()); if (id){ current = id; openAmount("add"); } return; }
+    if (q==="move"){
+      id = await pickWallet("Move money from", ofType("expense").filter(function(w){ return balance(w.id) > 0; }));
+      if (id){ current = id; openAmount("move"); }
+    }
+  });
+
   // bottom nav
   $("navHome").addEventListener("click", function(){ window.scrollTo({top:0, behavior:"smooth"}); });
   $("navActivity").addEventListener("click", function(){ openActivity(); });
 
   var current = null;
   function openDetailFrom(e){
-    var b = e.target.closest(".wallet"); if (!b) return;
+    var b = e.target.closest("[data-id]"); if (!b) return;
     current = b.getAttribute("data-id"); showDetail(); open($("detailDlg"));
   }
   $("grid").addEventListener("click", openDetailFrom);
@@ -955,9 +1163,10 @@ applyTheme();
     var w = wallet(current); if (!w) { $("detailDlg").close(); return; }
     var mk = monthKey();
     $("dHead").style.setProperty("--c", w.color);
+    $("dHead").classList.toggle("low", isLow(w));
     $("dEm").textContent = w.icon; $("dName").textContent = w.name;
     var b = balance(w.id);
-    $("dBal").textContent = fmt(b); $("dBal").style.color = b<0 ? "var(--red)" : "";
+    $("dBal").textContent = fmt(b); $("dBal").style.color = b<0 ? "#fecaca" : "";
     var sav = isSav(w);
     $("dTag").textContent = sav ? "Savings" : "Expense";
     $("dSub").textContent = sav
@@ -972,7 +1181,7 @@ applyTheme();
     $("dActs").querySelector('[data-act="pay"]').style.display = sav ? "none" : "";
     $("dActs").querySelector('[data-act="move"]').style.display = sav ? "none" : "";
     $("dFreeze").hidden = sav;
-    $("dFreeze").textContent = isFrozen(w) ? "🔓 Unfreeze " + w.name : "🔒 Freeze for the rest of " + monthName(mk);
+    $("dFreeze").innerHTML = '<span class="fl">🔒 <span>' + (isFrozen(w) ? "Frozen till the end of " : "Freeze for the rest of ") + esc(monthName(mk)) + '</span></span><span class="sw2' + (isFrozen(w) ? ' on' : '') + '"></span>';
     $("dNote").textContent = sav ? "Savings only receive money: Add money sends it to your savings account." : "";
     $("dNote").style.display = sav ? "" : "none";
     var mine = state.tx.filter(function(t){ return t.walletId===w.id; });
@@ -1121,8 +1330,22 @@ applyTheme();
 
   // ---------- live QR scanner ----------
   var scanStream = null, scanTimer = null, detector = null, scanBusy = false, scanN = 0;
+  function drawScanWallet(){
+    var w = wallet($("pWallet").value); if (!w) return;
+    $("scWallet").style.setProperty("--c", w.color);
+    $("scWIc").textContent = w.icon; $("scWName").textContent = w.name + " · " + fmt(balance(w.id)) + " left";
+    $("scWallet").classList.toggle("one", ofType("expense").filter(function(x){ return !isFrozen(x); }).length < 2);
+  }
+  $("scWallet").addEventListener("click", async function(){
+    var list = ofType("expense").filter(function(x){ return !isFrozen(x); });
+    if (list.length < 2){ toast("No other wallet to pay from"); return; }
+    var c = await choose("Pay from", "Choose a wallet", list.map(function(w){ return {label:w.icon + " " + w.name + " · " + fmt(balance(w.id))}; }));
+    if (c < 0) return;
+    $("pWallet").value = list[c].id; drawWalletPick(); drawScanWallet();
+  });
   async function openScanner(){
     if (!$("payDlg").open){ openPay(null); if (!$("payDlg").open) return; }
+    drawScanWallet();
     $("scFrame").classList.remove("hit"); $("scTorch").hidden = true; $("scTorch").classList.remove("on");
     $("scanMsg").textContent = "Starting camera…";
     open($("scanDlg"));
@@ -1827,11 +2050,25 @@ applyTheme();
     $("sUpi").value = state.saveBank ? state.saveBank.upi : "";
     $("sName").value = state.saveBank ? (state.saveBank.name || "") : "";
     var sd = '<option value="0">Not set</option>';
-    for (var i = 1; i <= 31; i++) sd += '<option value="' + i + '">' + i + (i===1||i===21||i===31 ? "st" : i===2||i===22 ? "nd" : i===3||i===23 ? "rd" : "th") + ' of every month</option>';
+    for (var i = 1; i <= 31; i++) sd += '<option value="' + i + '">' + i + (i===1||i===21||i===31 ? "st" : i===2||i===22 ? "nd" : i===3||i===23 ? "rd" : "th") + '</option>';
     $("salDay").innerHTML = sd; $("salDay").value = String(+state.salaryDay || 0);
+    $("rowSpendSub").textContent = state.bank ? state.bank.upi : "Not set · tap to add";
+    $("rowSaveSub").textContent = state.saveBank ? state.saveBank.upi : "Not set · tap to add";
+    $("verLbl").textContent = "My Wallets · version " + APP_VERSION;
+    if (focus){ openAcct(focus==="save" ? "save" : "spend"); return; }
     open($("menuDlg"));
-    if (focus) setTimeout(function(){ var el = $(focus==="save" ? "sUpi" : "bUpi"); el.scrollIntoView({block:"center"}); el.focus(); }, 50);
   }
+  function openAcct(which){
+    $("bUpi").value = state.bank ? state.bank.upi : ""; $("bName").value = state.bank ? (state.bank.name || "") : "";
+    $("sUpi").value = state.saveBank ? state.saveBank.upi : ""; $("sName").value = state.saveBank ? (state.saveBank.name || "") : "";
+    var d = $(which==="save" ? "saveDlg" : "spendDlg"); open(d);
+    setTimeout(function(){ $(which==="save" ? "sUpi" : "bUpi").focus(); }, 60);
+  }
+  $("rowSpend").addEventListener("click", function(){ openAcct("spend"); });
+  $("rowSave").addEventListener("click", function(){ openAcct("save"); });
+  function acctSaved(){ ["spendDlg","saveDlg"].forEach(function(k){ if ($(k).open) $(k).close(); });
+    $("rowSpendSub").textContent = state.bank ? state.bank.upi : "Not set · tap to add";
+    $("rowSaveSub").textContent = state.saveBank ? state.saveBank.upi : "Not set · tap to add"; }
   $("menuBtn").addEventListener("click", function(){ openMenu(false); });
 
   // ---------- colour theme ----------
@@ -1852,10 +2089,10 @@ applyTheme();
   drawTheme();
   $("bSave").addEventListener("click", function(){
     var upi = $("bUpi").value.trim(), name = $("bName").value.trim();
-    if (!upi){ state.bank = null; save(); render(); toast("Spending account removed"); return; }
+    if (!upi){ state.bank = null; save(); render(); acctSaved(); toast("Spending account removed"); return; }
     if (!UPI_RE.test(upi)){ toast("That UPI ID doesn't look right (should be like name@bank)"); return; }
     if (state.saveBank && state.saveBank.upi.toLowerCase()===upi.toLowerCase()){ toast("Use a different account from your savings account"); return; }
-    state.bank = {upi:upi, name:name}; save(); $("menuDlg").close(); render();
+    state.bank = {upi:upi, name:name}; save(); acctSaved(); render();
     toast("Saved. Expense money will be sent here.");
   });
   $("salDay").addEventListener("change", function(){
@@ -1864,10 +2101,10 @@ applyTheme();
   });
   $("sSave").addEventListener("click", function(){
     var upi = $("sUpi").value.trim(), name = $("sName").value.trim();
-    if (!upi){ state.saveBank = null; save(); render(); toast("Savings account removed"); return; }
+    if (!upi){ state.saveBank = null; save(); render(); acctSaved(); toast("Savings account removed"); return; }
     if (!UPI_RE.test(upi)){ toast("That UPI ID doesn't look right (should be like name@bank)"); return; }
     if (state.bank && state.bank.upi.toLowerCase()===upi.toLowerCase()){ toast("Use a different account from your spending account"); return; }
-    state.saveBank = {upi:upi, name:name}; save(); $("menuDlg").close(); render();
+    state.saveBank = {upi:upi, name:name}; save(); acctSaved(); render();
     toast("Saved. Savings money will be sent here.");
   });
   $("exportBtn").addEventListener("click", function(){
@@ -1957,6 +2194,7 @@ applyTheme();
     $("actList").innerHTML = txList(list, 0, true) || '<div class="empty"><b>No matches</b>Try another word, wallet or month.</div>';
     var paid = round2(list.reduce(function(s,t){ return t.dir==="out" && t.kind!=="move" ? s + t.amount : s; }, 0));
     var got = round2(list.reduce(function(s,t){ return t.dir==="in" && t.kind!=="move" ? s + t.amount : s; }, 0));
+    $("actTot").innerHTML = '<div><small>Paid</small><b>' + fmt(paid) + '</b></div><div><small>Added</small><b style="color:var(--green)">' + fmt(got) + '</b></div>';
     $("actSum").textContent = list.length ? list.length + (list.length===1 ? " entry" : " entries") + (paid ? " · " + fmt(paid) + " paid" : "") + (got ? " · " + fmt(got) + " in" : "") : "";
   }
   $("actQ").addEventListener("input", drawActivity);
@@ -2048,7 +2286,10 @@ applyTheme();
     showReceipt(state.tx[state.tx.length-1].id, true);
   }
   $("rvCheck").addEventListener("click", checkReceived);
-  function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(function(){ t.classList.remove("show"); }, 2600); }
+  function toast(msg){ var t=$("toast"); t.textContent=msg;
+    // shown in the top layer so it sits above open dialogs (scanner, sheets)
+    if (t.showPopover){ try { t.hidePopover(); } catch(e){} try { t.showPopover(); } catch(e){} }
+    t.classList.add("show"); clearTimeout(tt); tt=setTimeout(function(){ t.classList.remove("show"); }, 2600); }
 
   render();
   if (state.pending) showPaid();   // came back from the UPI app after a reload
@@ -2086,7 +2327,7 @@ applyTheme();
   drawInstall();
 
   // ---- "new update available" ----
-  var APP_VERSION = 29;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 30;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   function nativeVersion(){ try { return (window.WalletsApp && WalletsApp.version) ? WalletsApp.version() : 0; } catch(e){ return 0; } }
   function checkUpdate(force){
