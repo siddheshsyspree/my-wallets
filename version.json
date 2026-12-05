@@ -1,8 +1,8 @@
 {
-  "web": 15,
-  "notes": "Update alerts added; history can no longer be deleted",
-  "apk": 2,
-  "apkName": "1.1",
+  "web": 16,
+  "notes": "Live QR scanner, payment receipts with share/download, bank SMS check, safer wallets and backups",
+  "apk": 3,
+  "apkName": "1.2",
   "apkUrl": "https://github.com/siddheshsyspree/my-wallets/releases/latest/download/MyWallets.apk",
-  "apkNotes": ""
+  "apkNotes": "Live QR scanner, bank SMS check and receipts with Share/Download. Install it over this app; your wallets stay."
 }

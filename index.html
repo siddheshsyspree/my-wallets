@@ -121,7 +121,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .nav .in{max-width:680px;margin:0 auto;height:var(--nav-h);display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
 .nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);padding:6px 0}
 .nav button.on{color:var(--accent)}
-.nav .fab{position:relative;top:-16px}
+.nav .fab{position:relative}
+.nav .fab span.c{margin-top:-38px}   /* circle rises above the bar; label stays on the same line as the others */
 .nav .fab span.c{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 45%,transparent);border:4px solid var(--bg)}
 .nav .fab span.c svg.i{width:26px;height:26px}
 .nav .fab{color:var(--ink)}
@@ -202,6 +203,51 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;bac
 .vstate.bad{background:#fdecec;color:#b42318}
 .vstate b{display:block;font-size:14.5px;margin-bottom:2px}
 .tx .ok{color:var(--green);font-weight:700}
+.tx[data-tx]{cursor:pointer}
+.tx[data-tx]:active{background:var(--soft)}
+.rc-top{text-align:center;padding:6px 0 4px}
+.rc-ic{width:64px;height:64px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:30px;font-weight:800;background:#e7f7ee;color:var(--green)}
+.rc-ic.out{background:var(--accent-soft);color:var(--accent)}
+.rc-ic.plain{background:var(--soft);color:var(--muted)}
+.rc-amt{font-size:38px;font-weight:800;letter-spacing:-1px}
+.rc-sub{color:var(--muted);font-size:14px;margin-top:2px}
+.rc-badge{display:inline-block;margin-top:10px;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;background:#e7f7ee;color:#137a43}
+.rc-badge.warn{background:#fff7e6;color:#8a5a00}
+.rc-rows{background:var(--soft);border-radius:18px;padding:4px 14px;margin:16px 0 6px}
+.rc-row{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
+.rc-row:first-child{border-top:0}
+.rc-row span{color:var(--muted);width:112px;flex:none}
+.rc-row b{flex:1;font-weight:600;word-break:break-word;text-align:right}
+.rc-row b small{display:block;color:var(--muted);font-weight:500}
+#scanDlg{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#fff;overflow:hidden}
+#scanDlg::backdrop{background:#000}
+#scanDlg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sc-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;background:linear-gradient(rgba(0,0,0,.6),transparent);z-index:3}
+.sc-top b{flex:1;font-size:17px;font-weight:700}
+.sc-round{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sc-round svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sc-round.on{background:#fff;color:#111}
+.sc-frame{position:absolute;left:50%;top:44%;width:min(70vw,290px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:24px;box-shadow:0 0 0 200vmax rgba(0,0,0,.58);z-index:2;transition:box-shadow .2s}
+.sc-frame i{position:absolute;width:42px;height:42px;border:5px solid #fff;border-radius:6px}
+.sc-frame i:nth-child(1){left:-3px;top:-3px;border-right:0;border-bottom:0;border-top-left-radius:24px}
+.sc-frame i:nth-child(2){right:-3px;top:-3px;border-left:0;border-bottom:0;border-top-right-radius:24px}
+.sc-frame i:nth-child(3){left:-3px;bottom:-3px;border-right:0;border-top:0;border-bottom-left-radius:24px}
+.sc-frame i:nth-child(4){right:-3px;bottom:-3px;border-left:0;border-top:0;border-bottom-right-radius:24px}
+.sc-line{position:absolute;left:8%;right:8%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#5eead4,transparent);box-shadow:0 0 18px 4px rgba(94,234,212,.55);animation:scanline 2.2s ease-in-out infinite}
+@keyframes scanline{0%{top:6%}50%{top:92%}100%{top:6%}}
+.sc-frame.hit i{border-color:#4ade80}.sc-frame.hit .sc-line{display:none}
+.sc-msg{position:absolute;left:24px;right:24px;top:calc(44% + min(35vw,145px) + 28px);text-align:center;font-size:15px;font-weight:600;z-index:3;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.sc-bottom{position:absolute;left:0;right:0;bottom:0;padding:18px 20px calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:14px;background:linear-gradient(transparent,rgba(0,0,0,.7));z-index:3}
+.sc-pill{white-space:nowrap;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:13px 18px;font-weight:700;font-size:14px;background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sc-pill svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.smsbox{border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:13.5px;line-height:1.45;background:var(--accent-soft);color:var(--ink)}
+.smsbox b{display:block;font-size:14px;margin-bottom:2px}
+.smsbox button{margin-top:10px;width:100%;border:1.5px solid var(--accent);border-radius:12px;padding:10px;font-weight:700;font-size:14px;background:var(--card);color:var(--accent)}
+.utrmsg{font-size:13px;margin:8px 0 0;color:var(--red)}
+.utrmsg.ok{color:var(--muted)}
+.rc-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
+.rc-acts button{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:13px;font-weight:700;font-size:14.5px;background:var(--accent-soft);color:var(--accent)}
+.rc-row button{border:0;background:var(--accent-soft);color:var(--accent);font-weight:700;border-radius:8px;padding:4px 8px;font-size:12px;margin-left:6px}
 .manual{background:var(--soft);border-radius:16px;padding:12px 14px;margin:10px 0 4px}
 .manual summary{font-weight:700;font-size:14px;cursor:pointer;color:var(--accent);list-style:none}
 .manual summary::-webkit-details-marker{display:none}
@@ -224,6 +270,8 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;bac
 .swnames{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;font-size:11px;color:var(--muted);text-align:center;margin-top:4px;font-weight:600}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;margin:12px 0 4px}
 .seg button{border:0;background:none;border-radius:10px;padding:10px;font-weight:700;font-size:14px;color:var(--muted)}
+.linkdanger{display:block;width:100%;margin-top:10px;border:0;background:none;padding:12px;font-weight:700;font-size:14.5px;color:var(--red);text-align:center}
+.seg.locked{opacity:.55}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
 .sec small{display:block;font-size:12px;color:var(--muted);font-weight:500}
 .wallet.sav .left{color:var(--green);font-weight:600}
@@ -359,7 +407,7 @@ applyTheme();
   <h3>Pay with UPI</h3>
   <p class="hint">Your UPI app opens to pay — choose your wallets bank account there.</p>
   <button type="button" class="btn scan" id="scanBtn"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7.5" y="7.5" width="9" height="9" rx="1.5"/></svg>Scan shop's QR code</button>
-  <input type="file" id="scanFile" accept="image/*" capture="environment" hidden>
+  <input type="file" id="scanFile" accept="image/*" hidden>
   <div class="chips" id="payeeChips"></div>
   <label for="pUpi">UPI ID</label>
   <input id="pUpi" type="text" autocapitalize="off" spellcheck="false" placeholder="name@bank" required>
@@ -383,6 +431,7 @@ applyTheme();
   <h3 id="paidTitle">Complete the payment</h3>
   <div class="payinfo" id="paidInfo"></div>
   <div class="vstate" id="paidState"></div>
+  <div class="smsbox" id="smsBox" hidden></div>
   <a class="btn primary" id="paidRetry" href="#">Pay in UPI app</a>
   <details class="manual" id="paidManual">
     <summary>GPay failed? Use another UPI app</summary>
@@ -396,11 +445,44 @@ applyTheme();
   </details>
   <details class="manual" id="utrBox">
     <summary>Paid? Enter UPI reference number</summary>
-    <p class="hint">The 12-digit number shown as <b>UPI Ref No.</b> / <b>UTR</b> on your app's success screen or in the bank SMS. Each number can be used only once.</p>
-    <input id="utrIn" type="text" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="12-digit UPI reference number">
+    <p class="hint" id="utrHint">The 12-digit number shown as <b>UPI Ref No.</b> / <b>UTR</b> on your app's success screen or in the bank SMS. Each number can be used only once.</p>
+    <input id="utrIn" type="text" inputmode="numeric" autocomplete="off" placeholder="12-digit UPI reference number">
+    <p class="utrmsg" id="utrMsg" hidden></p>
     <button class="btn primary" id="utrSave" type="button" style="margin-top:10px;width:100%">Record payment</button>
   </details>
   <div class="btns"><button class="btn danger" id="paidNo">Cancel payment</button></div>
+</div></dialog>
+
+<!-- Live QR scanner -->
+<dialog id="scanDlg">
+  <video id="scanVideo" playsinline muted autoplay></video>
+  <div class="sc-top">
+    <button type="button" class="sc-round" id="scClose" aria-label="Close scanner"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <b>Scan any UPI QR</b>
+    <button type="button" class="sc-round" id="scTorch" aria-label="Flashlight" hidden><svg viewBox="0 0 24 24"><path d="M9 2h6l-1 7h4l-8 13 1-9H7z"/></svg></button>
+  </div>
+  <div class="sc-frame" id="scFrame"><i></i><i></i><i></i><i></i><div class="sc-line"></div></div>
+  <div class="sc-msg" id="scanMsg">Starting camera…</div>
+  <div class="sc-bottom">
+    <button type="button" class="sc-pill" id="scGallery"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Gallery</button>
+    <button type="button" class="sc-pill" id="scType"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Enter UPI ID</button>
+  </div>
+</dialog>
+
+<!-- Payment receipt / transaction details -->
+<dialog id="rcptDlg"><div class="dlg">
+  <div class="rc-top">
+    <div class="rc-ic" id="rcIc">✓</div>
+    <div class="rc-amt" id="rcAmt"></div>
+    <div class="rc-sub" id="rcSub"></div>
+    <div class="rc-badge" id="rcBadge"></div>
+  </div>
+  <div class="rc-rows" id="rcRows"></div>
+  <div class="rc-acts">
+    <button type="button" id="rcShare"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>Share</button>
+    <button type="button" id="rcSave"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download</button>
+  </div>
+  <div class="btns"><button class="btn primary" data-close>Done</button></div>
 </div></dialog>
 
 <!-- New / edit wallet -->
@@ -416,10 +498,10 @@ applyTheme();
   <label>Icon</label>
   <div class="emojis" id="wEmojis"></div>
   <div class="btns">
-    <button type="button" class="btn danger" id="wDelete">Delete</button>
     <button type="button" class="btn" data-close>Cancel</button>
     <button type="submit" class="btn primary">Save</button>
   </div>
+  <button type="button" class="linkdanger" id="wDelete">Delete wallet</button>
 </form></dialog>
 
 <!-- Monthly budget -->
@@ -536,10 +618,12 @@ applyTheme();
 
   function wallet(id){ return state.wallets.find(function(w){return w.id===id;}); }
   function isSav(w){ return !!w && w.type==="savings"; }
-  function ofType(t){ return state.wallets.filter(function(w){ return (w.type||"expense")===t; }); }
-  function balance(id){ return state.tx.reduce(function(s,t){ return t.walletId!==id ? s : s + (t.dir==="in"?t.amount:-t.amount); },0); }
-  function spentIn(id, mk){ return state.tx.reduce(function(s,t){ return (t.kind==="spend" && monthKey(t.date)===mk && (!id||t.walletId===id)) ? s+t.amount : s; },0); }
-  function addedIn(id, mk){ return state.tx.reduce(function(s,t){ return (t.dir==="in" && t.kind!=="move" && monthKey(t.date)===mk && t.walletId===id) ? s+t.amount : s; },0); }
+  function live(){ return state.wallets.filter(function(w){ return !w.archived; }); }
+  function ofType(t){ return live().filter(function(w){ return (w.type||"expense")===t; }); }
+  function hasTx(id){ return state.tx.some(function(t){ return t.walletId===id; }); }
+  function balance(id){ return round2(state.tx.reduce(function(s,t){ return t.walletId!==id ? s : s + (t.dir==="in"?t.amount:-t.amount); },0)); }
+  function spentIn(id, mk){ return round2(state.tx.reduce(function(s,t){ return (t.kind==="spend" && monthKey(t.date)===mk && (!id||t.walletId===id)) ? s+t.amount : s; },0)); }
+  function addedIn(id, mk){ return round2(state.tx.reduce(function(s,t){ return (t.dir==="in" && t.kind!=="move" && monthKey(t.date)===mk && t.walletId===id) ? s+t.amount : s; },0)); }
   function addTx(o){ state.tx.push(Object.assign({id:uid(), ts:Date.now()}, o)); }
   function leftPct(w){
     var b = balance(w.id), base = Math.max(addedIn(w.id, monthKey()), +w.monthly||0);
@@ -556,15 +640,15 @@ applyTheme();
     $("spentMonth").textContent = fmt(spentIn(null, mk));
     $("savedTotal").textContent = fmt(ofType("savings").reduce(function(s,w){ return s+balance(w.id); },0));
 
-    var needSetup = !state.bank || !state.wallets.length;
+    var needSetup = !state.bank || !live().length;
     $("setup").style.display = needSetup ? "" : "none";
     $("stepBank").className = "step" + (state.bank ? " done" : "");
     $("stepBank").querySelector("b").textContent = state.bank ? "✓" : "1";
-    $("stepWallet").className = "step" + (state.wallets.length ? " done" : "");
-    $("stepWallet").querySelector("b").textContent = state.wallets.length ? "✓" : "2";
+    $("stepWallet").className = "step" + (live().length ? " done" : "");
+    $("stepWallet").querySelector("b").textContent = live().length ? "✓" : "2";
 
     var mb = $("monthlyBtn");
-    mb.style.display = state.wallets.length ? "" : "none";
+    mb.style.display = live().length ? "" : "none";
     var done = !!state.monthlyDone[mk];
     mb.className = "monthly" + (done ? " done" : "");
     var cal = '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
@@ -612,7 +696,7 @@ applyTheme();
       var sign = (t.kind==="move" && showWallet) ? "" : (t.dir==="in" ? "+" : "−");
       var head = t.date!==lastDay ? '<div class="day">'+esc(dayLabel(t.date))+'</div>' : '';
       lastDay = t.date;
-      return head + '<div class="tx" style="--c:'+w.color+'"><span class="tile">'+esc(w.icon)+'</span><div class="mid"><div class="t1">'+esc(title)+'</div>' +
+      return head + '<div class="tx" data-tx="'+t.id+'" style="--c:'+w.color+'"><span class="tile">'+esc(w.icon)+'</span><div class="mid"><div class="t1">'+esc(title)+'</div>' +
         '<div class="t2">'+esc(sub)+proof+'</div></div>' +
         '<div class="amt '+(t.dir==="in"&&t.kind!=="move"?'in':'')+'">'+sign+fmt(t.amount)+'</div>' +'</div>';
     }).join("");
@@ -623,6 +707,8 @@ applyTheme();
   document.addEventListener("click", function(e){
     var c = e.target.closest("[data-close]"); if (c) c.closest("dialog").close();
     var nw = e.target.closest("[data-new]"); if (nw) openWallet(null, nw.getAttribute("data-new"));
+    var tr = e.target.closest("[data-tx]"); if (tr) showReceipt(tr.getAttribute("data-tx"));
+    var cp = e.target.closest("[data-copyval]"); if (cp) copyText(cp.getAttribute("data-copyval"));
     var q = e.target.closest(".quick button");
     if (q){ var inp = $(q.parentNode.getAttribute("data-for")); inp.value = round2((parseFloat(inp.value)||0) + (+q.getAttribute("data-v"))); }
   });
@@ -666,8 +752,15 @@ applyTheme();
     return false;
   }
 
+  function busy(){
+    if (!state.pending) return false;
+    document.querySelectorAll("dialog[open]").forEach(function(d){ d.close(); });
+    showPaid(); toast("Finish or cancel this payment first");
+    return true;
+  }
   function startTopup(items, note, monthly, date){
-    state.pending = {kind:"topup", items:items, monthly:monthly || null,
+    if (busy()) return;
+    state.pending = {kind:"topup", items:items, monthly:monthly || null, startedAt:Date.now(),
       upi:state.bank.upi, name:state.bank.name, note:note, date:date || today(), extra:null,
       amount:round2(items.reduce(function(s,i){ return s+i.amount; },0))};
     save();
@@ -724,7 +817,7 @@ applyTheme();
   async function openAmount(m){
     var w = wallet(current);
     if (m==="move" && isSav(w)){ toast("Savings can't send money"); return; }
-    var others = state.wallets.filter(function(x){ return x.id!==w.id; });
+    var others = live().filter(function(x){ return x.id!==w.id; });
     if (m==="move" && !others.length){ toast("Create another wallet first"); return; }
     if (m==="add" && !(await needBank())) return;
     mode = m;
@@ -758,7 +851,7 @@ applyTheme();
   // ---------- monthly top-up ----------
   $("monthlyBtn").addEventListener("click", async function(){
     var mk = monthKey();
-    var plan = state.wallets.filter(function(w){ return +w.monthly>0; });
+    var plan = live().filter(function(w){ return +w.monthly>0; });
     if (!plan.length){ $("budgetBtn").click(); toast("First decide your monthly budget"); return; }
     if (!(await needBank())) return;
     if (state.monthlyDone[mk] && !(await ask(monthName(mk) + "'s money was already added. Add it again?", "Add again"))) return;
@@ -798,34 +891,117 @@ applyTheme();
     var b = e.target.closest("button"); if (!b) return;
     $("pWallet").value = b.getAttribute("data-id"); drawWalletPick();
   });
-  $("payBtn").addEventListener("click", function(){ openPay(null); });
+  $("payBtn").addEventListener("click", function(){ openPay(null); if ($("payDlg").open) openScanner(); });
   $("payeeChips").addEventListener("click", function(e){
     var b = e.target.closest("button"); if (!b) return;
     var p = state.payees[+b.getAttribute("data-i")]; if (!p) return;
     qrExtra = null; $("pUpi").value = p.upi; $("pName").value = p.name || ""; $("pAmount").focus();
   });
 
-  $("scanBtn").addEventListener("click", function(){ $("scanFile").click(); });
+  $("scanBtn").addEventListener("click", function(){ openScanner(); });
   $("scanFile").addEventListener("change", async function(){
     var f = this.files[0]; this.value = ""; if (!f) return;
     toast("Reading QR code…");
     var text = null;
     try { text = await decodeQR(f); } catch(e){ text = null; }
-    if (!text){ toast("Couldn't read a QR code. Try again closer, or type the UPI ID."); return; }
+    if (!text){ toast("Couldn't read a QR code in that photo. Try a clearer one, or type the UPI ID."); return; }
     var p = parseUpi(text);
     if (!p){ toast("That QR isn't a UPI payment code"); return; }
+    if ($("scanDlg").open) $("scanDlg").close();
+    fillFromQr(p);
+  });
+
+  // ---------- live QR scanner ----------
+  var scanStream = null, scanTimer = null, detector = null, scanBusy = false, scanN = 0;
+  async function openScanner(){
+    if (!$("payDlg").open){ openPay(null); if (!$("payDlg").open) return; }
+    $("scFrame").classList.remove("hit"); $("scTorch").hidden = true; $("scTorch").classList.remove("on");
+    $("scanMsg").textContent = "Starting camera…";
+    open($("scanDlg"));
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ $("scanMsg").textContent = "Live camera isn't available here. Upload the QR from your gallery instead."; return; }
+    try {
+      scanStream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:"environment"}, width:{ideal:1280}, height:{ideal:720}}});
+    } catch(e){
+      $("scanMsg").textContent = "Camera access is off. Allow the camera for My Wallets, or upload the QR from your gallery.";
+      return;
+    }
+    if (!$("scanDlg").open){ stopScanner(); return; }
+    var v = $("scanVideo"); v.srcObject = scanStream;
+    try { await v.play(); } catch(e){}
+    var track = scanStream.getVideoTracks()[0];
+    try { var caps = track.getCapabilities ? track.getCapabilities() : {}; if (caps.torch) $("scTorch").hidden = false; } catch(e){}
+    if (!detector && "BarcodeDetector" in window){ try { detector = new window.BarcodeDetector({formats:["qr_code"]}); } catch(e){ detector = null; } }
+    if (!detector){ try { await loadJsQR(); } catch(e){ $("scanMsg").textContent = "Couldn't load the scanner. Check your internet, or upload from gallery."; return; } }
+    else loadJsQR().catch(function(){});   // backup decoder, used every other frame
+    scanN = 0;
+    $("scanMsg").textContent = "Point your camera at a UPI QR code";
+    scanTick();
+  }
+  var scanCanvas = document.createElement("canvas");
+  async function scanTick(){
+    clearTimeout(scanTimer);
+    if (!scanStream || scanBusy) return;
+    var v = $("scanVideo"), text = null;
+    if (v.readyState >= 2 && v.videoWidth){
+      try {
+        scanN++;
+        if (detector && (scanN % 2 || !window.jsQR)){
+          try { var r = await detector.detect(v); if (r && r[0]) text = r[0].rawValue; }
+          catch(err){ detector = null; loadJsQR().catch(function(){}); }
+        } else if (window.jsQR){
+          var side = Math.min(v.videoWidth, v.videoHeight), sz = Math.min(720, side);
+          scanCanvas.width = sz; scanCanvas.height = sz;
+          var cx = scanCanvas.getContext("2d", {willReadFrequently:true});
+          cx.drawImage(v, (v.videoWidth - side)/2, (v.videoHeight - side)/2, side, side, 0, 0, sz, sz);
+          var res = window.jsQR(cx.getImageData(0, 0, sz, sz).data, sz, sz, {inversionAttempts:"dontInvert"});
+          if (res && res.data) text = res.data;
+        }
+      } catch(e){}
+    }
+    if (text){ onScanned(text); return; }
+    scanTimer = setTimeout(scanTick, detector ? 150 : 220);
+  }
+  function onScanned(text){
+    var p = parseUpi(text);
+    if (!p){
+      $("scanMsg").textContent = "That QR isn't a UPI payment code. Try another one.";
+      scanTimer = setTimeout(function(){ if (scanStream){ $("scanMsg").textContent = "Point your camera at a UPI QR code"; scanTick(); } }, 1600);
+      return;
+    }
+    scanBusy = true;
+    $("scFrame").classList.add("hit"); $("scanMsg").textContent = "✓ " + (p.pn || p.pa);
+    try { navigator.vibrate && navigator.vibrate(70); } catch(e){}
+    setTimeout(function(){ scanBusy = false; $("scanDlg").close(); fillFromQr(p); }, 450);
+  }
+  function stopScanner(){
+    clearTimeout(scanTimer);
+    if (scanStream){ scanStream.getTracks().forEach(function(t){ t.stop(); }); scanStream = null; }
+    $("scanVideo").srcObject = null;
+  }
+  $("scanDlg").addEventListener("close", stopScanner);
+  $("scClose").addEventListener("click", function(){ $("scanDlg").close(); });
+  $("scType").addEventListener("click", function(){ $("scanDlg").close(); setTimeout(function(){ $("pUpi").focus(); }, 100); });
+  $("scGallery").addEventListener("click", function(){ $("scanFile").click(); });
+  $("scTorch").addEventListener("click", function(){
+    if (!scanStream) return;
+    var on = !this.classList.contains("on"), b = this;
+    scanStream.getVideoTracks()[0].applyConstraints({advanced:[{torch:on}]}).then(function(){ b.classList.toggle("on", on); }, function(){ toast("Flashlight isn't available"); });
+  });
+
+  function fillFromQr(p){
     $("pUpi").value = p.pa; $("pName").value = p.pn || "";
     if (p.am) $("pAmount").value = p.am;
     if (p.tn) $("pNote").value = p.tn;
     qrExtra = {pa:p.pa, params:p.extra};
     toast("Scanned: " + (p.pn || p.pa));
-    if (!p.am) $("pAmount").focus();
-  });
+    if (!p.am) setTimeout(function(){ $("pAmount").focus(); }, 150);
+  }
 
   function parseUpi(text){
     text = String(text).trim();
     if (!/^upi:\/\/pay\?/i.test(text)) return null;
-    var q = new URLSearchParams(text.slice(text.indexOf("?")+1));
+    var raw = new URLSearchParams(text.slice(text.indexOf("?")+1)), q = new URLSearchParams();
+    raw.forEach(function(v,k){ q.set(["pa","pn","am","tn","cu"].indexOf(k.toLowerCase())>=0 ? k.toLowerCase() : k, v); });
     var pa = (q.get("pa")||"").trim(); if (!pa) return null;
     var extra = {};
     q.forEach(function(v,k){ if (["pa","pn","am","tn","cu"].indexOf(k.toLowerCase())<0) extra[k]=v; });
@@ -882,9 +1058,11 @@ applyTheme();
     if (!w || isSav(w)){ toast("Choose an expense wallet"); return; }
     if (!UPI_RE.test(upi)){ toast("That UPI ID doesn't look right (should be like name@bank)"); return; }
     if (!(amt>0)){ toast("Enter an amount"); return; }
+    if (busy()) return;
     var bal = balance(w.id);
     if (amt > bal && !(await ask("Only " + fmt(bal) + " left in " + w.name + ". Pay anyway? The wallet will go below zero.", "Pay anyway"))) return;
-    state.pending = {walletId:w.id, upi:upi, name:name, note:note, amount:amt, date:today(),
+    if (busy()) return;
+    state.pending = {walletId:w.id, upi:upi, name:name, note:note, amount:amt, date:today(), startedAt:Date.now(),
       extra:(qrExtra && qrExtra.pa===upi) ? qrExtra.params : null};
     save();
     $("payDlg").close(); $("detailDlg").close();
@@ -905,16 +1083,22 @@ applyTheme();
   });
 
   // Android app v2+ hands back the UPI app's own result (status + reference)
-  var appVerify = !!(window.WalletsApp && WalletsApp.version && WalletsApp.version() >= 2);
+  var appVer = (function(){ try { return (window.WalletsApp && WalletsApp.version) ? WalletsApp.version() : 0; } catch(e){ return 0; } })();
+  var appVerify = appVer >= 2;   // UPI app result comes back
+  var appSms = appVer >= 3;      // bank SMS check + receipt image save
   var PAID_STATE = {
     wait: appVerify
       ? ["wait", "Waiting for your UPI app", "Finish the payment there. It is recorded automatically only when the UPI app confirms success."]
       : ["wait", "Not recorded yet", "This browser can't read the result from your UPI app. After a successful payment, enter its UPI reference number below. Nothing is recorded until then."],
     FAILURE: ["bad", "Payment failed", "Your UPI app reported a failure, so nothing was recorded and no money moved. Try again — if GPay fails, pick PhonePe, Paytm or BHIM."],
-    PENDING: appVerify
+    PENDING: appSms
+      ? ["wait", "Bank is still processing", "Nothing is recorded yet. When your bank sends the debit SMS, the app confirms it automatically."]
+      : appVerify
       ? ["wait", "Bank is still processing", "Your UPI app says the payment is pending, so nothing is recorded yet. Check your UPI app; if it fails, no money moves."]
       : ["wait", "Bank is still processing", "Your UPI app says the payment is pending. If it later shows success, enter the UPI reference number below."],
-    NORESULT: appVerify
+    NORESULT: appSms
+      ? ["wait", "No confirmation from the UPI app", "Nothing is recorded yet. If money was debited, your bank's SMS confirms it automatically, or enter the UPI reference number below. If GPay failed, try again with PhonePe, Paytm or BHIM."]
+      : appVerify
       ? ["wait", "No confirmation received", "The UPI app closed without confirming, so nothing was recorded. Try again — if GPay fails, pick PhonePe, Paytm or BHIM."]
       : ["wait", "No confirmation received", "The UPI app closed without confirming. Nothing was recorded. If money was debited, enter the UPI reference number below."]
   };
@@ -946,10 +1130,15 @@ applyTheme();
     $("paidApps").style.display = apps.length ? "" : "none";
     $("paidManual").hidden = appVerify;   // the app already shows Android's "Pay with" app list
     $("manualPay").hidden = appVerify;
-    $("utrBox").hidden = appVerify;
+    $("utrBox").hidden = appVerify && !appSms;
+    $("utrHint").innerHTML = appSms
+      ? "Enter the 12-digit <b>UPI Ref No.</b> / <b>UTR</b> from your UPI app or bank SMS. The app checks it against your bank's SMS before recording."
+      : "The 12-digit number shown as <b>UPI Ref No.</b> / <b>UTR</b> on your app's success screen or in the bank SMS. Each number can be used only once.";
     $("paidAppsNote").textContent = appVerify ? " and are confirmed automatically too" : "";
-    if (!$("paidDlg").open){ $("paidManual").open = false; $("utrBox").open = !appVerify && !!p.status; $("utrIn").value = ""; }
-    if (!appVerify && p.status && p.status!=="FAILURE") $("utrBox").open = true;
+    if (!$("paidDlg").open){ $("paidManual").open = false; $("utrBox").open = false; $("utrIn").value = ""; $("utrMsg").hidden = true; smsSeen = null; }
+    if ((!appVerify || appSms) && p.status && p.status!=="FAILURE") $("utrBox").open = true;
+    drawSms();
+    setTimeout(scanSms, 300);
     open($("paidDlg"));
   }
   // every new attempt goes back to "waiting"
@@ -959,44 +1148,272 @@ applyTheme();
 
   function recordPaid(proof){
     var p = state.pending; if (!p) return;
-    var extra = {upi:p.upi, date:p.date, ref:proof.ref || "", verified:proof.by};
+    var payId = uid();
+    var extra = {upi:p.upi, payee:p.name || "", date:p.date, ref:proof.ref || "", verified:proof.by, payId:payId,
+                 txnId:proof.txnId || "", code:proof.code || "", paidAt:Date.now()};
     if (p.kind==="topup"){
       p.items.forEach(function(it){ addTx(Object.assign({walletId:it.walletId, dir:"in", amount:it.amount, note:p.note, kind:p.monthly ? "monthly" : "add"}, extra)); });
       if (p.monthly) state.monthlyDone[p.monthly] = true;
       state.pending = null; save(); $("paidDlg").close(); render();
-      toast("✓ " + fmt(p.amount) + " added to " + (p.items.length > 1 ? p.items.length + " wallets" : ((wallet(p.items[0].walletId)||{}).name || "wallet")));
+      showReceipt(state.tx[state.tx.length-1].id, true);
       return;
     }
     addTx(Object.assign({walletId:p.walletId, dir:"out", amount:p.amount, note:p.note || p.name || p.upi, kind:"spend"}, extra));
     state.payees = [{upi:p.upi, name:p.name}].concat(state.payees.filter(function(x){ return x.upi!==p.upi; })).slice(0,10);
     state.pending = null; save(); $("paidDlg").close(); render();
-    toast("✓ " + fmt(p.amount) + " paid from " + ((wallet(p.walletId)||{}).name || "wallet"));
+    showReceipt(state.tx[state.tx.length-1].id, true);
   }
+  // ---------- receipt / details ----------
+  var rcCurrent = null;
+  function receiptPng(){
+    var F = '"Plus Jakarta Sans", Arial, sans-serif';
+    var css = getComputedStyle(document.documentElement), accent = css.getPropertyValue("--accent").trim() || "#0f766e";
+    var txt = function(h){ var d = document.createElement("div"); d.innerHTML = h; return d.textContent.trim(); };
+    var rows = [].map.call($("rcRows").querySelectorAll(".rc-row"), function(r){
+      var b = r.querySelector("b").cloneNode(true); [].forEach.call(b.querySelectorAll("button"), function(x){ x.remove(); });
+      var parts = b.innerHTML.split("<small>");
+      return {k:r.querySelector("span").textContent, lines:parts[0].split("<br>").map(txt).filter(Boolean), sub:parts[1] ? txt(parts[1]) : ""};
+    });
+    var W = 1080, P = 72, c = document.createElement("canvas"), x = c.getContext("2d");
+    function wrap(t, maxW, font){   // whole words; only very long tokens (UPI IDs) break inside
+      x.font = font; var out = [], cur = "";
+      String(t).split(/\s+/).forEach(function(word){
+        var tryLine = cur ? cur + " " + word : word;
+        if (x.measureText(tryLine).width <= maxW){ cur = tryLine; return; }
+        if (cur) out.push(cur);
+        cur = "";
+        word.split("").forEach(function(ch){ if (x.measureText(cur + ch).width > maxW && cur){ out.push(cur); cur = ch; } else cur += ch; });
+      });
+      if (cur) out.push(cur); return out; }
+    var VW = W - 2*P - 48 - 300, VF = "700 34px " + F, SF = "500 28px " + F;
+    var laid = rows.map(function(r){
+      var ls = []; r.lines.forEach(function(l){ ls = ls.concat(wrap(l, VW, VF)); });
+      var ss = r.sub ? wrap(r.sub, VW, SF) : [];
+      return {k:r.k, ls:ls, ss:ss, h:36 + ls.length*46 + ss.length*38 + 4};
+    });
+    var rowsH = laid.reduce(function(s,r){ return s + r.h; }, 0);
+    var H = P + 90 + 170 + 120 + 60 + 90 + 40 + rowsH + 40 + 90 + P;
+    c.width = W; c.height = H;
+    function rr(X, Y, w, h, r){ x.beginPath(); x.moveTo(X+r, Y); x.arcTo(X+w, Y, X+w, Y+h, r); x.arcTo(X+w, Y+h, X, Y+h, r); x.arcTo(X, Y+h, X, Y, r); x.arcTo(X, Y, X+w, Y, r); x.closePath(); }
+    x.fillStyle = "#f4f5f7"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#ffffff"; rr(P/2, P/2, W-P, H-P, 44); x.fill();
+    var y = P + 40; x.textAlign = "center"; x.textBaseline = "alphabetic";
+    x.fillStyle = "#64748b"; x.font = "700 30px " + F; x.fillText("My Wallets · Payment receipt", W/2, y);
+    y += 50;
+    var ic = $("rcIc"), plain = ic.classList.contains("plain"), out = ic.classList.contains("out");
+    x.fillStyle = plain ? "#f1f3f6" : out ? "#e2f3f0" : "#e7f7ee"; x.beginPath(); x.arc(W/2, y + 75, 75, 0, Math.PI*2); x.fill();
+    x.fillStyle = plain ? "#64748b" : out ? accent : "#16a34a"; x.font = "800 72px " + F; x.fillText(ic.textContent, W/2, y + 100);
+    y += 170 + 100;
+    x.fillStyle = "#0f172a"; x.font = "800 96px " + F; x.fillText($("rcAmt").textContent, W/2, y);
+    y += 60; x.fillStyle = "#64748b"; x.font = "500 34px " + F; x.fillText($("rcSub").textContent, W/2, y);
+    y += 40;
+    var bt = $("rcBadge").textContent, warn = $("rcBadge").classList.contains("warn");
+    x.font = "700 28px " + F; var bw = x.measureText(bt).width + 56;
+    x.fillStyle = warn ? "#fff7e6" : "#e7f7ee"; rr(W/2 - bw/2, y, bw, 56, 28); x.fill();
+    x.fillStyle = warn ? "#8a5a00" : "#137a43"; x.fillText(bt, W/2, y + 38);
+    y += 90;
+    x.fillStyle = "#f4f5f7"; rr(P, y, W - 2*P, rowsH + 24, 28); x.fill();
+    y += 12;
+    laid.forEach(function(r, i){
+      if (i){ x.fillStyle = "#e8ebf0"; x.fillRect(P + 24, y, W - 2*P - 48, 2); }
+      var ty = y + 52;
+      x.textAlign = "left"; x.fillStyle = "#64748b"; x.font = "500 32px " + F; x.fillText(r.k, P + 24, ty);
+      x.textAlign = "right"; x.fillStyle = "#0f172a"; x.font = VF;
+      r.ls.forEach(function(l, j){ x.fillText(l, W - P - 24, ty + j*46); });
+      x.fillStyle = "#64748b"; x.font = SF;
+      r.ss.forEach(function(l, j){ x.fillText(l, W - P - 24, ty + r.ls.length*46 + j*38 - 6); });
+      y += r.h;
+    });
+    y += 64; x.textAlign = "center"; x.fillStyle = "#94a3b8"; x.font = "500 26px " + F;
+    x.fillText("Generated by My Wallets on " + new Date().toLocaleString("en-IN", {day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit"}), W/2, y);
+    return c.toDataURL("image/png");
+  }
+  function receiptName(){ var t = rcCurrent || {}; return "receipt-" + (t.date || today()) + "-" + (t.ref || t.id || "x") + ".png"; }
+  function withFonts(fn){
+    var go = function(){ try { fn(receiptPng()); } catch(e){ toast("Couldn't make the receipt image"); } };
+    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 40px "Plus Jakarta Sans"'), document.fonts.load('500 30px "Plus Jakarta Sans"')]).then(go, go);
+    else go();
+  }
+  function downloadUrl(url, name){ var a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); }, 300); }
+  $("rcSave").addEventListener("click", function(){
+    withFonts(function(url){
+      var name = receiptName(), b64 = url.split(",")[1];
+      if (appSms){
+        var r = "share"; try { r = WalletsApp.saveImage(name, b64); } catch(e){}
+        if (r==="ok") toast("Saved to Downloads › My Wallets"); else WalletsApp.shareImage(name, b64);
+        return;
+      }
+      downloadUrl(url, name); toast("Receipt downloaded");
+    });
+  });
+  $("rcShare").addEventListener("click", function(){
+    withFonts(function(url){
+      var name = receiptName(), b64 = url.split(",")[1];
+      if (appSms){ WalletsApp.shareImage(name, b64); return; }
+      fetch(url).then(function(r){ return r.blob(); }).then(function(blob){
+        var file = new File([blob], name, {type:"image/png"});
+        if (navigator.canShare && navigator.canShare({files:[file]})) return navigator.share({files:[file], title:"Payment receipt"});
+        downloadUrl(url, name); toast("Sharing isn't supported here, so it was downloaded");
+      }).catch(function(){});
+    });
+  });
+  function when(t){
+    var d = new Date(t.paidAt || t.ts || (t.date + "T12:00"));
+    return d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}) + ", " + d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+  }
+  function showReceipt(id, fresh){
+    var t = state.tx.find(function(x){ return x.id===id; }); if (!t) return;
+    var w = wallet(t.walletId) || {icon:"❔", name:"Deleted wallet"};
+    var rows = [], row = function(k, v, copy){ if (v) rows.push('<div class="rc-row"><span>'+k+'</span><b>'+v+(copy ? '<button type="button" data-copyval="'+esc(copy)+'">Copy</button>' : '')+'</b></div>'); };
+    var group = t.payId ? state.tx.filter(function(x){ return x.payId===t.payId; }) : [t];
+    var total = round2(group.reduce(function(s,x){ return s + x.amount; }, 0));
+    var ic = $("rcIc"), badge = $("rcBadge");
+    if (t.kind==="move"){
+      var other = state.tx.find(function(x){ return x.group===t.group && x.id!==t.id; });
+      var from = t.dir==="out" ? w : (other && wallet(other.walletId)), to = t.dir==="in" ? w : (other && wallet(other.walletId));
+      ic.className = "rc-ic plain"; ic.textContent = "⇄";
+      $("rcAmt").textContent = fmt(t.amount);
+      $("rcSub").textContent = "Moved between wallets";
+      badge.className = "rc-badge warn"; badge.textContent = "No money left your bank";
+      row("From", from ? esc(from.icon + " " + from.name) : "Deleted wallet");
+      row("To", to ? esc(to.icon + " " + to.name) : "Deleted wallet");
+      row("Date & time", esc(when(t)));
+      if (t.note) row("Note", esc(t.note));
+    } else {
+      var isIn = t.dir==="in";
+      ic.className = "rc-ic" + (isIn ? "" : " out"); ic.textContent = isIn ? "✓" : "↗";
+      $("rcAmt").textContent = fmt(total);
+      $("rcSub").textContent = isIn
+        ? (t.kind==="monthly" ? "Monthly money added" : "Money added") + (fresh ? " successfully" : "")
+        : "Paid" + (fresh ? " successfully" : "") + " to " + (t.payee || t.upi || "UPI");
+      if (t.verified==="app"){ badge.className = "rc-badge"; badge.textContent = "✓ Verified by your UPI app"; }
+      else if (t.verified==="sms"){ badge.className = "rc-badge"; badge.textContent = "✓ Verified from your bank's SMS"; }
+      else if (t.verified==="utr"){ badge.className = "rc-badge warn"; badge.textContent = "Reference entered by you · not bank-checked"; }
+      else { badge.className = "rc-badge warn"; badge.textContent = "Recorded before verification was added"; }
+      if (isIn){
+        row("Sent to", esc(t.payee || "Your wallets account") + (t.upi ? "<small>" + esc(t.upi) + "</small>" : ""));
+        row(group.length > 1 ? "Split into" : "Wallet", group.map(function(x){ var gw = wallet(x.walletId) || {icon:"❔",name:"Deleted wallet"};
+          return esc(gw.icon + " " + gw.name) + (group.length > 1 ? " · " + fmt(x.amount) : ""); }).join("<br>"));
+      } else {
+        row("Paid to", esc(t.payee || t.upi || "") + (t.payee && t.upi ? "<small>" + esc(t.upi) + "</small>" : ""));
+        row("From wallet", esc(w.icon + " " + w.name));
+      }
+      row("Date & time", esc(when(t)));
+      row("UPI ref no.", t.ref ? esc(t.ref) : "", t.ref);
+      row("Transaction ID", t.txnId ? esc(t.txnId) : "", t.txnId);
+      if (t.note && t.note !== t.payee && t.note !== t.upi) row("Note", esc(t.note));
+      row("Status", t.verified==="app" ? "Success" + (t.code ? " (code " + esc(t.code) + ")" : "") : t.verified==="sms" ? "Success · matched your bank's SMS" : t.verified==="utr" ? "Recorded with your reference" : "Recorded");
+    }
+    $("rcRows").innerHTML = rows.join("");
+    rcCurrent = t;
+    document.querySelectorAll("dialog[open]").forEach(function(d){ if (d.id!=="detailDlg") d.close(); });
+    open($("rcptDlg"));
+  }
+
   function refUsed(ref){ return !!ref && state.tx.some(function(t){ return t.ref===ref; }); }
 
   // called by the Android app with the UPI app's response
   window.onUpiResult = function(r){
-    var p = state.pending; if (!p || !r) return;
-    var s = String(r.status || "").toUpperCase();
+    if (!r) return;
+    var p = state.pending, s = String(r.status || "").toUpperCase();
+    if (!p){
+      if (s==="SUCCESS" || s==="SUCCESSFUL") toast("A payment succeeded but nothing was waiting for it" + (r.ref ? " · ref " + r.ref : ""));
+      return;
+    }
     if (s==="SUCCESS" || s==="SUCCESSFUL"){
-      var ref = String(r.ref || r.txnId || "");
+      var ref = String(r.ref || "");   // bank reference only (merchant ids repeat)
       if (refUsed(ref)){ toast("This payment was already recorded"); state.pending = null; save(); $("paidDlg").close(); return; }
-      recordPaid({by:"app", ref:ref});
+      recordPaid({by:"app", ref:ref, txnId:String(r.txnId || ""), code:String(r.code || "")});
       return;
     }
     p.status = (s==="FAILURE" || s==="FAILED") ? "FAILURE" : (s==="SUBMITTED" || s==="PENDING") ? "PENDING" : "NORESULT";
     save(); showPaid();
   };
+  window.onAppResume = function(){ if (state.pending) setTimeout(scanSms, 600); checkUpdate(); };
 
-  $("utrIn").addEventListener("input", function(){ this.value = this.value.replace(/\D/g, "").slice(0, 12); });
+  // ---------- bank SMS check (Android app 1.2+, SMS stay on the phone) ----------
+  var smsSeen = null, smsWantVerify = null;
+  function smsGranted(){ try { return appSms && WalletsApp.smsState()==="granted"; } catch(e){ return false; } }
+  function parseSms(m){
+    var b = String(m.body || "");
+    var am = b.match(/(?:rs\.?|inr|₹)\s*:?\s*([\d,]+(?:\.\d{1,2})?)/i);
+    var lab = b.match(/(?:upi\s*ref(?:erence)?\.?\s*(?:no\.?|number|id)?|ref\.?\s*(?:no\.?|number)?|utr|rrn|upi)\s*[:.\-#]?\s*(\d{12})\b/i);
+    var any = b.match(/\b(\d{12})\b/);
+    var debit = /debited|\bdr\.?\b|\bsent\b|paid to|spent|withdrawn|transferred to/i.test(b);
+    return {amount:am ? parseFloat(am[1].replace(/,/g, "")) : NaN, debit:debit, utr:(lab || any || [])[1] || "", date:+m.date || 0, body:b};
+  }
+  function smsMatches(p, utr){
+    var since = (p.startedAt || (Date.now() - 6*3600e3)) - 10*60e3;
+    var list; try { list = JSON.parse(WalletsApp.recentSms(since)); } catch(e){ list = null; }
+    if (!list) return null;
+    return list.map(parseSms).filter(function(m){
+      if (!m.debit || Math.abs(m.amount - p.amount) > 0.005) return false;
+      if (utr) return m.utr===utr || m.body.indexOf(utr)>=0;
+      return !(m.utr && refUsed(m.utr));
+    });
+  }
+  function mentionsPayee(m, p){
+    var b = m.body.toLowerCase(), first = String(p.name || "").trim().split(/\s+/)[0].toLowerCase();
+    return (p.upi && b.indexOf(p.upi.toLowerCase())>=0) || (first.length >= 3 && b.indexOf(first)>=0);
+  }
+  function scanSms(){
+    var p = state.pending; if (!p || !$("paidDlg").open || !smsGranted()) return;
+    var found = smsMatches(p); if (!found || !found.length) return;
+    var strong = found.filter(function(m){ return mentionsPayee(m, p); });
+    if (strong.length===1 && strong[0].utr){ recordPaid({by:"sms", ref:strong[0].utr}); return; }
+    smsSeen = found[0]; drawSms();
+  }
+  function drawSms(){
+    var box = $("smsBox"), p = state.pending;
+    if (!appSms || !p){ box.hidden = true; return; }
+    if (!smsGranted()){
+      box.hidden = false;
+      box.innerHTML = "<b>Turn on bank SMS check</b>Confirms payments from your bank's own SMS, even when the UPI app doesn't report back. SMS are read only on this phone." +
+        '<button type="button" id="smsOn">Turn on</button>';
+      return;
+    }
+    if (smsSeen){
+      var t = new Date(smsSeen.date).toLocaleTimeString("en-IN", {hour:"numeric", minute:"2-digit"});
+      box.hidden = false;
+      box.innerHTML = "<b>Found in your bank SMS</b>" + esc(fmt(smsSeen.amount)) + " debited at " + esc(t) + (smsSeen.utr ? " · Ref " + esc(smsSeen.utr) : "") +
+        '<br><small style="color:var(--muted)">' + esc(smsSeen.body.slice(0, 140)) + '</small>' +
+        (smsSeen.utr ? '<button type="button" id="smsUse">This is the payment · record it</button>' : "");
+      return;
+    }
+    box.hidden = true;
+  }
+  $("smsBox").addEventListener("click", function(e){
+    if (e.target.id==="smsOn"){ try { WalletsApp.requestSms(); } catch(x){} }
+    if (e.target.id==="smsUse" && smsSeen && smsSeen.utr && state.pending){
+      if (refUsed(smsSeen.utr)){ toast("This reference was already recorded"); return; }
+      recordPaid({by:"sms", ref:smsSeen.utr});
+    }
+  });
+  window.onSmsPermission = function(ok){
+    drawSms();
+    if (!ok){ toast("SMS check stays off"); smsWantVerify = null; return; }
+    if (smsWantVerify){ var u = smsWantVerify; smsWantVerify = null; verifyUtr(u); } else scanSms();
+  };
+  setInterval(function(){ if (state.pending && $("paidDlg").open) scanSms(); }, 5000);
+  function utrMsg(text, ok){ var m = $("utrMsg"); m.textContent = text; m.className = "utrmsg" + (ok ? " ok" : ""); m.hidden = false; }
+  function verifyUtr(ref){
+    var p = state.pending; if (!p) return;
+    if (!smsGranted()){ smsWantVerify = ref; utrMsg("Allow SMS access so the app can check this number with your bank's SMS.", true); try { WalletsApp.requestSms(); } catch(x){} return; }
+    var found = smsMatches(p, ref);
+    if (found && found.length){ recordPaid({by:"sms", ref:ref}); return; }
+    utrMsg("No bank SMS with this reference and " + fmt(p.amount) + " yet. SMS can take a minute — check the number and try again. Nothing was recorded.");
+  }
+
+  $("utrIn").addEventListener("input", function(){ var d = this.value.replace(/\D/g, ""); this.value = d.length > 12 ? d.slice(-12) : d; $("utrMsg").hidden = true; });
   $("utrSave").addEventListener("click", function(){
     var ref = $("utrIn").value;
     if (!/^\d{12}$/.test(ref)){ toast("Enter the 12-digit UPI reference number"); $("utrIn").focus(); return; }
-    if (refUsed(ref)){ toast("This reference number was already used"); return; }
+    if (refUsed(ref)){ utrMsg("This reference number was already used for another payment."); return; }
+    if (appSms){ verifyUtr(ref); return; }
     recordPaid({by:"utr", ref:ref});
   });
   $("paidNo").addEventListener("click", async function(){
-    if (!(await ask(appVerify ? "Cancel this payment? Nothing will be recorded." : "Cancel this payment? Nothing will be recorded. If money was already debited, enter the UPI reference number instead.", "Cancel payment"))) return;
+    if (!(await ask(appVerify && !appSms ? "Cancel this payment? Nothing will be recorded." : "Cancel this payment? Nothing will be recorded. If money was already debited, enter the UPI reference number instead.", "Cancel payment"))) return;
     state.pending = null; save(); $("paidDlg").close(); toast("Payment cancelled · nothing recorded");
   });
 
@@ -1006,7 +1423,7 @@ applyTheme();
   var editing = null, pickedIcon = EMOJIS[0], pickedType = "expense";
   function drawType(){
     [].forEach.call($("wType").children, function(b){ b.className = b.getAttribute("data-t")===pickedType ? "on" : ""; });
-    $("wTypeNote").textContent = pickedType==="savings"
+    $("wTypeNote").textContent = (editing && hasTx(editing)) ? (pickedType==="savings" ? "Savings wallet" : "Expense wallet") + " · type is locked because money has already moved." : pickedType==="savings"
       ? "Savings only receive money: you can add money or move money in, but never pay or send from it."
       : "Expense wallets can pay by UPI, receive money and move money to other wallets.";
     var have = state.wallets.map(function(x){ return x.name.toLowerCase(); });
@@ -1020,9 +1437,15 @@ applyTheme();
     $("wName").value = w ? w.name : ""; $("wMonthly").value = w ? (w.monthly||"") : "";
     pickedIcon = w ? w.icon : (pickedType==="savings" ? "🐷" : EMOJIS[state.wallets.length % EMOJIS.length]);
     $("wDelete").style.display = w ? "" : "none";
+    $("wDelete").textContent = (w && hasTx(w.id)) ? "Remove wallet" : "Delete wallet";
+    $("wType").classList.toggle("locked", !!(w && hasTx(w.id)));
     drawType(); drawEmojis(); open($("walletDlg"));
   }
-  $("wType").addEventListener("click", function(e){ var b = e.target.closest("button"); if (b){ pickedType = b.getAttribute("data-t"); drawType(); } });
+  $("wType").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    if (editing && hasTx(editing)){ toast("Type can't change after money has moved"); return; }
+    pickedType = b.getAttribute("data-t"); drawType();
+  });
   function drawEmojis(){
     $("wEmojis").innerHTML = EMOJIS.map(function(em){ return '<button type="button" class="'+(em===pickedIcon?'on':'')+'">'+em+'</button>'; }).join("");
   }
@@ -1037,7 +1460,8 @@ applyTheme();
   $("walletForm").addEventListener("submit", function(e){
     e.preventDefault();
     var name = $("wName").value.trim(); if (!name) return;
-    var monthly = Math.max(0, parseFloat($("wMonthly").value)||0);
+    var monthly = round2(Math.max(0, parseFloat($("wMonthly").value)||0));
+    if (editing && hasTx(editing) && (wallet(editing).type||"expense")!==pickedType){ toast("Type can't change after money has moved"); return; }
     var col = pickedType==="savings" ? SAV_COLORS[ofType("savings").length % SAV_COLORS.length] : COLORS[ofType("expense").length % COLORS.length];
     if (editing){ var w = wallet(editing); if (w.type!==pickedType) w.color = col; w.name=name; w.monthly=monthly; w.icon=pickedIcon; w.type=pickedType; }
     else state.wallets.push({id:uid(), name:name, icon:pickedIcon, monthly:monthly, color:col, type:pickedType});
@@ -1048,11 +1472,15 @@ applyTheme();
   $("wDelete").addEventListener("click", async function(){
     var w = wallet(editing); if (!w) return;
     var b = balance(w.id);
-    if (!(await ask("Delete “" + w.name + "” and all its entries?" + (b ? " It still has " + fmt(b) + "." : ""), "Delete", true))) return;
-    state.wallets = state.wallets.filter(function(x){ return x.id!==w.id; });
-    var groups = {}; state.tx.forEach(function(t){ if (t.walletId===w.id && t.group) groups[t.group]=1; });
-    state.tx = state.tx.filter(function(t){ return t.walletId!==w.id && !(t.group && groups[t.group]); });
-    save(); $("walletDlg").close(); $("detailDlg").close(); render(); toast("Wallet deleted");
+    if (b !== 0){ toast("Move its " + fmt(b) + " to another wallet first"); return; }
+    if (!hasTx(w.id)){
+      if (!(await ask("Delete “" + w.name + "”?", "Delete", true))) return;
+      state.wallets = state.wallets.filter(function(x){ return x.id!==w.id; });
+    } else {
+      if (!(await ask("Remove “" + w.name + "”? It disappears from your wallets, but its history stays in Recent activity.", "Remove", true))) return;
+      w.archived = true; w.monthly = 0;
+    }
+    save(); $("walletDlg").close(); $("detailDlg").close(); render(); toast("Wallet removed");
   });
 
   // ---------- monthly budget (all wallets in one place) ----------
@@ -1060,7 +1488,7 @@ applyTheme();
     return round2([].reduce.call($("budgetRows").querySelectorAll("input"), function(s,i){ return s + Math.max(0, parseFloat(i.value)||0); }, 0));
   }
   $("budgetBtn").addEventListener("click", function(){
-    if (!state.wallets.length){ toast("Create a wallet first"); return; }
+    if (!live().length){ toast("Create a wallet first"); return; }
     function rows(title, list){
       if (!list.length) return "";
       return '<label style="margin-top:14px">'+title+'</label>' + list.map(function(w){
@@ -1122,17 +1550,44 @@ applyTheme();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
   });
   $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+  function cleanBackup(d){
+    var COLOR = /^#[0-9a-f]{6}$/i, ID = /^[a-z0-9]{1,40}$/i, DATE = /^\d{4}-\d{2}-\d{2}$/;
+    var str = function(v, n){ return typeof v==="string" ? v.slice(0, n||200) : (typeof v==="number" ? String(v) : ""); };
+    if (!d || !Array.isArray(d.wallets) || !Array.isArray(d.tx)) throw "format";
+    var ids = {};
+    var wallets = d.wallets.map(function(w){
+      if (!w || !ID.test(w.id) || typeof w.name!=="string" || !w.name.trim()) throw "wallet";
+      ids[w.id] = 1;
+      return {id:w.id, name:w.name.trim().slice(0,40), icon:str(w.icon,8) || "💼", monthly:round2(Math.max(0, +w.monthly||0)),
+        color:COLOR.test(w.color) ? w.color : "#64748b",
+        type:w.type==="savings" || w.type==="expense" ? w.type : (/sav|invest|emergency|deposit|fund/i.test(w.name) ? "savings" : "expense"),
+        archived:!!w.archived};
+    });
+    var tx = d.tx.map(function(t){
+      var a = t ? round2(+t.amount) : 0;
+      if (!t || !ID.test(t.id) || !ids[t.walletId] || !(a>0) || !DATE.test(t.date) || (t.dir!=="in" && t.dir!=="out") ||
+          ["monthly","add","spend","move"].indexOf(t.kind)<0) throw "entry";
+      return {id:t.id, walletId:t.walletId, dir:t.dir, amount:a, kind:t.kind, date:t.date, ts:+t.ts||0, paidAt:+t.paidAt||0,
+        note:str(t.note), upi:str(t.upi), payee:str(t.payee), ref:str(t.ref,40), verified:["app","sms","utr"].indexOf(t.verified)>=0 ? t.verified : "",
+        payId:ID.test(t.payId||"") ? t.payId : "", group:ID.test(t.group||"") ? t.group : "", txnId:str(t.txnId,60), code:str(t.code,10)};
+    });
+    var bank = d.bank && UPI_RE.test(d.bank.upi||"") ? {upi:d.bank.upi, name:str(d.bank.name,40)} : null;
+    var md = {}; Object.keys(d.monthlyDone||{}).forEach(function(k){ if (/^\d{4}-\d{2}$/.test(k)) md[k] = true; });
+    var payees = (Array.isArray(d.payees) ? d.payees : []).filter(function(x){ return x && UPI_RE.test(x.upi||""); })
+      .map(function(x){ return {upi:x.upi, name:str(x.name,40)}; }).slice(0,10);
+    return {wallets:wallets, bank:bank, tx:tx, monthlyDone:md, payees:payees, pending:null};
+  }
   $("importFile").addEventListener("change", function(){
     var f = this.files[0]; if (!f) return; this.value = "";
     var r = new FileReader();
     r.onload = async function(){
       var d;
-      try { d = JSON.parse(r.result); if (!Array.isArray(d.wallets) || !Array.isArray(d.tx)) throw 0; }
-      catch(e){ toast("That file is not a wallets backup"); return; }
+      try { d = cleanBackup(JSON.parse(r.result)); }
+      catch(e){ toast("That file is not a valid wallets backup"); return; }
       if (!(await ask("Replace everything on this phone with this backup?", "Replace"))) return;
-      d.monthlyDone = d.monthlyDone || {}; d.payees = d.payees || []; d.pending = null;
-      d.wallets.forEach(function(w){ if (!w.type) w.type = /sav|invest|emergency|deposit|fund/i.test(w.name) ? "savings" : "expense"; });
-      state = d; save(); render(); $("menuDlg").close(); toast("Backup restored");
+      var old = state;
+      try { state = d; render(); } catch(e){ state = old; render(); toast("That backup could not be opened"); return; }
+      save(); $("menuDlg").close(); toast("Backup restored");
     };
     r.readAsText(f);
   });
@@ -1180,7 +1635,7 @@ applyTheme();
   drawInstall();
 
   // ---- "new update available" ----
-  var APP_VERSION = 15;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 16;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   function nativeVersion(){ try { return (window.WalletsApp && WalletsApp.version) ? WalletsApp.version() : 0; } catch(e){ return 0; } }
   function checkUpdate(force){
