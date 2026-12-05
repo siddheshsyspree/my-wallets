@@ -1348,9 +1348,6 @@ applyTheme();
       else if (t.verified==="sms" || t.verified==="smstext"){ badge.className = "rc-badge"; badge.textContent = "✓ Verified from your bank's SMS"; }
       else if (t.verified==="utr"){ badge.className = "rc-badge warn"; badge.textContent = "Reference entered by you · not bank-checked"; }
       else { badge.className = "rc-badge warn"; badge.textContent = "Recorded before verification was added"; }
-      // sender = the account picked in the UPI app, as named in the bank SMS
-      var fromAc = [t.fromBank, t.fromAcct ? "A/c ••" + t.fromAcct : ""].filter(Boolean).join(" · ");
-      row("From", fromAc ? "You<small>" + esc(fromAc) + "</small>" : "You<small>Account you chose in your UPI app</small>");
       if (isIn){
         row("To", esc(t.payee || "Your wallets account") + "<small>" + esc((t.upi ? t.upi + " · " : "") + "wallets account") + "</small>");
         row(group.length > 1 ? "Split into" : "Wallet", group.map(function(x){ var gw = wallet(x.walletId) || {icon:"❔",name:"Deleted wallet"};
@@ -1751,7 +1748,7 @@ applyTheme();
   drawInstall();
 
   // ---- "new update available" ----
-  var APP_VERSION = 21;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 22;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   function nativeVersion(){ try { return (window.WalletsApp && WalletsApp.version) ? WalletsApp.version() : 0; } catch(e){ return 0; } }
   function checkUpdate(force){
