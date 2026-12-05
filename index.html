@@ -376,12 +376,14 @@ applyTheme();
   <div class="vstate" id="paidState"></div>
   <a class="btn primary" id="paidRetry" href="#">Pay in UPI app</a>
   <details class="manual" id="paidManual">
-    <summary>Failed in GPay? Pay another way</summary>
-    <p class="hint">GPay often blocks payments to a personal UPI ID when they're started from another app, even ₹5 (it says “bank limit”). Try another UPI app:</p>
+    <summary>GPay failed? Use another UPI app</summary>
+    <p class="hint">GPay often blocks payments to a personal UPI ID when they're started from another app, even ₹5 (it says “bank limit”). These open the same payment in another app<span id="paidAppsNote"></span>:</p>
     <div class="upiapps" id="paidApps"></div>
-    <p class="hint">Or pay by hand: copy these, pay in any UPI or bank app, then enter the UPI reference number below.</p>
-    <div class="copyrow"><span>UPI ID</span><b id="mUpi"></b><button type="button" data-copy="mUpi">Copy</button></div>
-    <div class="copyrow"><span>Amount</span><b id="mAmt"></b><button type="button" data-copy="mAmt">Copy</button></div>
+    <div id="manualPay">
+      <p class="hint">Or pay by hand: copy these, pay in any UPI or bank app, then enter the UPI reference number below.</p>
+      <div class="copyrow"><span>UPI ID</span><b id="mUpi"></b><button type="button" data-copy="mUpi">Copy</button></div>
+      <div class="copyrow"><span>Amount</span><b id="mAmt"></b><button type="button" data-copy="mAmt">Copy</button></div>
+    </div>
   </details>
   <details class="manual" id="utrBox">
     <summary>Paid? Enter UPI reference number</summary>
@@ -909,8 +911,12 @@ applyTheme();
       ? ["wait", "Waiting for your UPI app", "Finish the payment there. It is recorded automatically only when the UPI app confirms success."]
       : ["wait", "Not recorded yet", "This browser can't read the result from your UPI app. After a successful payment, enter its UPI reference number below. Nothing is recorded until then."],
     FAILURE: ["bad", "Payment failed", "Your UPI app reported a failure, so nothing was recorded and no money moved. Try again or use another UPI app."],
-    PENDING: ["wait", "Bank is still processing", "Your UPI app says the payment is pending. If it later shows success, enter the UPI reference number below."],
-    NORESULT: ["wait", "No confirmation received", "The UPI app closed without confirming. Nothing was recorded. If money was debited, enter the UPI reference number below."]
+    PENDING: appVerify
+      ? ["wait", "Bank is still processing", "Your UPI app says the payment is pending, so nothing is recorded yet. Check your UPI app; if it fails, no money moves."]
+      : ["wait", "Bank is still processing", "Your UPI app says the payment is pending. If it later shows success, enter the UPI reference number below."],
+    NORESULT: appVerify
+      ? ["wait", "No confirmation received", "The UPI app closed without confirming, so nothing was recorded. Try again, or use another UPI app."]
+      : ["wait", "No confirmation received", "The UPI app closed without confirming. Nothing was recorded. If money was debited, enter the UPI reference number below."]
   };
   function showPaid(){
     var p = state.pending; if (!p) return;
@@ -937,8 +943,11 @@ applyTheme();
       return '<a href="intent://pay?' + q + '#Intent;scheme=upi;package=' + a[1] + ';end">' + a[0] + '</a>';
     }).join("");
     $("paidApps").style.display = apps.length ? "" : "none";
+    $("manualPay").hidden = appVerify;
+    $("utrBox").hidden = appVerify;
+    $("paidAppsNote").textContent = appVerify ? " and are confirmed automatically too" : "";
     if (!$("paidDlg").open){ $("paidManual").open = false; $("utrBox").open = !appVerify && !!p.status; $("utrIn").value = ""; }
-    if (p.status && p.status!=="FAILURE") $("utrBox").open = true;
+    if (!appVerify && p.status && p.status!=="FAILURE") $("utrBox").open = true;
     open($("paidDlg"));
   }
   // every new attempt goes back to "waiting"
@@ -985,7 +994,7 @@ applyTheme();
     recordPaid({by:"utr", ref:ref});
   });
   $("paidNo").addEventListener("click", async function(){
-    if (!(await ask("Cancel this payment? Nothing will be recorded. If money was already debited, enter the UPI reference number instead.", "Cancel payment"))) return;
+    if (!(await ask(appVerify ? "Cancel this payment? Nothing will be recorded." : "Cancel this payment? Nothing will be recorded. If money was already debited, enter the UPI reference number instead.", "Cancel payment"))) return;
     state.pending = null; save(); $("paidDlg").close(); toast("Payment cancelled · nothing recorded");
   });
 
