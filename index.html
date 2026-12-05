@@ -194,6 +194,18 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;bac
 .payinfo{text-align:center;background:var(--soft);border-radius:20px;padding:18px;margin:12px 0 4px;font-size:14px;color:var(--muted)}
 .payinfo b{display:block;font-size:34px;font-weight:800;color:var(--ink);letter-spacing:-1px}
 .payinfo strong{color:var(--ink)}
+.manual{background:var(--soft);border-radius:16px;padding:12px 14px;margin:10px 0 4px}
+.manual summary{font-weight:700;font-size:14px;cursor:pointer;color:var(--accent);list-style:none}
+.manual summary::-webkit-details-marker{display:none}
+.manual summary::after{content:" ›"}
+.manual[open] summary{margin-bottom:8px}
+.manual .hint{margin:0 0 10px;font-size:12.5px}
+.upiapps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.upiapps a{background:var(--card);border-radius:12px;padding:10px 4px;text-align:center;font-weight:700;font-size:13px;color:var(--ink);text-decoration:none;box-shadow:var(--shadow)}
+.copyrow{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.copyrow span{font-size:12px;color:var(--muted);width:56px;flex:none}
+.copyrow b{flex:1;font-size:14px;word-break:break-all}
+.copyrow button{border:0;background:var(--accent-soft);color:var(--accent);font-weight:700;border-radius:10px;padding:8px 12px;font-size:13px}
 
 /* settings */
 .set h4{margin:22px 0 4px;font-size:15px;font-weight:800}
@@ -358,6 +370,14 @@ applyTheme();
   <div class="payinfo" id="paidInfo"></div>
   <p class="hint" style="margin-top:12px" id="paidHint"></p>
   <a class="btn" id="paidRetry" href="#">Open UPI app again</a>
+  <details class="manual" id="paidManual">
+    <summary>Failed in GPay? Pay another way</summary>
+    <p class="hint">GPay often blocks payments to a personal UPI ID when they're started from another app, even ₹5 (it says “bank limit”). Try another UPI app:</p>
+    <div class="upiapps" id="paidApps"></div>
+    <p class="hint">Or pay by hand: copy these, pay in any UPI or bank app, then come back and tap “Yes, paid”.</p>
+    <div class="copyrow"><span>UPI ID</span><b id="mUpi"></b><button type="button" data-copy="mUpi">Copy</button></div>
+    <div class="copyrow"><span>Amount</span><b id="mAmt"></b><button type="button" data-copy="mAmt">Copy</button></div>
+  </details>
   <div class="btns">
     <button class="btn danger" id="paidNo">No, it failed</button>
     <button class="btn primary" id="paidYes">Yes, paid</button>
@@ -861,6 +881,18 @@ applyTheme();
     location.href = upiLink(state.pending);
   });
 
+  var UPI_APPS = [["GPay","com.google.android.apps.nbu.paisa.user"],["PhonePe","com.phonepe.app"],["Paytm","net.one97.paytm"],
+                  ["BHIM","in.org.npci.upiapp"],["Cred","com.dreamplug.androidapp"],["Amazon Pay","in.amazon.mShop.android.shopping"]];
+  function copyText(t){
+    function legacy(){ var a=document.createElement("textarea"); a.value=t; a.style.position="fixed"; a.style.opacity="0"; document.body.appendChild(a); a.select();
+      try { document.execCommand("copy"); } catch(e){} a.remove(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(legacy); else legacy();
+    toast("Copied " + t);
+  }
+  $("paidManual").addEventListener("click", function(e){
+    var b = e.target.closest("[data-copy]"); if (b) copyText($(b.getAttribute("data-copy")).textContent);
+  });
+
   function showPaid(){
     var p = state.pending; if (!p) return;
     if (p.kind==="topup"){
@@ -875,6 +907,16 @@ applyTheme();
       $("paidHint").textContent = "Check your UPI app. Tap “Yes, paid” only if it showed success — then the amount comes out of the wallet.";
     }
     $("paidRetry").href = upiLink(p);
+    $("paidManual").open = false;
+    $("mUpi").textContent = p.upi;
+    $("mAmt").textContent = String(+p.amount.toFixed(2));
+    // open the same payment in a chosen app (Android intent links)
+    var q = upiLink(p).slice("upi://pay?".length);
+    var apps = /Android/.test(navigator.userAgent) ? UPI_APPS.filter(function(a){ return a[0]!=="GPay"; }) : [];
+    $("paidApps").innerHTML = apps.map(function(a){
+      return '<a href="intent://pay?' + q + '#Intent;scheme=upi;package=' + a[1] + ';end">' + a[0] + '</a>';
+    }).join("");
+    $("paidApps").style.display = apps.length ? "" : "none";
     open($("paidDlg"));
   }
   $("paidYes").addEventListener("click", function(){
