@@ -1,6 +1,6 @@
 {
-  "web": 24,
-  "notes": "Rolled back the savings change",
+  "web": 25,
+  "notes": "Separate spending and savings accounts",
   "apk": 4,
   "apkName": "1.3",
   "apkUrl": "https://github.com/siddheshsyspree/my-wallets/releases/latest/download/MyWallets.apk",
