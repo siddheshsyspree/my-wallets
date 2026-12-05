@@ -84,9 +84,10 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .step.done{opacity:.55}.step.done b{background:var(--green);color:#fff}
 .step:not(.done)::after{content:"";flex:none;width:18px;height:18px;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
 .step.next{background:color-mix(in srgb,var(--accent) 9%,#fff);box-shadow:inset 0 0 0 1.5px var(--accent)}
-.step.next::after{background:var(--accent)}
-.step .go{display:none}
-.step.next .go{display:inline-block;font-style:normal;margin-top:6px;padding:3px 10px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700}
+.step.next::after{width:30px;height:30px;border-radius:50%;-webkit-mask:none;mask:none;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 7l5 5-5 5'/%3E%3C/svg%3E") center/18px no-repeat}
+.step.next{animation:stepPulse 2.2s ease-in-out infinite}
+@keyframes stepPulse{0%,100%{box-shadow:inset 0 0 0 1.5px var(--accent),0 0 0 0 color-mix(in srgb,var(--accent) 28%,transparent)}50%{box-shadow:inset 0 0 0 1.5px var(--accent),0 0 0 6px color-mix(in srgb,var(--accent) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.step.next{animation:none}}
 
 /* sections */
 .sec{display:flex;justify-content:space-between;align-items:center;margin:26px 2px 12px}
@@ -524,8 +525,8 @@ applyTheme();
   <div class="setup card" id="setup">
     <h3 id="setupTitle">Let's set up your wallets</h3>
     <p id="setupText">Two quick steps and you're ready to use real money.</p>
-    <button class="step" id="stepBank"><b>1</b><span>Add your spending account<small>Your bank's UPI ID, where wallet money goes</small><i class="go">Tap to start</i></span></button>
-    <button class="step" id="stepWallet"><b>2</b><span>Create your first wallet<small>Like Grocery, ₹6,000 a month</small><i class="go">Tap to start</i></span></button>
+    <button class="step" id="stepBank"><b>1</b><span>Add your spending account<small>Your bank's UPI ID, where wallet money goes</small></span></button>
+    <button class="step" id="stepWallet"><b>2</b><span>Create your first wallet<small>Like Grocery, ₹6,000 a month</small></span></button>
   </div>
 
   <div class="how card" id="how">
@@ -2362,7 +2363,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 41;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 42;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
