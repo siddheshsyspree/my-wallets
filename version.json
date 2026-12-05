@@ -1,6 +1,6 @@
 {
-  "web": 23,
-  "notes": "Expenses are monthly budgets from your main account; savings go to a separate savings account",
+  "web": 24,
+  "notes": "Rolled back the savings change",
   "apk": 4,
   "apkName": "1.3",
   "apkUrl": "https://github.com/siddheshsyspree/my-wallets/releases/latest/download/MyWallets.apk",
