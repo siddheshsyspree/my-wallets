@@ -702,12 +702,12 @@ applyTheme();
     var cal = '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
     var tick = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg>';
     mb.innerHTML = done
-      ? '<span class="tile">'+tick+'</span><span class="txt"><b>' + esc(monthName(mk)) + ' money added</b><small>Every wallet got its monthly budget</small></span><span class="pill">Add again</span>'
+      ? '<span class="tile">'+tick+'</span><span class="txt"><b>' + esc(monthName(mk)) + ' money added</b></span><span class="pill">Add again</span>'
       : mn.next==="exp"
-        ? '<span class="tile">'+cal+'</span><span class="txt"><b>Add ' + esc(monthName(mk)) + '\'s money</b><small>Send ' + fmt(mn.exp) + ' to your spending account' + (mn.sav && !mn.savDone ? ', then ' + fmt(mn.sav) + ' to savings' : '') + '</small></span><span class="pill">Add</span>'
+        ? '<span class="tile">'+cal+'</span><span class="txt"><b>Add ' + esc(monthName(mk)) + '\'s money</b></span><span class="pill">Add</span>'
       : mn.next==="sav"
-        ? '<span class="tile">'+cal+'</span><span class="txt"><b>Save ' + esc(monthName(mk)) + '\'s money</b><small>Send ' + fmt(mn.sav) + ' to your savings account</small></span><span class="pill">Save</span>'
-        : '<span class="tile">'+cal+'</span><span class="txt"><b>Decide your monthly budget</b><small>Choose how much goes into each wallet</small></span><span class="pill">Set</span>';
+        ? '<span class="tile">'+cal+'</span><span class="txt"><b>Save ' + esc(monthName(mk)) + '\'s money</b></span><span class="pill">Save</span>'
+        : '<span class="tile">'+cal+'</span><span class="txt"><b>Decide your monthly budget</b></span><span class="pill">Set</span>';
 
     function card(w){
       var b = balance(w.id), m = +w.monthly||0, sav = isSav(w);
@@ -1797,7 +1797,7 @@ applyTheme();
   drawInstall();
 
   // ---- "new update available" ----
-  var APP_VERSION = 26;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 27;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   function nativeVersion(){ try { return (window.WalletsApp && WalletsApp.version) ? WalletsApp.version() : 0; } catch(e){ return 0; } }
   function checkUpdate(force){
