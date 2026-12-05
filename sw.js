@@ -1,5 +1,5 @@
 // Offline support: page = network first (so updates show), everything else = cache first.
-const CACHE = "wallets-v20";
+const CACHE = "wallets-v21";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener("activate", e => {

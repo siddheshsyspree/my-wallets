@@ -1199,7 +1199,7 @@ applyTheme();
     var payId = uid();
     // the money always leaves your main account (pay and add money); the bank SMS gives its last digits
     var extra = {upi:p.upi, payee:p.name || "", date:p.date, ref:proof.ref || "", verified:proof.by, payId:payId,
-                 fromAcct:proof.acct || "",
+                 fromAcct:proof.acct || "", fromBank:proof.bank || "",
                  txnId:proof.txnId || "", code:proof.code || "", paidAt:Date.now()};
     if (p.kind==="topup"){
       p.items.forEach(function(it){ addTx(Object.assign({walletId:it.walletId, dir:"in", amount:it.amount, note:p.note, kind:p.monthly ? "monthly" : "add"}, extra)); });
@@ -1348,8 +1348,9 @@ applyTheme();
       else if (t.verified==="sms" || t.verified==="smstext"){ badge.className = "rc-badge"; badge.textContent = "✓ Verified from your bank's SMS"; }
       else if (t.verified==="utr"){ badge.className = "rc-badge warn"; badge.textContent = "Reference entered by you · not bank-checked"; }
       else { badge.className = "rc-badge warn"; badge.textContent = "Recorded before verification was added"; }
-      // money leaves your main account for both payments and add money
-      row("From", "Your main account" + (t.fromAcct ? "<small>A/c ••" + esc(t.fromAcct) + "</small>" : ""));
+      // sender = the account picked in the UPI app, as named in the bank SMS
+      var fromAc = [t.fromBank, t.fromAcct ? "A/c ••" + t.fromAcct : ""].filter(Boolean).join(" · ");
+      row("From", fromAc ? "You<small>" + esc(fromAc) + "</small>" : "You<small>Account you chose in your UPI app</small>");
       if (isIn){
         row("To", esc(t.payee || "Your wallets account") + "<small>" + esc((t.upi ? t.upi + " · " : "") + "wallets account") + "</small>");
         row(group.length > 1 ? "Split into" : "Wallet", group.map(function(x){ var gw = wallet(x.walletId) || {icon:"❔",name:"Deleted wallet"};
@@ -1394,6 +1395,14 @@ applyTheme();
   // ---------- bank SMS check (Android app 1.2+, SMS stay on the phone) ----------
   var smsSeen = null, smsWantVerify = null;
   function smsGranted(){ try { return appSms && WalletsApp.smsState()==="granted"; } catch(e){ return false; } }
+  // bank named in the SMS = the account the user picked in their UPI app
+  var BANKS = [["HDFC Bank",/\bhdfc\b/i],["ICICI Bank",/\bicici\b/i],["SBI",/\bsbi\b|state bank/i],["Axis Bank",/\baxis\b/i],
+    ["Kotak Bank",/\bkotak\b/i],["Yes Bank",/\byes\s*bank\b/i],["IDFC First Bank",/\bidfc\b/i],["Bank of Baroda",/bank of baroda|\bbob\b/i],
+    ["PNB",/\bpnb\b|punjab national/i],["Canara Bank",/\bcanara\b/i],["Union Bank",/union bank/i],["IndusInd Bank",/\bindusind\b/i],
+    ["Federal Bank",/\bfederal\b/i],["AU Bank",/\bau\s*(?:small finance\s*)?bank\b/i],["RBL Bank",/\brbl\b/i],["IDBI Bank",/\bidbi\b/i],
+    ["Bank of India",/bank of india|\bboi\b/i],["Indian Bank",/\bindian bank\b/i],["Central Bank",/central bank/i],["Bank of Maharashtra",/bank of maharashtra/i],
+    ["Paytm Payments Bank",/paytm payments bank/i],["Airtel Payments Bank",/airtel payments bank/i],["Standard Chartered",/standard chartered/i],
+    ["HSBC",/\bhsbc\b/i],["Citi",/\bciti\s*bank\b/i],["DBS Bank",/\bdbs\b/i],["Saraswat Bank",/\bsaraswat\b/i]];
   function parseSms(m){
     var b = String(m.body || "");
     var am = b.match(/(?:rs\.?|inr|₹)\s*:?\s*([\d,]+(?:\.\d{1,2})?)/i);
@@ -1401,7 +1410,9 @@ applyTheme();
     var any = b.match(/\b(\d{12})\b/);
     var debit = /debited|\bdr\.?\b|\bsent\b|paid to|spent|withdrawn|transferred to/i.test(b);
     var ac = b.match(/(?:a\/c|acct|account|ac)\s*(?:no\.?)?\s*[:.]?\s*[x*•.]*\s*(\d{3,6})\b/i);
-    return {amount:am ? parseFloat(am[1].replace(/,/g, "")) : NaN, debit:debit, utr:(lab || any || [])[1] || "", acct:ac ? ac[1].slice(-4) : "", date:+m.date || 0, body:b};
+    var nb = b.replace(/\S+@\S+/g, " "), bk = null;   // ignore UPI IDs like shop@icici
+    BANKS.some(function(x){ if (x[1].test(nb)){ bk = x[0]; return true; } });
+    return {amount:am ? parseFloat(am[1].replace(/,/g, "")) : NaN, debit:debit, utr:(lab || any || [])[1] || "", acct:ac ? ac[1].slice(-4) : "", bank:bk || "", date:+m.date || 0, body:b};
   }
   function smsMatches(p, utr){
     var since = (p.startedAt || (Date.now() - 6*3600e3)) - 10*60e3;
@@ -1421,7 +1432,7 @@ applyTheme();
     var p = state.pending; if (!p || !$("paidDlg").open || !smsGranted()) return;
     var found = smsMatches(p); if (!found || !found.length) return;
     var strong = found.filter(function(m){ return mentionsPayee(m, p); });
-    if (strong.length===1 && strong[0].utr){ recordPaid({by:"sms", ref:strong[0].utr, acct:strong[0].acct}); return; }
+    if (strong.length===1 && strong[0].utr){ recordPaid({by:"sms", ref:strong[0].utr, acct:strong[0].acct, bank:strong[0].bank}); return; }
     smsSeen = found[0]; drawSms();
   }
   function drawSms(){
@@ -1447,7 +1458,7 @@ applyTheme();
     if (e.target.id==="smsOn"){ try { WalletsApp.requestSms(); } catch(x){} }
     if (e.target.id==="smsUse" && smsSeen && smsSeen.utr && state.pending){
       if (refUsed(smsSeen.utr)){ toast("This reference was already recorded"); return; }
-      recordPaid({by:"sms", ref:smsSeen.utr, acct:smsSeen.acct});
+      recordPaid({by:"sms", ref:smsSeen.utr, acct:smsSeen.acct, bank:smsSeen.bank});
     }
   });
   window.onSmsPermission = function(ok){
@@ -1461,7 +1472,7 @@ applyTheme();
     var p = state.pending; if (!p) return;
     if (!smsGranted()){ smsWantVerify = ref; utrMsg("Allow SMS access so the app can check this number with your bank's SMS.", true); try { WalletsApp.requestSms(); } catch(x){} return; }
     var found = smsMatches(p, ref);
-    if (found && found.length){ recordPaid({by:"sms", ref:ref, acct:found[0].acct}); return; }
+    if (found && found.length){ recordPaid({by:"sms", ref:ref, acct:found[0].acct, bank:found[0].bank}); return; }
     utrMsg("No bank SMS with this reference and " + fmt(p.amount) + " yet. SMS can take a minute — check the number and try again. Nothing was recorded.");
   }
 
@@ -1478,7 +1489,7 @@ applyTheme();
     if (Math.abs(m.amount - p.amount) > 0.005){ utrMsg("This SMS is for " + fmt(m.amount) + ", but this payment is " + fmt(p.amount) + ". Nothing was recorded."); return; }
     if (!m.debit){ utrMsg("This isn't a debit (money sent) SMS. Use the SMS that says the money was debited or sent."); return; }
     if (refUsed(m.utr)){ utrMsg("This SMS (ref " + m.utr + ") was already used for another payment."); return; }
-    recordPaid({by:"smstext", ref:m.utr, acct:m.acct});
+    recordPaid({by:"smstext", ref:m.utr, acct:m.acct, bank:m.bank});
   }
   $("utrSave").addEventListener("click", function(){
     if (appSms){
@@ -1674,7 +1685,7 @@ applyTheme();
       return {id:t.id, walletId:t.walletId, dir:t.dir, amount:a, kind:t.kind, date:t.date, ts:+t.ts||0, paidAt:+t.paidAt||0,
         note:str(t.note), upi:str(t.upi), payee:str(t.payee), ref:str(t.ref,40), verified:["app","sms","smstext","utr"].indexOf(t.verified)>=0 ? t.verified : "",
         payId:ID.test(t.payId||"") ? t.payId : "", group:ID.test(t.group||"") ? t.group : "", txnId:str(t.txnId,60), code:str(t.code,10),
-        fromAcct:/^\d{3,6}$/.test(t.fromAcct||"") ? t.fromAcct : ""};
+        fromAcct:/^\d{3,6}$/.test(t.fromAcct||"") ? t.fromAcct : "", fromBank:str(t.fromBank,30)};
     });
     var bank = d.bank && UPI_RE.test(d.bank.upi||"") ? {upi:d.bank.upi, name:str(d.bank.name,40)} : null;
     var md = {}; Object.keys(d.monthlyDone||{}).forEach(function(k){ if (/^\d{4}-\d{2}$/.test(k)) md[k] = true; });
@@ -1740,7 +1751,7 @@ applyTheme();
   drawInstall();
 
   // ---- "new update available" ----
-  var APP_VERSION = 20;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 21;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   function nativeVersion(){ try { return (window.WalletsApp && WalletsApp.version) ? WalletsApp.version() : 0; } catch(e){ return 0; } }
   function checkUpdate(force){

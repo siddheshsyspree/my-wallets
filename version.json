@@ -1,6 +1,6 @@
 {
-  "web": 20,
-  "notes": "Receipts show money leaving your main account",
+  "web": 21,
+  "notes": "Receipts show the bank account you paid from",
   "apk": 4,
   "apkName": "1.3",
   "apkUrl": "https://github.com/siddheshsyspree/my-wallets/releases/latest/download/MyWallets.apk",
