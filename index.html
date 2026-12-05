@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>My Wallets</title>
+<title>Trackpot</title>
 <meta name="theme-color" content="#0b3d39">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -487,7 +487,7 @@ applyTheme();
 <body>
 <div class="wrap" id="home">
   <div class="top">
-    <div><div class="hello" id="hello">Hello</div><h1>My Wallets</h1><div class="sub" id="monthLbl"></div></div>
+    <div><div class="hello" id="hello">Hello</div><h1>Trackpot</h1><div class="sub" id="monthLbl"></div></div>
   </div>
 
   <div class="sum" id="sumCard">
@@ -685,7 +685,7 @@ applyTheme();
   <div class="rvupi" id="rvUpi"></div>
   <div class="btns" style="margin-top:12px"><button type="button" class="btn" id="rvCopy">Copy UPI ID</button><button type="button" class="btn primary" id="rvShare">Share QR</button></div>
   <h4 style="margin:20px 0 4px">Got the money?</h4>
-  <p class="hint">Share the bank's credit SMS to My Wallets, or paste it below. It is checked before anything is recorded.</p>
+  <p class="hint">Share the bank's credit SMS to <span class="appn">Trackpot</span>, or paste it below. It is checked before anything is recorded.</p>
   <textarea id="rvSms" rows="3" autocomplete="off" placeholder="Paste the bank SMS here"></textarea>
   <p class="utrmsg" id="rvMsg" hidden></p>
   <div class="btns"><button type="button" class="btn" data-close>Close</button><button type="button" class="btn primary" id="rvCheck">Check &amp; record</button></div>
@@ -1368,7 +1368,7 @@ applyTheme();
     try {
       scanStream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:"environment"}, width:{ideal:1280}, height:{ideal:720}}});
     } catch(e){
-      $("scanMsg").textContent = "Camera access is off. Allow the camera for My Wallets, or upload the QR from your gallery.";
+      $("scanMsg").textContent = "Camera access is off. Allow the camera for " + appName() + ", or upload the QR from your gallery.";
       return;
     }
     if (!$("scanDlg").open){ stopScanner(); return; }
@@ -1547,12 +1547,12 @@ applyTheme();
     PENDING: appSms
       ? ["wait", "Bank is still processing", "Nothing is recorded yet. When your bank sends the debit SMS, the app confirms it automatically."]
       : appVerify
-      ? ["wait", "Bank is still processing", "Nothing is recorded yet. When your bank's debit SMS arrives, share it to My Wallets (or paste it below) to confirm."]
+      ? ["wait", "Bank is still processing", "Nothing is recorded yet. When your bank's debit SMS arrives, share it to " + appName() + " (or paste it below) to confirm."]
       : ["wait", "Bank is still processing", "When your bank's debit SMS arrives, paste it below to confirm."],
     NORESULT: appSms
       ? ["wait", "No confirmation from the UPI app", "Nothing is recorded yet. If money was debited, your bank's SMS confirms it automatically, or enter the UPI reference number below. If GPay failed, try again with PhonePe, Paytm or BHIM."]
       : appVerify
-      ? ["wait", "No confirmation from the UPI app", "Nothing was recorded. If money was debited, share your bank's SMS to My Wallets (or paste it below) to confirm. If GPay failed, try again with PhonePe, Paytm or BHIM."]
+      ? ["wait", "No confirmation from the UPI app", "Nothing was recorded. If money was debited, share your bank's SMS to " + appName() + " (or paste it below) to confirm. If GPay failed, try again with PhonePe, Paytm or BHIM."]
       : ["wait", "No confirmation received", "Nothing was recorded. If money was debited, paste your bank's debit SMS below to confirm."]
   };
   function showPaid(){
@@ -1587,7 +1587,7 @@ applyTheme();
     $("utrHint").innerHTML = appSms
       ? "Enter the 12-digit <b>UPI Ref No.</b> / <b>UTR</b> from your UPI app or bank SMS. The app checks it against your bank's SMS before recording."
       : appVerify
-      ? "Long-press your bank's debit SMS → <b>Share</b> → <b>My Wallets</b>. Or copy the SMS and paste it here. The amount and UPI reference in it are checked before recording."
+      ? "Long-press your bank's debit SMS → <b>Share</b> → <b>" + appName() + "</b>. Or copy the SMS and paste it here. The amount and UPI reference in it are checked before recording."
       : "Copy your bank's debit SMS and paste it here. The amount and UPI reference in it are checked before recording.";
     $("utrSum").textContent = appSms ? "Paid? Enter UPI reference number" : "Paid? Confirm with your bank SMS";
     $("utrIn").placeholder = appSms ? "12-digit UPI reference number" : "Paste the bank SMS here";
@@ -1659,7 +1659,7 @@ applyTheme();
     x.fillStyle = "#f4f5f7"; x.fillRect(0, 0, W, H);
     x.fillStyle = "#ffffff"; rr(P/2, P/2, W-P, H-P, 44); x.fill();
     var y = P + 40; x.textAlign = "center"; x.textBaseline = "alphabetic";
-    x.fillStyle = "#64748b"; x.font = "700 30px " + F; x.fillText("My Wallets · Payment receipt", W/2, y);
+    x.fillStyle = "#64748b"; x.font = "700 30px " + F; x.fillText("Trackpot · Payment receipt", W/2, y);
     y += 50;
     var ic = $("rcIc"), cy = y + 75;
     if (ic.classList.contains("ok")){   // solid green circle + white tick
@@ -1693,7 +1693,7 @@ applyTheme();
       y += r.h;
     });
     y += 64; x.textAlign = "center"; x.fillStyle = "#94a3b8"; x.font = "500 26px " + F;
-    x.fillText("Generated by My Wallets on " + new Date().toLocaleString("en-IN", {day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit"}), W/2, y);
+    x.fillText("Generated by Trackpot on " + new Date().toLocaleString("en-IN", {day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit"}), W/2, y);
     // Share uses JPEG: the Android app labels .jpg as a photo, so WhatsApp shows it as an image, not a file
     return jpg ? c.toDataURL("image/jpeg", 0.95) : c.toDataURL("image/png");
   }
@@ -1709,7 +1709,7 @@ applyTheme();
       var name = receiptName(), b64 = url.split(",")[1];
       if (appImg){
         var r = "share"; try { r = WalletsApp.saveImage(name, b64); } catch(e){}
-        if (r==="ok") toast("Saved to Downloads › My Wallets"); else WalletsApp.shareImage(name, b64);
+        if (r==="ok") toast("Saved to Downloads › " + appName()); else WalletsApp.shareImage(name, b64);
         return;
       }
       downloadUrl(url, name); toast("Receipt downloaded");
@@ -2072,7 +2072,7 @@ applyTheme();
     $("salDay").innerHTML = sd; $("salDay").value = String(+state.salaryDay || 0);
     $("rowSpendSub").textContent = state.bank ? state.bank.upi : "Not set · tap to add";
     $("rowSaveSub").textContent = state.saveBank ? state.saveBank.upi : "Not set · tap to add";
-    $("verLbl").textContent = "My Wallets · version " + APP_VERSION;
+    $("verLbl").textContent = "Trackpot · version " + APP_VERSION;
     if (focus){ openAcct(focus==="save" ? "save" : "spend"); return; }
     open($("menuDlg"));
   }
@@ -2320,8 +2320,11 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 34;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 35;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
+  // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
+  function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
+  [].forEach.call(document.querySelectorAll(".appn"), function(e){ e.textContent = appName(); });
   function nativeVersion(){ try { return (window.WalletsApp && WalletsApp.version) ? WalletsApp.version() : 0; } catch(e){ return 0; } }
   function checkUpdate(force){
     if (location.protocol !== "https:" && !force) return;

@@ -1,6 +1,6 @@
 {
-  "name": "My Wallets",
-  "short_name": "Wallets",
+  "name": "Trackpot",
+  "short_name": "Trackpot",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -27,6 +27,6 @@
     }
   ],
   "id": "./",
-  "description": "Category wallets for expenses and savings, with real UPI payments.",
+  "description": "Wallets, expense tracking and savings in one place, with real UPI payments.",
   "orientation": "portrait"
 }
