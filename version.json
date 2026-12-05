@@ -1,6 +1,6 @@
 {
-  "web": 25,
-  "notes": "Separate spending and savings accounts",
+  "web": 26,
+  "notes": "QR scanner opens without the grey flash",
   "apk": 4,
   "apkName": "1.3",
   "apkUrl": "https://github.com/siddheshsyspree/my-wallets/releases/latest/download/MyWallets.apk",
