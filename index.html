@@ -110,7 +110,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .tx .t2{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx .amt{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tx .amt.in{color:var(--green)}
-.tx .del{background:none;border:0;color:var(--muted);font-size:18px;padding:4px;opacity:.5;line-height:1}
 
 /* bottom nav */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);
@@ -605,8 +604,7 @@ applyTheme();
       lastDay = t.date;
       return head + '<div class="tx" style="--c:'+w.color+'"><span class="tile">'+esc(w.icon)+'</span><div class="mid"><div class="t1">'+esc(title)+'</div>' +
         '<div class="t2">'+esc(sub)+proof+'</div></div>' +
-        '<div class="amt '+(t.dir==="in"&&t.kind!=="move"?'in':'')+'">'+sign+fmt(t.amount)+'</div>' +
-        '<button class="del" data-del="'+t.id+'" title="Delete entry" aria-label="Delete entry">×</button></div>';
+        '<div class="amt '+(t.dir==="in"&&t.kind!=="move"?'in':'')+'">'+sign+fmt(t.amount)+'</div>' +'</div>';
     }).join("");
   }
 
@@ -614,7 +612,6 @@ applyTheme();
   function open(d){ if (!d.open){ if (d.showModal) d.showModal(); else d.setAttribute("open",""); } }
   document.addEventListener("click", function(e){
     var c = e.target.closest("[data-close]"); if (c) c.closest("dialog").close();
-    var del = e.target.closest("[data-del]"); if (del) deleteTx(del.getAttribute("data-del"));
     var nw = e.target.closest("[data-new]"); if (nw) openWallet(null, nw.getAttribute("data-new"));
     var q = e.target.closest(".quick button");
     if (q){ var inp = $(q.parentNode.getAttribute("data-for")); inp.value = round2((parseFloat(inp.value)||0) + (+q.getAttribute("data-v"))); }
@@ -747,13 +744,6 @@ applyTheme();
     save(); $("amtDlg").close(); render(); showDetail();
     toast("Money moved");
   });
-
-  async function deleteTx(id){
-    var t = state.tx.find(function(x){ return x.id===id; }); if (!t) return;
-    if (!(await ask("Delete this entry (" + fmt(t.amount) + ")? The wallet balance will be adjusted. This does not undo a real UPI payment.", "Delete", true))) return;
-    state.tx = state.tx.filter(function(x){ return x.id!==id && !(t.group && x.group===t.group); });
-    save(); render(); if ($("detailDlg").open) showDetail(); toast("Entry deleted");
-  }
 
   // ---------- monthly top-up ----------
   $("monthlyBtn").addEventListener("click", async function(){
