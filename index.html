@@ -35,7 +35,14 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 /* header */
 .top{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 16px}
-.top h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.3px}
+.top h1{font-size:30px;line-height:1.1;font-weight:800;margin:0;letter-spacing:-1.2px;display:flex;align-items:center;gap:10px}
+.hlogo{width:38px;height:38px;border-radius:11px;flex:none;box-shadow:0 6px 14px -8px rgba(15,118,110,.6)}
+.wm{color:var(--ink)}.wm b{font-weight:800;color:var(--accent)}
+.top .meta{margin-top:6px;font-size:13px}.top .meta .sub::before{content:"· "}
+.wlogo{display:block;width:92px;height:92px;border-radius:26px;margin:36px auto 18px;box-shadow:0 14px 30px -12px rgba(15,118,110,.55)}
+.wel .brand{text-align:center;font-size:44px;line-height:1;font-weight:800;letter-spacing:-1.8px;margin:0 0 14px}
+.ver{display:flex;align-items:center;justify-content:center;gap:8px}
+.vlogo{width:22px;height:22px;border-radius:6px}
 .top .sub{font-size:13px;color:var(--muted);font-weight:500}
 
 /* hero balance */
@@ -399,10 +406,19 @@ body{background:#f6f7fb}
 .stack .wcard:nth-child(2){top:16px;transform:rotate(5deg);background:color-mix(in srgb,var(--c) 20%,#fff)}
 .stack .wcard:nth-child(3){top:38px}
 .setup.first h3{font-size:18px}
+.how{margin-top:14px;padding:16px 16px 6px;background:var(--card)}
+.how h3{margin:0 0 12px;font-size:15px;font-weight:800}
+.how ol{list-style:none;margin:0;padding:0}
+.how li{display:flex;gap:12px;align-items:flex-start;position:relative;padding-bottom:16px;font-size:14px;font-weight:700}
+.how li:not(:last-child)::before{content:"";position:absolute;left:18px;top:40px;bottom:2px;border-left:2px dashed color-mix(in srgb,var(--accent) 30%,#fff)}
+.how .hi{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 12%,#fff);color:var(--accent)}
+.how .hi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.how li>span:last-child{padding-top:1px}
+.how small{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-top:2px}
 .wel{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding:calc(34px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom));overflow-y:auto}
 .wel[hidden]{display:none}
 .wel .stack{margin:28px auto 22px}
-.wel h2{margin:0;text-align:center;font-size:26px;font-weight:800;letter-spacing:-.5px}
+.wel h2{margin:0;text-align:center;font-size:19px;font-weight:700;letter-spacing:-.2px}
 .wel .wsub{margin:6px 0 24px;text-align:center;color:var(--muted);font-size:14.5px}
 .wel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
 .wel li{display:flex;gap:12px;align-items:center;font-size:14.5px;font-weight:600}
@@ -491,7 +507,7 @@ applyTheme();
 <body>
 <div class="wrap" id="home">
   <div class="top">
-    <div><div class="hello" id="hello">Hello</div><h1>Trackpot</h1><div class="sub" id="monthLbl"></div></div>
+    <div><h1><img class="hlogo" src="icon-192.png" alt=""><span class="wm">Track<b>pot</b></span></h1><div class="meta"><span class="hello" id="hello">Hello</span> <span class="sub" id="monthLbl"></span></div></div>
   </div>
 
   <div class="sum" id="sumCard">
@@ -505,6 +521,15 @@ applyTheme();
     <p id="setupText">Two quick steps and you're ready to use real money.</p>
     <button class="step" id="stepBank"><b>1</b><span>Add your spending account<small>Your bank's UPI ID, where wallet money goes</small></span></button>
     <button class="step" id="stepWallet"><b>2</b><span>Create your first wallet<small>Like Grocery, ₹6,000 a month</small></span></button>
+  </div>
+
+  <div class="how card" id="how">
+    <h3>How Trackpot works</h3>
+    <ol>
+      <li><span class="hi"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18"/></svg></span><span>Salary lands in your bank<small>Your money stays there. Trackpot never holds it.</small></span></li>
+      <li><span class="hi"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg></span><span>Split it into wallets<small>Grocery, Rent, Travel, Savings: a budget for each</small></span></li>
+      <li><span class="hi"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg></span><span>Scan and pay from a wallet<small>See what's left in each wallet as you spend</small></span></li>
+    </ol>
   </div>
 
   <div class="update" id="updateCard" hidden>
@@ -537,7 +562,8 @@ applyTheme();
 </div>
 
 <div class="wel" id="welcome" hidden>
-  <div class="stack"><span class="wcard" style="--c:#1d4ed8"></span><span class="wcard" style="--c:#c2410c"></span><span class="wcard" style="--c:#0f766e"><span class="wt"><span>🛒 Grocery</span></span><span><span class="bal">₹6,000</span><span class="ws">this month</span></span></span></div>
+  <img class="wlogo" src="icon-512.png" alt="Trackpot logo">
+  <p class="brand wm">Track<b>pot</b></p>
   <h2>Your money, in wallets</h2>
   <p class="wsub">Plan every rupee before you spend it</p>
   <ul>
@@ -774,7 +800,7 @@ applyTheme();
     <button class="grow" id="importBtn" type="button"><span class="gic" style="background:#e6edfd;color:#1d4ed8"><svg viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg></span><span class="gt">Restore from backup</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
   </div>
   <input type="file" id="importFile" accept="application/json,.json" hidden>
-  <p class="ver" id="verLbl"></p>
+  <p class="ver"><img class="vlogo" src="icon-192.png" alt=""><span id="verLbl"></span></p>
   <div class="btns"><button class="btn" data-close>Close</button></div>
 </div></dialog>
 
@@ -941,6 +967,7 @@ applyTheme();
     $("setupText").textContent = first ? "Takes about a minute." : "One more step and you're ready to use real money.";
     // a brand-new user has no money yet: hide the ₹0 summary and empty sections until the first wallet
     ["sumCard","secExp","grid","secSav","gridSav","notes","ndots"].forEach(function(id){ $(id).style.display = first ? "none" : ""; });
+    $("how").style.display = first ? "" : "none";
     $("activity").style.display = $("recent").style.display = first && !state.tx.length ? "none" : "";
     $("quick").style.display = live().length ? "" : "none";
     $("stepBank").className = "step" + (state.bank ? " done" : "");
@@ -2327,7 +2354,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 38;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 39;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
