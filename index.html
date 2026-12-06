@@ -202,6 +202,11 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .btn.danger{color:var(--red)}
 .btn.dangerfill{background:var(--red);color:#fff}
 .btn.scan{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--accent-soft);color:var(--accent);padding:16px}
+/* CTAs always one line: no wrapping, shrink on narrow screens / big phone font */
+.btn,.go{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.btns .btn{padding-left:8px;padding-right:8px}
+@media (max-width:360px){.btn{font-size:14px}.btn.scan{gap:8px;padding:14px 10px}.btns{gap:8px}}
+@media (max-width:330px){.btn{font-size:13px}}
 .emojis{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 .emojis button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:20px;padding:0}
 .emojis button.on{outline:2px solid var(--accent);background:var(--accent-soft)}
@@ -1015,6 +1020,7 @@ applyTheme();
 
   // ---------- render ----------
   function render(){
+    requestAnimationFrame(function(){ fitBtns(); });
     var mk = monthKey();
     var total = ofType("expense").reduce(function(s,w){ return s+balance(w.id); },0);   // left to spend
     var plan = state.wallets.reduce(function(s,w){ return s+(+w.monthly||0); },0);
@@ -1170,7 +1176,17 @@ applyTheme();
   }
 
   // ---------- dialogs ----------
-  function open(d){ if (!d.open){ if (d.showModal) d.showModal(); else d.setAttribute("open",""); } }
+  // keep every CTA label on one line: shrink the text if it doesn't fit (narrow phone or big system font)
+  function fitBtns(root){
+    (root||document).querySelectorAll(".btn,.go").forEach(function(b){
+      if (!b.offsetParent) return;
+      b.style.fontSize = "";
+      var fs = parseFloat(getComputedStyle(b).fontSize), min = fs*0.72;
+      while (b.scrollWidth > b.clientWidth + 1 && fs > min){ fs -= 0.5; b.style.fontSize = fs + "px"; }
+    });
+  }
+  function open(d){ if (!d.open){ if (d.showModal) d.showModal(); else d.setAttribute("open",""); } requestAnimationFrame(function(){ fitBtns(d); }); }
+  window.addEventListener("resize", function(){ fitBtns(); });
   document.addEventListener("click", function(e){
     var c = e.target.closest("[data-close]"); if (c) c.closest("dialog").close();
     var nw = e.target.closest("[data-new]"); if (nw) openWallet(null, nw.getAttribute("data-new"));
@@ -2553,7 +2569,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 48;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 49;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
