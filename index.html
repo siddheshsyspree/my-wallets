@@ -405,6 +405,7 @@ body{background:#f6f7fb}
 .htabs{display:flex;background:var(--soft);border-radius:16px;padding:4px;margin:20px 0 0}
 .htabs button{flex:1;border:0;background:none;border-radius:12px;padding:10px 0;font-size:14px;font-weight:700;color:var(--muted)}
 .htabs button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(15,23,42,.1)}
+.htabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ea580c;margin-left:6px;vertical-align:3px}
 .tab-exp .sav-only,.tab-sav .exp-only{display:none!important}
 .home-tabbed .sec.exp-only h2,.home-tabbed .sec.sav-only h2{display:none}
 .home-tabbed .sec.exp-only,.home-tabbed .sec.sav-only{margin:10px 4px 12px}
@@ -1104,18 +1105,23 @@ applyTheme();
     $("stepWallet").classList.toggle("next", !!state.bank && !live().length);
 
     var mb = $("monthlyBtn"), mn = monthlyNext();
-    mb.style.display = live().length && (homeTab !== "sav" || mn.next === "sav") ? "" : "none";
-    var done = mn.plan && !mn.next;
+    // each tab has its own monthly step: Expenses = add money to wallets, Savings = save money to goals
+    var kind = homeTab === "sav" ? "sav" : "exp", kList = kind === "sav" ? mn.savList : mn.expList;
+    var done = kList.length > 0 && (kind === "sav" ? mn.savDone : mn.expDone);
+    mb.setAttribute("data-kind", kind);
+    mb.style.display = live().length && (kList.length || (kind === "exp" && !mn.plan)) ? "" : "none";
     mb.className = "monthly" + (done ? " done" : "");
+    if (kind === "sav" && done) $("gridSav").after(mb); else $("quick").after(mb);
+    $("homeTabs").querySelector('[data-tab="sav"]').classList.toggle("dot", mn.savList.length > 0 && !mn.savDone);
     var cal = '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
     var tick = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg>';
-    mb.innerHTML = done
-      ? '<span class="tile">'+tick+'</span><span class="txt"><b>' + esc(monthName(mk)) + ' money added</b></span><span class="pill">Add again</span>'
-      : mn.next==="exp"
-        ? '<span class="tile">'+cal+'</span><span class="txt"><b>Add ' + esc(monthName(mk)) + '\'s money</b></span><span class="pill">Add</span>'
-      : mn.next==="sav"
+    mb.innerHTML = !kList.length
+        ? '<span class="tile">'+cal+'</span><span class="txt"><b>Decide your monthly budget</b></span><span class="pill">Set</span>'
+      : done
+        ? '<span class="tile">'+tick+'</span><span class="txt"><b>' + esc(monthName(mk)) + (kind === "sav" ? ' saved' : ' money added') + '</b></span><span class="pill">' + (kind === "sav" ? 'Save again' : 'Add again') + '</span>'
+      : kind === "sav"
         ? '<span class="tile">'+cal+'</span><span class="txt"><b>Save ' + esc(monthName(mk)) + '\'s money</b></span><span class="pill">Save</span>'
-        : '<span class="tile">'+cal+'</span><span class="txt"><b>Decide your monthly budget</b></span><span class="pill">Set</span>';
+        : '<span class="tile">'+cal+'</span><span class="txt"><b>Add ' + esc(monthName(mk)) + '\'s money</b></span><span class="pill">Add</span>';
 
     var CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>';
     function card(w){
@@ -1144,7 +1150,7 @@ applyTheme();
     var addCard = '<button class="wcard add" data-new="expense"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add wallet</button>';
     $("grid").innerHTML = ofType("expense").map(card).join("") + addCard;
     $("gridSav").innerHTML = ofType("savings").map(goalRow).join("") +
-      '<button class="grow2 addrow" data-new="savings">+ Add savings wallet</button>';
+      '<button class="grow2 addrow" data-new="savings">+ Add goal</button>';
     requestAnimationFrame(function(){ requestAnimationFrame(function(){
       document.querySelectorAll("#gridSav circle.f").forEach(function(cc){ cc.setAttribute("stroke-dashoffset", cc.getAttribute("data-to")); });
     }); });
@@ -1205,7 +1211,11 @@ applyTheme();
   $("notes").addEventListener("click", function(e){
     var s = e.target.closest("[data-seen]");
     if (s){ state.seen[s.getAttribute("data-seen")] = 1; save(); renderNotes(); return; }
-    if (e.target.closest('[data-go="monthly"]')) $("monthlyBtn").click();
+    if (e.target.closest('[data-go="monthly"]')){
+      var k = monthlyNext().next || "exp";
+      if (homeTab !== k){ homeTab = k; localStorage.setItem("trackpot-tab", k); render(); }
+      $("monthlyBtn").click();
+    }
   });
 
   function txList(list, limit, showWallet){
@@ -1454,21 +1464,17 @@ applyTheme();
             plan:e.length + sv.length > 0, next:!expDone ? "exp" : !savDone ? "sav" : null};
   }
   $("monthlyBtn").addEventListener("click", async function(){
-    var mn = monthlyNext(), mk = mn.mk, which = mn.next;
-    if (!mn.plan){ $("budgetBtn").click(); toast("First decide your monthly budget"); return; }
-    if (!which){   // both done: let them send one again
-      var opts = [];
-      if (mn.exp) opts.push({label:"Expenses " + fmt(mn.exp) + " → spending", cls:"primary", k:"exp"});
-      if (mn.sav) opts.push({label:"Savings " + fmt(mn.sav) + " → savings", cls:opts.length ? "" : "primary", k:"sav"});
-      var a = await choose(monthName(mk) + "'s money was already added", "Send one of them again?", opts);
-      if (a < 0) return; which = opts[a].k;
+    var mn = monthlyNext(), mk = mn.mk, which = this.getAttribute("data-kind") || mn.next || "exp";
+    if (!(which === "sav" ? mn.savList : mn.expList).length){ $("budgetBtn").click(); toast("First decide your monthly budget"); return; }
+    if (which === "sav" ? mn.savDone : mn.expDone){
+      if (!(await ask(which === "sav" ? monthName(mk) + "'s savings were already sent. Send them again?" : monthName(mk) + "'s money was already added. Send it again?", "Send again"))) return;
     }
     var sav = which==="sav", list = sav ? mn.savList : mn.expList, total = sav ? mn.sav : mn.exp;
     if (!(await needBank(sav))) return;
     var c = await choose((sav ? "Save " : "Add ") + monthName(mk) + "'s money",
       "Send " + fmt(total) + " from your main account to your " + acctName(sav) + " (" + acctFor(sav).upi + "). It is split: " +
       list.map(function(w){ return w.name + " " + fmt(+w.monthly); }).join(", ") + "." +
-      (!sav && mn.sav && !mn.savDone ? " After this, send " + fmt(mn.sav) + " to your savings account." : ""),
+      (!sav && mn.sav && !mn.savDone ? " After this, save " + fmt(mn.sav) + " from the Savings tab." : ""),
       [{label:"Transfer " + fmt(total) + " with UPI", cls:"primary"}]);
     if (c!==0) return;
     startTopup(list.map(function(w){ return {walletId:w.id, amount:+w.monthly}; }), monthName(mk) + (sav ? " savings" : " money"), sav ? mk + "-sav" : mk);
@@ -2637,7 +2643,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 53;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 54;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
