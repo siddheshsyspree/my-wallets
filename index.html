@@ -549,7 +549,7 @@ applyTheme();
   </div>
 
   <div class="sum" id="sumCard">
-    <div class="lbl">Left to spend</div>
+    <div class="lbl">In your wallets</div>
     <div class="amt" id="total">₹0</div>
     <div class="pills"><span class="pl red">Spent <b id="spentMonth">₹0</b></span><span class="pl green">Saved <b id="savedTotal">₹0</b></span></div>
   </div>
@@ -1024,7 +1024,7 @@ applyTheme();
   function render(){
     requestAnimationFrame(function(){ fitBtns(); });
     var mk = monthKey();
-    var total = ofType("expense").reduce(function(s,w){ return s+balance(w.id); },0);   // left to spend
+    var total = ofType("expense").reduce(function(s,w){ return s+balance(w.id); },0);   // in your (expense) wallets
     var plan = state.wallets.reduce(function(s,w){ return s+(+w.monthly||0); },0);
     $("monthLbl").textContent = monthName(mk) + " " + mk.slice(0,4);
     countTo($("total"), total);
@@ -2571,7 +2571,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 50;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 51;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
