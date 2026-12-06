@@ -206,6 +206,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .btn,.go{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .btns .btn{padding-left:8px;padding-right:8px}
 .btns .btn.primary,.btns .btn.dangerfill{flex:1.6}
+.btns.even .btn{flex:1 1 0}
 .quick{flex-wrap:nowrap}
 .quick button{flex:1;min-width:0;white-space:nowrap;padding:8px 4px}
 @media (max-width:360px){.btn{font-size:14px}.btn.scan{gap:8px;padding:14px 10px}.btns{gap:8px}}
@@ -963,7 +964,7 @@ applyTheme();
   <h3>Monthly report</h3>
   <select id="rptM" aria-label="Month"></select>
   <div class="rptprev"><img id="rptImg" alt="Monthly report preview"></div>
-  <div class="btns"><button type="button" class="btn" id="rptSave">Download</button><button type="button" class="btn primary" id="rptShare">Share</button></div>
+  <div class="btns even"><button type="button" class="btn" id="rptSave">Download</button><button type="button" class="btn primary" id="rptShare">Share</button></div>
   <div class="btns" style="margin-top:10px"><button type="button" class="btn" data-close>Close</button></div>
 </div></dialog>
 
@@ -2865,7 +2866,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 60;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 61;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
