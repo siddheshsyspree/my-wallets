@@ -424,6 +424,15 @@ body{background:#f6f7fb}
 .gtot span{color:var(--muted);font-size:14px;font-weight:600}
 .gtot b{font-size:22px;font-weight:800}
 .btn:disabled{opacity:.5}
+.rptopen{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;text-align:left;color:var(--ink)}
+.rptopen .i{width:22px;height:22px;color:var(--accent);flex:none}
+.rptopen span{flex:1;min-width:0}
+.rptopen b{display:block;font-size:14.5px}
+.rptopen small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.rptopen .chev{width:18px;height:18px;color:#a0a6b4}
+#rptM{margin-top:4px}
+.rptprev{margin-top:12px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#f4f5f7;max-height:52vh;overflow-y:auto}
+.rptprev img{display:block;width:100%}
 .htabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ea580c;margin-left:6px;vertical-align:3px}
 .tab-exp .sav-only,.tab-sav .exp-only{display:none!important}
 .home-tabbed .sec.exp-only h2,.home-tabbed .sec.sav-only h2{display:none}
@@ -809,6 +818,7 @@ applyTheme();
   <input id="actQ" type="search" autocomplete="off" placeholder="Search payee, note or amount" aria-label="Search activity">
   <div class="chips" id="actW"></div>
   <select id="actM" aria-label="Month"></select>
+  <button type="button" class="rptopen" id="rptOpen"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span><b>Monthly report</b><small>Spent, saved and each wallet, as an image</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
   <div class="acttot" id="actTot"></div>
   <div class="list card" id="actList" style="margin-top:12px"></div>
   <p class="hint" id="actSum" style="text-align:center"></p>
@@ -949,6 +959,14 @@ applyTheme();
 </div></dialog>
 
 <!-- Choice of several actions -->
+<dialog id="rptDlg"><div class="dlg">
+  <h3>Monthly report</h3>
+  <select id="rptM" aria-label="Month"></select>
+  <div class="rptprev"><img id="rptImg" alt="Monthly report preview"></div>
+  <div class="btns"><button type="button" class="btn" id="rptSave">Download</button><button type="button" class="btn primary" id="rptShare">Share</button></div>
+  <div class="btns" style="margin-top:10px"><button type="button" class="btn" data-close>Close</button></div>
+</div></dialog>
+
 <dialog id="chooseDlg"><div class="dlg">
   <h3 id="cTitle"></h3>
   <p class="hint" id="cMsg"></p>
@@ -1229,7 +1247,8 @@ applyTheme();
           (m && sp > m ? '<span class="over">over ' + fmt(sp - m) + '</span>' : '') + '</span></div>';
       }).join("");
       out.push('<div class="ncard"><div class="hd"><b>' + esc(monthName(pmk)) + ' summary</b>' + x("sum-" + pmk) + '</div>' +
-        '<div class="two"><div><small>Spent</small><b>' + fmt(spent) + '</b></div><div><small>Saved</small><b style="color:var(--green)">' + fmt(saved) + '</b></div></div>' + rows + '</div>');
+        '<div class="two"><div><small>Spent</small><b>' + fmt(spent) + '</b></div><div><small>Saved</small><b style="color:var(--green)">' + fmt(saved) + '</b></div></div>' + rows +
+        '<button type="button" class="btn go" data-rpt="' + pmk + '">See full report</button></div>');
     }
     // weekly check-in: Sundays
     if (now.getDay()===0 && state.tx.length && !state.seen["wk-" + today()]){
@@ -1250,6 +1269,7 @@ applyTheme();
   $("notes").addEventListener("click", function(e){
     var s = e.target.closest("[data-seen]");
     if (s){ state.seen[s.getAttribute("data-seen")] = 1; save(); renderNotes(); return; }
+    var rp = e.target.closest("[data-rpt]"); if (rp){ openReport(rp.getAttribute("data-rpt")); return; }
     if (e.target.closest('[data-go="monthly"]')){
       var k = monthlyNext().next || "exp";
       if (homeTab !== k){ homeTab = k; localStorage.setItem("trackpot-tab", k); render(); }
@@ -1982,6 +2002,125 @@ applyTheme();
       }).catch(function(){});
     }, true);
   });
+  // ---------- monthly report (image) ----------
+  function reportMonths(){
+    var ks = {}; state.tx.forEach(function(t){ ks[monthKey(t.date)] = 1; }); ks[monthKey()] = 1;
+    return Object.keys(ks).sort().reverse();
+  }
+  function reportPng(mk, jpg){
+    var F = '"Plus Jakarta Sans", Arial, sans-serif', W = 1080, P = 72;
+    var mtx = state.tx.filter(function(t){ return monthKey(t.date) === mk; });
+    var spent = spentIn(null, mk);
+    var exp = ofType("expense").map(function(w){
+      var sp = spentIn(w.id, mk), add = addedIn(w.id, mk), bud = Math.max(add, +w.monthly || 0);
+      return {w:w, sp:sp, bud:bud};
+    }).filter(function(r){ return r.sp || r.bud; });
+    var sav = ofType("savings").map(function(w){ return {w:w, add:addedIn(w.id, mk), bal:balance(w.id), gi:goalInfo(w)}; })
+      .filter(function(r){ return r.add || r.bal; });
+    var saved = round2(sav.reduce(function(s,r){ return s + r.add; }, 0));
+    var places = {};
+    mtx.forEach(function(t){ if (t.kind !== "spend") return; var k = t.payee || t.note || t.upi || "UPI"; places[k] = round2((places[k] || 0) + t.amount); });
+    var top = Object.keys(places).map(function(k){ return {k:k, v:places[k]}; }).sort(function(a,b){ return b.v - a.v; }).slice(0, 3);
+    var nPay = mtx.filter(function(t){ return t.kind === "spend"; }).length;
+    var secH = function(n, rowH){ return n ? 90 + n * rowH + 30 : 0; };
+    var H = P + 150 + 230 + 40 + secH(exp.length, 112) + secH(sav.length, 96) + secH(top.length, 74) + (exp.length || sav.length || top.length ? 0 : 120) + 90 + P;
+    var c = document.createElement("canvas"), x = c.getContext("2d"); c.width = W; c.height = H;
+    function rr(X, Y, w, h, r){ x.beginPath(); x.moveTo(X+r, Y); x.arcTo(X+w, Y, X+w, Y+h, r); x.arcTo(X+w, Y+h, X, Y+h, r); x.arcTo(X, Y+h, X, Y, r); x.arcTo(X, Y, X+w, Y, r); x.closePath(); }
+    function fit(t, maxW){ t = String(t); if (x.measureText(t).width <= maxW) return t; while (t.length > 1 && x.measureText(t + "…").width > maxW) t = t.slice(0, -1); return t + "…"; }
+    var accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#0f766e";
+    x.fillStyle = "#f4f5f7"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#ffffff"; rr(P/2, P/2, W-P, H-P, 44); x.fill();
+    var y = P + 52; x.textBaseline = "alphabetic";
+    x.textAlign = "left"; x.fillStyle = "#64748b"; x.font = "700 30px " + F; x.fillText("Trackpot · Monthly report", P + 24, y);
+    y += 70; x.fillStyle = "#0f172a"; x.font = "800 64px " + F; x.fillText(monthName(mk) + " " + mk.slice(0,4), P + 24, y);
+    y += 40;
+    // spent / saved tiles
+    var tw = (W - 2*P - 48 - 24) / 2;
+    [[ "Spent", spent, "#fdecec", "#b42318", nPay + (nPay === 1 ? " payment" : " payments") ], [ "Saved", saved, "#e7f7ee", "#137a43", sav.length ? sav.length + (sav.length === 1 ? " goal" : " goals") : "" ]].forEach(function(t, i){
+      var X = P + 24 + i * (tw + 24);
+      x.fillStyle = t[2]; rr(X, y, tw, 190, 30); x.fill();
+      x.fillStyle = t[3]; x.font = "700 30px " + F; x.fillText(t[0], X + 32, y + 56);
+      x.fillStyle = "#0f172a"; x.font = "800 56px " + F; x.fillText(fit(fmt(t[1]), tw - 64), X + 32, y + 124);
+      x.fillStyle = "#64748b"; x.font = "500 26px " + F; x.fillText(t[4], X + 32, y + 164);
+    });
+    y += 230;
+    function head(t){ y += 40; x.textAlign = "left"; x.fillStyle = "#0f172a"; x.font = "800 36px " + F; x.fillText(t, P + 24, y + 20); y += 50; }
+    if (exp.length){
+      head("Spending wallets");
+      exp.forEach(function(r){
+        var over = r.bud && r.sp > r.bud;
+        x.textAlign = "left"; x.fillStyle = "#0f172a"; x.font = "700 32px " + F; x.fillText(fit(r.w.icon + " " + r.w.name, 560), P + 24, y + 44);
+        x.textAlign = "right"; x.font = "800 32px " + F; x.fillStyle = over ? "#b42318" : "#0f172a"; x.fillText(fmt(r.sp), W - P - 24, y + 44);
+        x.fillStyle = "#64748b"; x.font = "500 24px " + F; x.fillText(r.bud ? (over ? "over by " + fmt(r.sp - r.bud) : "of " + fmt(r.bud)) : "no budget", W - P - 24, y + 78);
+        var bw = W - 2*P - 48 - 260; x.fillStyle = "#eef0f4"; rr(P + 24, y + 66, bw, 14, 7); x.fill();
+        var pc = r.bud ? Math.min(1, r.sp / r.bud) : 0; if (pc > 0){ x.fillStyle = over ? "#dc2626" : (r.w.color || accent); rr(P + 24, y + 66, Math.max(14, bw * pc), 14, 7); x.fill(); }
+        y += 112;
+      });
+      y += 30;
+    }
+    if (sav.length){
+      head("Savings goals");
+      sav.forEach(function(r){
+        x.textAlign = "left"; x.fillStyle = "#0f172a"; x.font = "700 32px " + F; x.fillText(fit(r.w.icon + " " + r.w.name, 560), P + 24, y + 44);
+        x.fillStyle = "#64748b"; x.font = "500 24px " + F; x.fillText(r.gi ? fmt(r.bal) + " of " + fmt(r.gi.goal) + " (" + Math.floor(r.gi.pct) + "%)" : "Total " + fmt(r.bal), P + 24, y + 80);
+        x.textAlign = "right"; x.fillStyle = "#137a43"; x.font = "800 32px " + F; x.fillText("+" + fmt(r.add), W - P - 24, y + 44);
+        y += 96;
+      });
+      y += 30;
+    }
+    if (top.length){
+      head("Where you spent most");
+      top.forEach(function(r, i){
+        x.textAlign = "left"; x.fillStyle = "#0f172a"; x.font = "600 30px " + F; x.fillText(fit((i + 1) + ".  " + r.k, 700), P + 24, y + 40);
+        x.textAlign = "right"; x.font = "800 30px " + F; x.fillText(fmt(r.v), W - P - 24, y + 40);
+        y += 74;
+      });
+      y += 30;
+    }
+    if (!exp.length && !sav.length && !top.length){ x.textAlign = "center"; x.fillStyle = "#64748b"; x.font = "500 32px " + F; x.fillText("No activity this month", W/2, y + 70); y += 120; }
+    x.textAlign = "center"; x.fillStyle = "#94a3b8"; x.font = "500 26px " + F;
+    x.fillText("Made with Trackpot on " + new Date().toLocaleDateString("en-IN", {day:"numeric", month:"short", year:"numeric"}), W/2, H - P - 10);
+    return jpg ? c.toDataURL("image/jpeg", 0.92) : c.toDataURL("image/png");
+  }
+  function withReportFonts(fn){
+    var go = function(){ try { fn(); } catch(e){ toast("Couldn't make the report"); } };
+    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 40px "Plus Jakarta Sans"'), document.fonts.load('500 30px "Plus Jakarta Sans"')]).then(go, go);
+    else go();
+  }
+  function drawReport(){ withReportFonts(function(){ $("rptImg").src = reportPng($("rptM").value, true); }); }
+  function openReport(mk){
+    var ms = reportMonths();
+    $("rptM").innerHTML = ms.map(function(k){ return '<option value="'+k+'">'+esc(monthName(k) + " " + k.slice(0,4))+'</option>'; }).join("");
+    $("rptM").value = mk && ms.indexOf(mk) >= 0 ? mk : ms[0];
+    document.querySelectorAll("dialog[open]").forEach(function(d){ d.close(); });
+    open($("rptDlg")); drawReport();
+  }
+  $("rptM").addEventListener("change", drawReport);
+  $("rptOpen").addEventListener("click", function(){ openReport($("actM").value || monthKey()); });
+  function reportName(jpg){ return "trackpot-report-" + $("rptM").value + (jpg ? ".jpg" : ".png"); }
+  $("rptSave").addEventListener("click", function(){
+    withReportFonts(function(){
+      var url = reportPng($("rptM").value, false), name = reportName(), b64 = url.split(",")[1];
+      if (appImg){
+        var r = "share"; try { r = WalletsApp.saveImage(name, b64); } catch(e){}
+        if (r==="ok") toast("Saved to Downloads › " + appName()); else WalletsApp.shareImage(name, b64);
+        return;
+      }
+      downloadUrl(url, name); toast("Report downloaded");
+    });
+  });
+  $("rptShare").addEventListener("click", function(){
+    withReportFonts(function(){
+      var url = reportPng($("rptM").value, true), name = reportName(true), b64 = url.split(",")[1];
+      if (appImg){ WalletsApp.shareImage(name, b64); return; }
+      fetch(url).then(function(r){ return r.blob(); }).then(function(blob){
+        var file = new File([blob], name, {type:"image/jpeg"});
+        if (navigator.canShare && navigator.canShare({files:[file]})) return navigator.share({files:[file], title:"Monthly report"});
+        downloadUrl(url, name); toast("Sharing isn't supported here, so it was downloaded");
+      }).catch(function(){});
+    });
+  });
+
   function when(t){
     var d = new Date(t.paidAt || t.ts || (t.date + "T12:00"));
     return d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}) + ", " + d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
@@ -2726,7 +2865,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 59;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 60;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
