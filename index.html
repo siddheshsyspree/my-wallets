@@ -392,6 +392,12 @@ body{background:#f6f7fb}
 .sum .amt{font-size:clamp(34px,10vw,42px);font-weight:800;letter-spacing:-1.2px;line-height:1.15;font-variant-numeric:tabular-nums}
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .sumtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sum{padding:22px 20px 20px;min-height:178px;display:flex;flex-direction:column}
+.sumbar{height:9px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:auto}
+.sumbar i{display:block;height:100%;border-radius:99px;background:#fff;transition:width .6s ease}
+.sumbar[hidden]{display:none}
+.sumfoot{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.85)}
+.amtrow{margin:4px 0 16px}
 .sumtag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;white-space:nowrap}
 .amtrow{display:flex;align-items:center;gap:10px}
 .amtrow .mask{display:none}
@@ -577,7 +583,8 @@ applyTheme();
     <div class="sumtop"><span class="lbl" id="sumLbl">In your wallets</span><span class="sumtag" id="sumTag" hidden></span></div>
     <div class="amtrow"><span class="amt" id="total">₹0</span><span class="amt mask" aria-label="Amount hidden">₹ ••••</span>
       <button type="button" class="eye" id="eyeBtn" aria-label="Hide amount"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="eo" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle class="eo" cx="12" cy="12" r="3"/><path class="ec" d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24M1 1l22 22"/></svg></button></div>
-    <div class="pills" id="sumPills"></div>
+    <div class="sumbar" id="sumBar"><i></i></div>
+    <div class="sumfoot"><span id="sumL"></span><span id="sumR"></span></div>
   </div>
 
 
@@ -1075,9 +1082,21 @@ applyTheme();
     $("hello").textContent = (hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening") + (nm ? ", " + nm : "");
     $("sumLbl").textContent = sav ? "Total saved" : "In your wallets";
     var nGoals = ofType("savings").length, savAdded = round2(ofType("savings").reduce(function(s,w){ return s + addedIn(w.id, mk); }, 0));
-    $("sumPills").innerHTML = sav
-      ? '<span class="pl green">+' + fmt(savAdded) + ' this month</span>' + (nGoals ? '<span class="pl green">' + nGoals + (nGoals===1 ? ' goal' : ' goals') + '</span>' : '')
-      : '<span class="pl red">Spent <b>' + fmt(spentIn(null, mk)) + '</b></span>';
+    // bar: Expenses = money left of this month's budget; Savings = saved of goal targets
+    var barMax, barVal, footR;
+    if (sav){
+      var goalSum = ofType("savings").reduce(function(s,w){ return s + (+w.goal||0); }, 0);
+      barMax = goalSum; barVal = ofType("savings").reduce(function(s,w){ return s + (+w.goal ? Math.min(balance(w.id), +w.goal) : 0); }, 0);
+      $("sumL").textContent = "+" + fmt(savAdded) + " this month";
+      footR = goalSum ? "Goals " + fmt(goalSum) : nGoals ? nGoals + (nGoals===1 ? " goal" : " goals") : "";
+    } else {
+      barMax = ofType("expense").reduce(function(s,w){ return s + lowBase(w); }, 0); barVal = total;
+      $("sumL").textContent = "Spent " + fmt(spentIn(null, mk));
+      footR = barMax ? "Budget " + fmt(barMax) : "";
+    }
+    $("sumR").textContent = footR;
+    $("sumBar").hidden = !(barMax > 0);
+    $("sumBar").firstChild.style.width = (barMax > 0 ? Math.max(0, Math.min(100, barVal / barMax * 100)) : 0).toFixed(1) + "%";
     var dts = sav ? "" : daysToSalary();
     $("sumTag").hidden = !dts; $("sumTag").textContent = dts;
     $("sumCard").classList.toggle("hide", hideAmt);
@@ -2643,7 +2662,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 54;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 55;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
