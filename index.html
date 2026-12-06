@@ -411,6 +411,17 @@ body{background:#f6f7fb}
 .htabs{display:flex;background:var(--soft);border-radius:16px;padding:4px;margin:20px 0 0}
 .htabs button{flex:1;border:0;background:none;border-radius:12px;padding:10px 0;font-size:14px;font-weight:700;color:var(--muted)}
 .htabs button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(15,23,42,.1)}
+.gpick{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:16px;padding:13px 14px;background:var(--soft);text-align:left;font-size:15px;color:var(--ink)}
+.gpick .ck{width:22px;height:22px;border-radius:7px;border:2px solid #b8bfcc;background:var(--card);flex:none;display:grid;place-items:center}
+.gpick.on .ck{background:var(--accent);border-color:var(--accent)}
+.gpick.on .ck::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.gpick:not(.on){opacity:.6}
+.gpick .gn{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gpick b{font-weight:800}
+.gtot{display:flex;justify-content:space-between;align-items:baseline;padding:8px 4px 0;border-top:1px solid var(--line);margin-top:2px}
+.gtot span{color:var(--muted);font-size:14px;font-weight:600}
+.gtot b{font-size:22px;font-weight:800}
+.btn:disabled{opacity:.5}
 .htabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ea580c;margin-left:6px;vertical-align:3px}
 .tab-exp .sav-only,.tab-sav .exp-only{display:none!important}
 .home-tabbed .sec.exp-only h2,.home-tabbed .sec.sav-only h2{display:none}
@@ -1313,6 +1324,36 @@ applyTheme();
     });
   }
 
+  // Save the month's money: tick which goals get their monthly amount. Resolves to the ticked goals, or null.
+  function pickGoals(list, mk){
+    return new Promise(function(res){
+      var d = $("chooseDlg"), on = {}, done = false;
+      list.forEach(function(w){ on[w.id] = true; });
+      $("cTitle").textContent = "Save " + monthName(mk) + "'s money";
+      $("cMsg").textContent = "Which goals this month? It goes from your main account to your savings account (" + acctFor(true).upi + ").";
+      function draw(){
+        var tot = list.reduce(function(s,w){ return s + (on[w.id] ? +w.monthly : 0); }, 0);
+        $("cBtns").innerHTML = list.map(function(w){
+          return '<button type="button" class="gpick' + (on[w.id] ? ' on' : '') + '" data-id="' + w.id + '" role="checkbox" aria-checked="' + !!on[w.id] + '">' +
+            '<span class="ck"></span><span class="gn">' + esc(w.icon + " " + w.name) + '</span><b>' + fmt(+w.monthly) + '</b></button>';
+        }).join("") +
+          '<div class="gtot"><span>Total</span><b>' + fmt(tot) + '</b></div>' +
+          '<button type="button" class="btn primary" data-go="1"' + (tot > 0 ? '' : ' disabled') + '>' + (tot > 0 ? 'Transfer ' + fmt(tot) + ' with UPI' : 'Tick a goal') + '</button>' +
+          '<button type="button" class="btn" data-go="0">Cancel</button>';
+        requestAnimationFrame(function(){ fitBtns(d); });
+      }
+      $("cBtns").onclick = function(e){
+        var g = e.target.closest(".gpick");
+        if (g){ var id = g.getAttribute("data-id"); on[id] = !on[id]; draw(); return; }
+        var b = e.target.closest("[data-go]"); if (!b || b.disabled) return;
+        done = true; d.close();
+        res(b.getAttribute("data-go") === "1" ? list.filter(function(w){ return on[w.id]; }) : null);
+      };
+      d.onclose = function(){ if (!done) res(null); };
+      draw(); open(d);
+    });
+  }
+
   // Money only enters wallets by a real UPI transfer, so the wallets bank account must be set.
   function acctFor(sav){ return sav ? state.saveBank : state.bank; }
   function acctName(sav){ return sav ? "savings account" : "spending account"; }
@@ -1490,6 +1531,12 @@ applyTheme();
     }
     var sav = which==="sav", list = sav ? mn.savList : mn.expList, total = sav ? mn.sav : mn.exp;
     if (!(await needBank(sav))) return;
+    if (sav && list.length > 1){   // savings: tick which goals get money this month
+      var picked = await pickGoals(list, mk);
+      if (!picked) return;
+      startTopup(picked.map(function(w){ return {walletId:w.id, amount:+w.monthly}; }), monthName(mk) + " savings", mk + "-sav");
+      return;
+    }
     var c = await choose((sav ? "Save " : "Add ") + monthName(mk) + "'s money",
       "Send " + fmt(total) + " from your main account to your " + acctName(sav) + " (" + acctFor(sav).upi + "). It is split: " +
       list.map(function(w){ return w.name + " " + fmt(+w.monthly); }).join(", ") + "." +
@@ -2662,7 +2709,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 55;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 56;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
