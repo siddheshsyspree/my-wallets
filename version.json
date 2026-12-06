@@ -1,6 +1,6 @@
 {
-  "web": 47,
-  "notes": "Sign in with email code; wallets saved to your account",
+  "web": 48,
+  "notes": "Only UPI-app-confirmed payments are recorded; SMS entries removed",
   "apk": 6,
   "apkName": "1.5",
   "apkUrl": "https://github.com/siddheshsyspree/my-wallets/releases/latest/download/MyWallets.apk",

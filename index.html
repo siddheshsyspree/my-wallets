@@ -291,6 +291,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 #utrIn{width:100%;resize:vertical;min-height:80px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card);color:var(--ink)}
 .utrmsg{font-size:13px;margin:8px 0 0;color:var(--red)}
 .utrmsg.ok{color:var(--muted)}
+.rvnote{margin:16px 0 0;padding:12px 14px;border-radius:14px;background:#fef3c7;color:#92400e;font-size:13px;line-height:1.45}
 .rc-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
 .rc-acts button{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:13px;font-weight:700;font-size:14.5px;background:var(--accent-soft);color:var(--accent)}
 .rc-row button{border:0;background:var(--accent-soft);color:var(--accent);font-weight:700;border-radius:8px;padding:4px 8px;font-size:12px;margin-left:6px}
@@ -765,11 +766,8 @@ applyTheme();
   <div class="rvqr" id="rvQr"></div>
   <div class="rvupi" id="rvUpi"></div>
   <div class="btns" style="margin-top:12px"><button type="button" class="btn" id="rvCopy">Copy UPI ID</button><button type="button" class="btn primary" id="rvShare">Share QR</button></div>
-  <h4 style="margin:20px 0 4px">Got the money?</h4>
-  <p class="hint">Share the bank's credit SMS to <span class="appn">Trackpot</span>, or paste it below. It is checked before anything is recorded.</p>
-  <textarea id="rvSms" rows="3" autocomplete="off" placeholder="Paste the bank SMS here"></textarea>
-  <p class="utrmsg" id="rvMsg" hidden></p>
-  <div class="btns"><button type="button" class="btn" data-close>Close</button><button type="button" class="btn primary" id="rvCheck">Check &amp; record</button></div>
+  <p class="rvnote">Money people send you this way isn't added to the wallet, because Trackpot can't confirm it. To fill a wallet, use <b>Add money</b>.</p>
+  <div class="btns"><button type="button" class="btn" data-close>Close</button></div>
 </div></dialog>
 
 <dialog id="rcptDlg"><div class="dlg">
@@ -941,6 +939,8 @@ applyTheme();
   }
   var state;
   try { state = JSON.parse(localStorage.getItem(KEY)) || defaults(); } catch(e){ state = defaults(); }
+  function strictTx(st){ if (st && st.tx) st.tx = st.tx.filter(function(t){ return t.kind==="move" || t.verified==="app"; }); return st; }
+  strictTx(state);
   lastBody = bodyOf(state);
   state.payees = state.payees || []; state.monthlyDone = state.monthlyDone || {}; state.seen = state.seen || {};
   (function dropSamples(){
@@ -1223,13 +1223,21 @@ applyTheme();
     return false;
   }
 
+  // only the Android app gets the UPI app's result, so paying from a browser can't be confirmed
+  async function needApp(){
+    if (appVerify) return true;
+    if (await ask("Payments can be made only in the Trackpot Android app. It gets a confirmation from your UPI app, so every payment shown here is real.", "Get the app"))
+      location.href = "https://github.com/siddheshsyspree/my-wallets/releases/latest/download/MyWallets.apk";
+    return false;
+  }
   function busy(){
     if (!state.pending) return false;
     document.querySelectorAll("dialog[open]").forEach(function(d){ d.close(); });
     showPaid(); toast("Finish or cancel this payment first");
     return true;
   }
-  function startTopup(items, note, monthly, date){
+  async function startTopup(items, note, monthly, date){
+    if (!(await needApp())) return;
     if (busy()) return;
     var sav = isSav(wallet(items[0].walletId)), ac = acctFor(sav);   // one account per transfer
     state.pending = {kind:"topup", items:items, monthly:monthly || null, startedAt:Date.now(), sav:sav,
@@ -1609,6 +1617,7 @@ applyTheme();
     if (isFrozen(w)){ toast(w.name + " is frozen till the end of " + monthName(monthKey())); return; }
     if (!UPI_RE.test(upi)){ toast("That UPI ID doesn't look right (should be like name@bank)"); return; }
     if (!(amt>0)){ toast("Enter an amount"); return; }
+    if (!(await needApp())) return;
     if (busy()) return;
     var bal = balance(w.id);
     if (amt > bal && !(await ask("Only " + fmt(bal) + " left in " + w.name + ". Pay anyway? The wallet will go below zero.", "Pay anyway"))) return;
@@ -1641,20 +1650,10 @@ applyTheme();
   var appSms = !!(window.WalletsApp && typeof WalletsApp.recentSms === "function");   // only 1.2 (Play Protect blocks it)
   var appImg = !!(window.WalletsApp && typeof WalletsApp.saveImage === "function");    // receipt image save/share
   var PAID_STATE = {
-    wait: appVerify
-      ? ["wait", "Waiting for your UPI app", "Finish the payment there. It is recorded automatically only when the UPI app confirms success."]
-      : ["wait", "Not recorded yet", "This browser can't read the result from your UPI app. After paying, paste your bank's debit SMS below to confirm. Nothing is recorded until then."],
+    wait: ["wait", "Waiting for your UPI app", "Finish the payment there. It is recorded only when the UPI app confirms success."],
     FAILURE: ["bad", "Payment failed", "Your UPI app reported a failure, so nothing was recorded and no money moved. Try again — if GPay fails, pick PhonePe, Paytm or BHIM."],
-    PENDING: appSms
-      ? ["wait", "Bank is still processing", "Nothing is recorded yet. When your bank sends the debit SMS, the app confirms it automatically."]
-      : appVerify
-      ? ["wait", "Bank is still processing", "Nothing is recorded yet. When your bank's debit SMS arrives, share it to " + appName() + " (or paste it below) to confirm."]
-      : ["wait", "Bank is still processing", "When your bank's debit SMS arrives, paste it below to confirm."],
-    NORESULT: appSms
-      ? ["wait", "No confirmation from the UPI app", "Nothing is recorded yet. If money was debited, your bank's SMS confirms it automatically, or enter the UPI reference number below. If GPay failed, try again with PhonePe, Paytm or BHIM."]
-      : appVerify
-      ? ["wait", "No confirmation from the UPI app", "Nothing was recorded. If money was debited, share your bank's SMS to " + appName() + " (or paste it below) to confirm. If GPay failed, try again with PhonePe, Paytm or BHIM."]
-      : ["wait", "No confirmation received", "Nothing was recorded. If money was debited, paste your bank's debit SMS below to confirm."]
+    PENDING: ["wait", "Bank is still processing", "Nothing was recorded, because the UPI app didn't confirm success. Trackpot can't check it later, so if it goes through it won't show here."],
+    NORESULT: ["wait", "No confirmation from the UPI app", "Nothing was recorded. Trackpot records a payment only when the UPI app confirms it. If GPay failed, try again with PhonePe, Paytm or BHIM."]
   };
   function showPaid(){
     var p = state.pending; if (!p) return;
@@ -1684,7 +1683,7 @@ applyTheme();
     $("paidApps").style.display = apps.length ? "" : "none";
     $("paidManual").hidden = appVerify;   // the app already shows Android's "Pay with" app list
     $("manualPay").hidden = appVerify;
-    $("utrBox").hidden = false;
+    $("utrBox").hidden = true; $("smsBox").hidden = true;
     $("utrHint").innerHTML = appSms
       ? "Enter the 12-digit <b>UPI Ref No.</b> / <b>UTR</b> from your UPI app or bank SMS. The app checks it against your bank's SMS before recording."
       : appVerify
@@ -1706,6 +1705,7 @@ applyTheme();
 
   function recordPaid(proof){
     var p = state.pending; if (!p) return;
+    if (!proof || proof.by !== "app") return;   // only the UPI app's own SUCCESS result counts
     var payId = uid();
     // the money always leaves your main account (pay and add money); the bank SMS gives its last digits
     var extra = {upi:p.upi, payee:p.name || "", date:p.date, ref:proof.ref || "", verified:proof.by, payId:payId,
@@ -2033,17 +2033,11 @@ applyTheme();
     verifySmsText($("utrIn").value);
   });
   // Android: a bank SMS shared to the app (Share → My Wallets)
-  window.onSharedText = function(text){
-    if (!state.pending && state.recv && wallet(state.recv.walletId)){   // a credit SMS for money being received
-      openReceive(state.recv.walletId, true); $("rvSms").value = text; checkReceived(); return;
-    }
-    if (!state.pending){ toast("No payment is waiting to be confirmed"); return; }
-    document.querySelectorAll("dialog[open]").forEach(function(d){ if (d.id!=="paidDlg") d.close(); });
-    showPaid(); $("utrBox").open = true; $("utrIn").value = text;
-    verifySmsText(text);
+  window.onSharedText = function(){
+    toast("Trackpot records a payment only when your UPI app confirms it, so shared SMS aren't used");
   };
   $("paidNo").addEventListener("click", async function(){
-    if (!(await ask("Cancel this payment? Nothing will be recorded. If money was already debited, confirm it with your bank SMS instead.", "Cancel payment"))) return;
+    if (!(await ask("Cancel this payment? Nothing will be recorded.", "Cancel payment"))) return;
     state.pending = null; save(); $("paidDlg").close(); toast("Payment cancelled · nothing recorded");
   });
 
@@ -2171,7 +2165,7 @@ applyTheme();
       if (!r.ok){ setSync("Not saved yet", true); return; }
       lastPull = Date.now();
       var cl = r.j && r.j[0] ? r.j[0].data : null;
-      var merged = cl ? mergeStates(state, cl) : state;
+      var merged = strictTx(cl ? mergeStates(state, cl) : state);
       if (JSON.stringify(merged) !== JSON.stringify(state)){
         state = merged; state.payees = state.payees || []; state.monthlyDone = state.monthlyDone || {}; state.seen = state.seen || {};
         lastBody = bodyOf(state); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
@@ -2434,7 +2428,7 @@ applyTheme();
     var r = new FileReader();
     r.onload = async function(){
       var d;
-      try { d = cleanBackup(JSON.parse(r.result)); }
+      try { d = strictTx(cleanBackup(JSON.parse(r.result))); }
       catch(e){ toast("That file is not a valid wallets backup"); return; }
       if (!(await ask("Replace everything on this phone with this backup?", "Replace"))) return;
       var old = state;
@@ -2523,10 +2517,9 @@ applyTheme();
     var ac = acctFor(isSav(w));
     state.recv = {walletId:w.id, startedAt:Date.now()}; save();
     $("rvTitle").textContent = "Receive into " + w.name;
-    $("rvHint").textContent = "Ask the person to scan this QR or pay your " + acctName(isSav(w)) + ". The money lands there and is added to " + w.name + ".";
+    $("rvHint").textContent = "Ask the person to scan this QR or pay your " + acctName(isSav(w)) + ". The money goes straight to that bank account.";
     $("rvUpi").textContent = ac.upi;
-    if (!keep){ $("rvAmt").value = ""; $("rvSms").value = ""; }
-    $("rvMsg").hidden = true;
+    if (!keep) $("rvAmt").value = "";
     document.querySelectorAll("dialog[open]").forEach(function(d){ if (d.id!=="rcvDlg") d.close(); });
     open($("rcvDlg"));
     drawReceiveQr();
@@ -2544,29 +2537,6 @@ applyTheme();
       copyText($("rvUpi").textContent);
     }).catch(function(){});
   });
-  $("rvSms").addEventListener("input", function(){ $("rvMsg").hidden = true; });
-  function rvMsg(t){ $("rvMsg").textContent = t; $("rvMsg").className = "utrmsg"; $("rvMsg").hidden = false; }
-  function checkReceived(){
-    var r = state.recv, w = r && wallet(r.walletId); if (!w) return;
-    var text = $("rvSms").value.trim();
-    if (!text){ rvMsg("Paste your bank's credit SMS first."); return; }
-    var m = parseSms({body:text});
-    var credit = /credited|received|deposited|\bcr\.?\b/i.test(text) && !/debited/i.test(text);
-    if (!m.utr){ rvMsg("No 12-digit UPI reference found. Paste the bank's credit SMS for this money."); return; }
-    if (isNaN(m.amount)){ rvMsg("No amount found in this SMS."); return; }
-    if (!credit){ rvMsg("This isn't a credit (money received) SMS. Use the SMS that says money was credited."); return; }
-    var want = round2(parseFloat($("rvAmt").value) || 0);
-    if (want > 0 && Math.abs(m.amount - want) > 0.005){ rvMsg("This SMS is for " + fmt(m.amount) + ", but you asked for " + fmt(want) + ". Nothing was recorded."); return; }
-    if (refUsed(m.utr)){ rvMsg("This SMS (ref " + m.utr + ") was already recorded."); return; }
-    var vpa = (text.match(/(?:from|by)\s+(?:vpa\s*[:\-]?\s*)?([a-z0-9.\-_]{2,}@[a-z][a-z0-9.\-]+)/i) || [])[1] || "";
-    var ac = acctFor(isSav(w));
-    if (vpa && ac && vpa.toLowerCase()===ac.upi.toLowerCase()) vpa = "";
-    addTx({walletId:w.id, dir:"in", amount:round2(m.amount), kind:"receive", date:today(), note:"Received" + (vpa ? " from " + vpa : ""),
-           upi:vpa || (ac ? ac.upi : ""), payee:vpa, ref:m.utr, verified:"smstext", fromAcct:m.acct || "", fromBank:m.bank || "", paidAt:Date.now()});
-    state.recv = null; save(); $("rcvDlg").close(); render();
-    showReceipt(state.tx[state.tx.length-1].id, true);
-  }
-  $("rvCheck").addEventListener("click", checkReceived);
   function toast(msg){ var t=$("toast"); t.textContent=msg;
     // shown in the top layer so it sits above open dialogs (scanner, sheets)
     if (t.showPopover){ try { t.hidePopover(); } catch(e){} try { t.showPopover(); } catch(e){} }
@@ -2583,7 +2553,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 47;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 48;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
