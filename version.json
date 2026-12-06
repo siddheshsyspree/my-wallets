@@ -1,6 +1,6 @@
 {
-  "web": 58,
-  "notes": "Wallet form heading follows Expense or Savings",
+  "web": 59,
+  "notes": "Reopening the app always loads the newest version",
   "apk": 6,
   "apkName": "1.5",
   "apkUrl": "https://github.com/siddheshsyspree/my-wallets/releases/latest/download/MyWallets.apk",
