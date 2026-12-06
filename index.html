@@ -205,8 +205,10 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 /* CTAs always one line: no wrapping, shrink on narrow screens / big phone font */
 .btn,.go{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .btns .btn{padding-left:8px;padding-right:8px}
+.btns .btn.primary,.btns .btn.dangerfill{flex:1.6}
+.quick{flex-wrap:nowrap}
+.quick button{flex:1;min-width:0;white-space:nowrap;padding:8px 4px}
 @media (max-width:360px){.btn{font-size:14px}.btn.scan{gap:8px;padding:14px 10px}.btns{gap:8px}}
-@media (max-width:330px){.btn{font-size:13px}}
 .emojis{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 .emojis button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:20px;padding:0}
 .emojis button.on{outline:2px solid var(--accent);background:var(--accent-soft)}
@@ -667,7 +669,7 @@ applyTheme();
 
 <!-- Amount form (add / move) -->
 <dialog id="amtDlg"><form class="dlg" id="amtForm">
-  <h3 id="aTitle"></h3>
+  <h3 id="amtTitle"></h3>
   <p class="hint" id="aHint"></p>
   <div class="money"><span>₹</span><input id="aAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="0" required aria-label="Amount"></div>
   <div class="quick" data-for="aAmount"><button type="button" data-v="100">+100</button><button type="button" data-v="500">+500</button><button type="button" data-v="1000">+1,000</button><button type="button" data-v="2000">+2,000</button></div>
@@ -1356,7 +1358,7 @@ applyTheme();
     if (m==="move" && !others.length){ toast("Create another expense wallet first"); return; }
     if (m==="add" && !(await needBank(isSav(w)))) return;
     mode = m;
-    $("aTitle").textContent = (m==="add" ? "Add money to " : "Move money from ") + w.name;
+    $("amtTitle").textContent = (m==="add" ? "Add money to " : "Move money from ") + w.name;
     $("aHint").textContent = m==="add"
       ? "Your UPI app opens to send this from your main account to your " + acctName(isSav(w)) + " (" + acctFor(isSav(w)).upi + ")."
       : "Both wallets are in your spending account, so no bank transfer is needed. Available: " + fmt(balance(w.id));
@@ -2569,7 +2571,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 49;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 50;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }

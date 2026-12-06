@@ -1,6 +1,6 @@
 {
-  "web": 49,
-  "notes": "Buttons always keep their label on one line",
+  "web": 50,
+  "notes": "Transfer with UPI button roomier, amount chips on one row, Add money title shows again",
   "apk": 6,
   "apkName": "1.5",
   "apkUrl": "https://github.com/siddheshsyspree/my-wallets/releases/latest/download/MyWallets.apk",
