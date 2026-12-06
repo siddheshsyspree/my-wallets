@@ -2206,6 +2206,7 @@ applyTheme();
       ? "Savings only receive money: it is sent to your savings account and never paid out."
       : "Expense wallets can pay by UPI, receive money and move money to other expense wallets.";
     $("wGoalBox").hidden = pickedType!=="savings";
+    $("wTitle").textContent = editing ? "Edit wallet" : (pickedType==="savings" ? "New savings wallet" : "New expense wallet");
     $("wMonthlyLbl").textContent = pickedType==="savings" ? "Save each month" : "Monthly budget";
     drawGoalNote();
     var have = state.wallets.map(function(x){ return x.name.toLowerCase(); });
@@ -2725,7 +2726,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 57;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 58;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
