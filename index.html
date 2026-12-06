@@ -57,6 +57,24 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .wfeat span{flex:none;width:36px;height:36px;border-radius:11px;background:#fff;color:var(--accent);display:grid;place-items:center}
 .wfeat svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .wfeat small{display:block;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.75);margin-top:1px}
+.auth{position:fixed;inset:0;z-index:59;background:var(--bg);display:flex;flex-direction:column;padding:calc(40px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom));overflow-y:auto}
+.auth[hidden]{display:none}
+.auth .alogo{width:52px;height:52px;border-radius:15px;box-shadow:0 10px 22px -12px rgba(15,118,110,.6)}
+.auth h2{margin:22px 0 6px;font-size:26px;font-weight:800;letter-spacing:-.6px}
+.auth .asub{margin:0 0 22px;color:var(--muted);font-size:14.5px;line-height:1.45}
+.auth input{background:var(--card);border-color:#d6dbe3}
+.auth input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.auth #aCode{font-size:26px;font-weight:800;letter-spacing:.5em;text-align:center;padding-left:calc(14px + .5em)}
+.auth .ahint{margin:8px 2px 0;font-size:12.5px;color:var(--muted)}
+.auth .alinks{display:flex;justify-content:space-between;margin-top:12px}
+.auth .alink{border:0;background:none;padding:6px 2px;color:var(--accent);font-weight:700;font-size:13.5px}
+.auth .alink:disabled{color:var(--muted)}
+.auth .sp{flex:1;min-height:24px}
+.auth .go{width:100%;border:0;border-radius:18px;padding:16px;background:var(--accent);color:var(--accent-ink);font-size:16px;font-weight:800}
+.auth .go:disabled{opacity:.6}
+.auth .anote{margin:12px 0 0;text-align:center;color:var(--muted);font-size:12.5px}
+.syncl{flex:none;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:#e7f7ee;color:#047857}
+.syncl.wait{background:#fef3c7;color:#b45309}
 @keyframes welIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.wlogo,.wel .brand,.wel .wsub,.wfeat li{animation:none}}
 .ver{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -589,6 +607,26 @@ applyTheme();
   <p class="note">Your real money stays in your bank</p>
 </div>
 
+<div class="auth" id="auth" hidden>
+  <img class="alogo" src="icon-192.png" alt="">
+  <h2 id="aTitle">Sign in</h2>
+  <p class="asub" id="aSub">Your wallets are saved to your account, so you never lose them.</p>
+  <div id="aStep1">
+    <label for="aEmail">Email</label>
+    <input id="aEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@gmail.com">
+    <p class="ahint">No password. We'll email you a code.</p>
+  </div>
+  <div id="aStep2" hidden>
+    <label for="aCode">Code</label>
+    <input id="aCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······">
+    <div class="alinks"><button type="button" class="alink" id="aBack">Change email</button><button type="button" class="alink" id="aResend">Resend code</button></div>
+  </div>
+  <p class="utrmsg" id="aMsg" hidden></p>
+  <div class="sp"></div>
+  <button type="button" class="go" id="aGo">Send code</button>
+  <p class="anote">Only you can see your wallets</p>
+</div>
+
 <nav class="nav"><div class="in">
   <button class="on" id="navHome"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
   <button id="budgetBtn"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.3A9 9 0 0 1 20.7 9H15z"/></svg>Budget</button>
@@ -794,6 +832,13 @@ applyTheme();
 
 <dialog id="menuDlg"><div class="dlg set">
   <h3>Settings</h3>
+  <div id="acctGrp">
+  <div class="glbl">Your account</div>
+  <div class="group">
+    <div class="grow"><span class="gic" style="background:#e2f3f0;color:#0f766e"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span class="gt">Signed in<small id="acctEmail"></small></span><span class="syncl" id="syncLbl">Saved</span></div>
+    <button class="grow" id="signOutBtn" type="button"><span class="gic" style="background:#fdecec;color:#b42318"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg></span><span class="gt">Sign out</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div>
+  </div>
   <div class="glbl">Accounts</div>
   <div class="group">
     <button class="grow" id="rowSpend" type="button"><span class="gic" style="background:#e2f3f0;color:#0f766e"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2M3 10h18"/></svg></span><span class="gt">Spending account<small id="rowSpendSub">Not set</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -809,7 +854,7 @@ applyTheme();
   </div>
   <div class="glbl">Backup</div>
   <div class="group">
-    <button class="grow" id="exportBtn" type="button"><span class="gic" style="background:#e6edfd;color:#1d4ed8"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><span class="gt">Download backup<small>Your data lives only on this phone</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button class="grow" id="exportBtn" type="button"><span class="gic" style="background:#e6edfd;color:#1d4ed8"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><span class="gt">Download backup<small>Save a copy of your wallets as a file</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
     <button class="grow" id="importBtn" type="button"><span class="gic" style="background:#e6edfd;color:#1d4ed8"><svg viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg></span><span class="gt">Restore from backup</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
   </div>
   <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -896,6 +941,7 @@ applyTheme();
   }
   var state;
   try { state = JSON.parse(localStorage.getItem(KEY)) || defaults(); } catch(e){ state = defaults(); }
+  lastBody = bodyOf(state);
   state.payees = state.payees || []; state.monthlyDone = state.monthlyDone || {}; state.seen = state.seen || {};
   (function dropSamples(){
     var sample = "Grocery:3000|Travel:2000|Entertainment:1000|Savings:5000";
@@ -907,7 +953,13 @@ applyTheme();
     // wallets made before the Expenses/Savings split
     state.wallets.forEach(function(w){ if (!w.type) w.type = /sav|invest|emergency|deposit|fund/i.test(w.name) ? "savings" : "expense"; });
   })();
-  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast("Could not save — download a backup"); } }
+  var lastBody = null;   // state without updatedAt, to tell real changes apart
+  function bodyOf(st){ var u = st.updatedAt; delete st.updatedAt; var b = JSON.stringify(st); if (u !== undefined) st.updatedAt = u; return b; }
+  function save(){
+    var b = bodyOf(state);
+    if (b !== lastBody){ lastBody = b; state.updatedAt = Date.now(); if (typeof cloudQueue === "function") cloudQueue(); }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast("Could not save — download a backup"); }
+  }
 
   function wallet(id){ return state.wallets.find(function(w){return w.id===id;}); }
   function isSav(w){ return !!w && w.type==="savings"; }
@@ -2047,6 +2099,159 @@ applyTheme();
   }
   $("wEmojis").addEventListener("click", function(e){ var b = e.target.closest("button"); if (b){ pickedIcon = b.textContent; drawEmojis(); } });
   // one-time welcome for someone opening the app for the very first time
+  // ---------- Sign in (email + code) and cloud save, via Supabase ----------
+  var SB_URL = "https://uonxbaodndzsluzookeo.supabase.co", SB_KEY = "sb_publishable_OufTrM825d01erDLoPuoUw_2IzctwcN";
+  var cloudOn = SB_KEY.indexOf("__") !== 0;
+  var AUTH_KEY = "trackpot-auth", DIRTY_KEY = "trackpot-dirty";
+  var auth = null; try { auth = JSON.parse(localStorage.getItem(AUTH_KEY)); } catch(e){}
+  function setAuth(a){ auth = a; if (a) localStorage.setItem(AUTH_KEY, JSON.stringify(a)); else localStorage.removeItem(AUTH_KEY); }
+  function sessionFrom(j){ return {at:j.access_token, rt:j.refresh_token, exp:Date.now() + (j.expires_in||3600)*1000, email:(j.user&&j.user.email)||"", uid:(j.user&&j.user.id)||""}; }
+  async function sb(path, method, body, bearer, extra){
+    var h = {apikey:SB_KEY, "Content-Type":"application/json"};
+    if (bearer) h.Authorization = "Bearer " + bearer;
+    if (extra) Object.keys(extra).forEach(function(k){ h[k] = extra[k]; });
+    var res = await fetch(SB_URL + path, {method:method||"GET", headers:h, body:body ? JSON.stringify(body) : undefined});
+    var txt = await res.text(), j = null; try { j = txt ? JSON.parse(txt) : null; } catch(e){}
+    return {ok:res.ok, status:res.status, j:j};
+  }
+  function sbErr(r){ var j = r.j || {}; return j.msg || j.error_description || j.message || j.error || ("Error " + r.status); }
+  // a fresh access token, or null (offline). Clears the session if the server says it's no longer valid.
+  async function token(){
+    if (!auth) return null;
+    if (Date.now() < auth.exp - 60000) return auth.at;
+    try {
+      var r = await sb("/auth/v1/token?grant_type=refresh_token", "POST", {refresh_token:auth.rt});
+      if (r.ok){ var a = sessionFrom(r.j); if (!a.email) a.email = auth.email; if (!a.uid) a.uid = auth.uid; setAuth(a); return a.at; }
+      if (r.status === 400 || r.status === 401){ var em = auth.email; setAuth(null); showAuth(em, "Please sign in again."); }
+    } catch(e){}
+    return null;
+  }
+  // ---- merge: history is never lost (union of payments); other settings come from the newer side
+  function mergeStates(loc, cl){
+    if (!cl) return loc;
+    var newer = (cl.updatedAt||0) > (loc.updatedAt||0) ? cl : loc, older = newer === cl ? loc : cl;
+    var out = JSON.parse(JSON.stringify(newer));
+    out.tx = out.tx || []; out.wallets = out.wallets || [];
+    var seenTx = {}; out.tx.forEach(function(t){ seenTx[t.id] = 1; });
+    (older.tx||[]).forEach(function(t){ if (!seenTx[t.id]){ out.tx.push(t); seenTx[t.id] = 1; } });
+    out.tx.sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
+    var seenW = {}; out.wallets.forEach(function(w){ seenW[w.id] = 1; });
+    (older.wallets||[]).forEach(function(w){ if (!seenW[w.id] && out.tx.some(function(t){ return t.walletId===w.id; })) out.wallets.push(w); });
+    out.monthlyDone = Object.assign({}, older.monthlyDone||{}, newer.monthlyDone||{});
+    out.seen = Object.assign({}, older.seen||{}, newer.seen||{});
+    if (!out.bank && older.bank) out.bank = older.bank;
+    if (!out.saveBank && older.saveBank) out.saveBank = older.saveBank;
+    out.updatedAt = Math.max(cl.updatedAt||0, loc.updatedAt||0);
+    return out;
+  }
+  function isEmptyState(st){ return !st || (!(st.wallets||[]).length && !(st.tx||[]).length && !st.bank && !st.saveBank); }
+  var syncing = false, pushTimer = null, lastPull = 0;
+  function setSync(t, wait){ var l = $("syncLbl"); if (l){ l.textContent = t; l.className = "syncl" + (wait ? " wait" : ""); } }
+  function cloudQueue(){
+    if (!cloudOn || !auth) return;
+    localStorage.setItem(DIRTY_KEY, "1"); setSync("Saving…", true);
+    clearTimeout(pushTimer); pushTimer = setTimeout(cloudPush, 1500);
+  }
+  async function cloudPush(){
+    if (!cloudOn || !auth) return false;
+    var t = await token(); if (!t){ setSync("Not saved yet", true); return false; }
+    try {
+      var r = await sb("/rest/v1/wallet_state?on_conflict=user_id", "POST", {user_id:auth.uid, data:state, updated_at:new Date().toISOString()}, t,
+                       {Prefer:"resolution=merge-duplicates,return=minimal"});
+      if (r.ok){ localStorage.removeItem(DIRTY_KEY); setSync("Saved"); return true; }
+    } catch(e){}
+    setSync("Not saved yet", true); return false;
+  }
+  async function cloudSync(){
+    if (!cloudOn || !auth || syncing) return;
+    syncing = true;
+    try {
+      var t = await token(); if (!t){ setSync("Not saved yet", true); return; }
+      var r = await sb("/rest/v1/wallet_state?select=data&user_id=eq." + encodeURIComponent(auth.uid), "GET", null, t);
+      if (!r.ok){ setSync("Not saved yet", true); return; }
+      lastPull = Date.now();
+      var cl = r.j && r.j[0] ? r.j[0].data : null;
+      var merged = cl ? mergeStates(state, cl) : state;
+      if (JSON.stringify(merged) !== JSON.stringify(state)){
+        state = merged; state.payees = state.payees || []; state.monthlyDone = state.monthlyDone || {}; state.seen = state.seen || {};
+        lastBody = bodyOf(state); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+        render();
+      }
+      if (!cl || JSON.stringify(merged) !== JSON.stringify(cl) || localStorage.getItem(DIRTY_KEY)) await cloudPush();
+      else setSync("Saved");
+    } catch(e){ setSync("Not saved yet", true); }
+    finally { syncing = false; }
+  }
+  // ---- sign-in screen
+  var aEmail = "", aCooldown = 0, aTimer = null;
+  function aMsg(t, ok){ var m = $("aMsg"); if (!t){ m.hidden = true; return; } m.textContent = t; m.className = "utrmsg" + (ok ? " ok" : ""); m.hidden = false; }
+  function aStep(n){
+    $("aStep1").hidden = n !== 1; $("aStep2").hidden = n !== 2;
+    $("aTitle").textContent = n === 1 ? "Sign in" : "Check your email";
+    $("aSub").textContent = n === 1 ? "Your wallets are saved to your account, so you never lose them." : "Enter the code we sent to " + aEmail + ". It can take a minute to arrive.";
+    $("aGo").textContent = n === 1 ? "Send code" : "Continue";
+    aMsg("");
+    setTimeout(function(){ (n === 1 ? $("aEmail") : $("aCode")).focus(); }, 50);
+  }
+  function showAuth(email, note){
+    if (!cloudOn) return;
+    $("auth").hidden = false; $("aEmail").value = email || ""; $("aCode").value = "";
+    aStep(1); if (note) aMsg(note, true);
+  }
+  function tickResend(){
+    var b = $("aResend"), left = Math.ceil((aCooldown - Date.now())/1000);
+    if (left > 0){ b.disabled = true; b.textContent = "Resend in " + left + "s"; aTimer = setTimeout(tickResend, 1000); }
+    else { b.disabled = false; b.textContent = "Resend code"; }
+  }
+  async function sendCode(){
+    var em = $("aEmail").value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){ aMsg("Enter a valid email address."); return; }
+    $("aGo").disabled = true; aMsg("");
+    try {
+      var r = await sb("/auth/v1/otp", "POST", {email:em, create_user:true});
+      if (!r.ok){ aMsg(r.status === 429 ? "Too many codes asked for. Wait a few minutes and try again." : "Couldn't send the code: " + sbErr(r)); return; }
+      aEmail = em; aStep(2); aCooldown = Date.now() + 60000; clearTimeout(aTimer); tickResend();
+    } catch(e){ aMsg("No internet. Connect and try again."); }
+    finally { $("aGo").disabled = false; }
+  }
+  async function verifyCode(){
+    var code = $("aCode").value.replace(/\D/g, "");
+    if (code.length < 6){ aMsg("Enter the code from the email."); return; }
+    $("aGo").disabled = true; aMsg("");
+    try {
+      var r = await sb("/auth/v1/verify", "POST", {type:"email", email:aEmail, token:code});
+      if (!r.ok || !r.j || !r.j.access_token){ aMsg("That code is wrong or has expired. Check the latest email, or resend."); return; }
+      setAuth(sessionFrom(r.j));
+      await cloudSync();
+      $("auth").hidden = true; drawAcct(); render();
+      toast("Signed in. Your wallets are saved to your account");
+    } catch(e){ aMsg("No internet. Connect and try again."); }
+    finally { $("aGo").disabled = false; }
+  }
+  $("aGo").addEventListener("click", function(){ $("aStep2").hidden ? sendCode() : verifyCode(); });
+  $("aEmail").addEventListener("keydown", function(e){ if (e.key === "Enter") sendCode(); });
+  $("aCode").addEventListener("input", function(){ var v = this.value.replace(/\D/g, ""); if (v !== this.value) this.value = v; aMsg(""); });
+  $("aCode").addEventListener("keydown", function(e){ if (e.key === "Enter") verifyCode(); });
+  $("aBack").addEventListener("click", function(){ aStep(1); });
+  $("aResend").addEventListener("click", function(){ $("aEmail").value = aEmail; sendCode(); });
+  // ---- Settings: account
+  function drawAcct(){
+    $("acctGrp").hidden = !(cloudOn && auth);
+    if (auth) $("acctEmail").textContent = auth.email;
+    if (localStorage.getItem(DIRTY_KEY)) setSync("Not saved yet", true); else setSync("Saved");
+  }
+  $("signOutBtn").addEventListener("click", async function(){
+    if (!(await ask("Sign out? Your wallets stay saved in your account and come back when you sign in again.", "Sign out", true))) return;
+    if (localStorage.getItem(DIRTY_KEY) && !(await cloudPush())){ toast("Your latest changes aren't saved yet. Connect to the internet and try again"); return; }
+    try { var t = await token(); if (t) sb("/auth/v1/logout", "POST", {}, t); } catch(e){}
+    setAuth(null); localStorage.removeItem(KEY); localStorage.removeItem(DIRTY_KEY);
+    location.reload();
+  });
+  drawAcct();
+  if (cloudOn && auth) cloudSync();
+  window.addEventListener("online", function(){ if (auth) cloudSync(); });
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden && auth && Date.now() - lastPull > 30000) cloudSync(); });
+
   // APK 1.5+: colour Android's status/navigation bars to match the teal welcome screen
   function welBars(on){
     try {
@@ -2056,7 +2261,8 @@ applyTheme();
     } catch(e){}
   }
   if (!live().length && !state.bank && !state.tx.length && localStorage.getItem("my-wallets-welcome")!=="1"){ $("welcome").hidden = false; welBars(true); }
-  $("welGo").addEventListener("click", function(){ localStorage.setItem("my-wallets-welcome","1"); $("welcome").hidden = true; welBars(false); });
+  else if (cloudOn && !auth) showAuth();
+  $("welGo").addEventListener("click", function(){ localStorage.setItem("my-wallets-welcome","1"); $("welcome").hidden = true; welBars(false); if (cloudOn && !auth) showAuth(); });
   $("stepWallet").addEventListener("click", function(){ openWallet(null, "expense"); });
   $("stepBank").addEventListener("click", function(){ openMenu(true); });
   $("wSuggest").addEventListener("click", function(e){
@@ -2377,7 +2583,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 46;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 47;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
