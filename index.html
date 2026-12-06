@@ -608,7 +608,7 @@ applyTheme();
   <div class="ndots" id="ndots"></div>
 
   <div class="htabs" id="homeTabs" role="tablist"><button type="button" role="tab" data-tab="exp">Expenses</button><button type="button" role="tab" data-tab="sav">Savings</button></div>
-  <div class="sec exp-only" id="secExp"><div><h2>Expenses</h2><small>For daily spending, like groceries and fuel. Tap a wallet to pay with UPI.</small></div></div>
+  <div class="sec exp-only" id="secExp"><div><h2>Expenses</h2><small>Create wallets like Grocery or Fuel, add money each month, and pay shops from them.</small></div></div>
   <div class="cards exp-only" id="grid"></div>
 
   <div class="qa exp-only" id="quick">
@@ -620,7 +620,7 @@ applyTheme();
 
   <button class="monthly" id="monthlyBtn"></button>
 
-  <div class="sec sav-only" id="secSav"><div><h2>Savings goals</h2><small>Money you put aside for goals. It stays in your savings account.</small></div></div>
+  <div class="sec sav-only" id="secSav"><div><h2>Savings goals</h2><small>Create goals like Trip or New phone, and save money for them each month.</small></div></div>
   <div class="glist sav-only" id="gridSav"></div>
 
   <div class="sec" id="activity"><h2>Recent</h2><button class="ghost" id="seeAllBtn">See all</button></div>
@@ -2637,7 +2637,7 @@ applyTheme();
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); });
 
   // ---- "new update available" ----
-  var APP_VERSION = 52;   // bumped by deploy.sh together with version.json and sw.js
+  var APP_VERSION = 53;   // bumped by deploy.sh together with version.json and sw.js
   var updInfo = null, lastCheck = 0;
   // the Android app is called Trackpot from APK 1.4 (bridge 5); older installs still show "My Wallets"
   function appName(){ return window.WalletsApp && nativeVersion() < 5 ? "My Wallets" : "Trackpot"; }
